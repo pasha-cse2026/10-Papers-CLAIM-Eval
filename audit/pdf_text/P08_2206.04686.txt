@@ -1,0 +1,1214 @@
+===PAGE 1===
+Unsupervised Deep Discriminant Analysis Based
+Clustering
+Jinyu Cai∗
+Fuzhou University
+Shenzhen Research Institute of Big Data
+jinyucai1995@gmail.com
+Wenzhong Guo∗
+Fuzhou University
+guowenzhong@fzu.edu.cn
+Jicong Fan†
+The Chinese University of Hong Kong (Shenzhen)
+Shenzhen Research Institute of Big Data
+fanjicong@cuhk.edu.cn
+Abstract
+This work presents an unsupervised deep discriminant analysis for clustering. The
+method is based on deep neural networks and aims to minimize the intra-cluster
+discrepancy and maximize the inter-cluster discrepancy in an unsupervised manner.
+The method is able to project the data into a nonlinear low-dimensional latent space
+with compact and distinct distribution patterns such that the data clusters can be
+effectively identiﬁed. We further provide an extension of the method such that
+available graph information can be effectively exploited to improve the clustering
+performance. Extensive numerical results on image and non-image data with or
+without graph information demonstrate the effectiveness of the proposed methods.
+1 Introduction
+Clustering, which aims to aggregate similar data together and separate dissimilar data, is a fundamental
+yet challenging research problem in machine learning and data mining [Jain, 2010]. Classicial
+clustering methods such as k-means clustering [Hartigan and Wong, 1979], spectral clustering [Shi
+and Malik, 2000; Ng et al., 2001], and subspace clustering [Vidal, 2011; Liuet al., 2013; Matsushima
+and Brbic, 2019; Fan, 2021] have been well studied but their performance are not satisfactory when
+the structures of data are quite complex or the features are not discriminative. Recently, many
+researchers [Xie et al., 2016; Yang et al., 2016; Jiang et al., 2017; Ji et al., 2017; Ghasedi Dizaji
+et al., 2017; Abavisani et al., 2020; Tang et al., 2020; Lv et al., 2021; Zhang and Davidson, 2021;
+Peng et al., 2022] focus on improving classical clustering methods by exploiting the strengths of
+deep learning such as auto-encoder (AE) [Hinton and Salakhutdinov, 2006] in data representation.
+For instance, Xie et al. [2016] proposed a deep embedded clustering (DEC) method via integrating
+feature learning and clustering in a uniﬁed network. Ji et al. [2017] proposed a deep subspace
+clustering method based on AE and self-expression [Elhamifar and Vidal, 2013]. Note that those
+self-expression based deep clustering methods such as [Ji et al., 2017; Zhang and Davidson, 2021]
+have at least quadratic time and space complexity and hence are not applicable to very large datasets
+[Matsushima and Brbic, 2019; Fan, 2021].
+More recently, a few researchers [Zhao et al., 2021; Zhang et al., 2020; Tu et al., 2021] proposed to
+integrate graph convolutional networks [Kipf and Welling, 2017; Veliˇckovi´c et al., 2018] into deep
+*Contributed equally to this work.
+†Corresponding author.
+Preprint. Under review.
+arXiv:2206.04686v1  [cs.LG]  9 Jun 2022
+===PAGE 2===
+clustering methods such that both Euclidean feature and graph structure can be utilized for clustering.
+For instance, Bo et al. [2020] proposed a structural deep clustering network (SDCN), which uses
+GCN module to provide graph structure information among data in the clustering-oriented embedding
+learning. Peng et al. [2021] proposed an attention graph clustering network (AGCN), which improves
+SDCN by introducing an attention mechanism to dynamically fuse the embedded representation and
+graph feature, as well as the representations learned by different GCN layers. In these methods, it is
+expected that exploiting more useful information can improve the clustering performance.
+The aforementioned deep clustering methods do not explicitly ensure distinct and compact cluster
+structures, which may lead to difﬁculties in partitioning data points around decision boundaries.
+An intuitive example is shown by Figure 5 (also Figure 2 in the supplement). In this paper, we
+propose a novel clustering method called deep discriminative analysis based clustering (DDAC).
+Speciﬁcally, we use an autoencoder to learn the embedded representation for the input data and
+propose to minimize the intra-cluster discrepancy and maximize the inter-cluster discrepancy of the
+data representation to pursue more discriminative and compact latent representation. We also provide
+an extension of DDAC that is able to effectively exploit the graph information for clustering. Our
+contributions are as follows.
+• We present a novel unsupervised deep discriminant analysis based clustering method, which
+extends linear discriminative analysis to unsupervised deep learning.
+• We propose an effective regularizer to obtain small intra-cluster discrepancy and large
+inter-cluster discrepancy in the data. To ensure unsupervised discriminative projection,
+we provide a dynamic conﬁdence assignment mechanism to increase the reliability of the
+intra-cluster discrepancy.
+• We further extend our method to graph based clustering. It enables us to take advantages of
+both feature information and graph information to do clustering in an unsupervised deep
+discriminative manner.
+Empirical studies on many benchmark datasets show that our methods can outperform the baselines.
+2 Deep Discriminant Analysis Based Clustering (DDAC)
+Suppose we have a data matrix X ∈Rn×d, where ndenotes the number of samples and ddenotes
+the number of features or variables. Our goal is to cluster the rows of X into kgroups. We consider
+the case that the variables of X are not discriminative such that classical clustering methods such
+as k-means, spectral clustering, and subspace clustering are not effective in identifying the clusters.
+Therefore, instead of directly clustering the rows ofX, we want to extract some discriminative features
+denoted by Z = [z1,z2,... zn]⊤∈Rn×d′
+from X and then cluster the rows of Z. Speciﬁcally, we
+use a feature extractor hθ to get
+zi = hθ(xi), i = 1,2,...,n, (1)
+where θdenotes the set of parameters that can be learned from X. Suppose we have already known
+the labels of the columns of Z. Then we deﬁne an intra-cluster discrepancy as
+Dintra := 1
+n
+k∑
+j=1
+∑
+i∈cj
+∥zi −µj∥2, (2)
+where µj = 1
+|cj |
+∑
+i∈cj zi is the centroid of cluster jand cj denotes the set of indices of data points
+in cluster j. Besides, we also deﬁne an inter-cluster discrepancy as
+Dinter :=
+k∑
+j=1
+k∑
+m=1
+∥µj −µm∥2 . (3)
+We say that Z is discriminative if
+Ldisc := Dintra/Dinter (4)
+is large. We hope to learn a hθ to maximize Ldisc as much as possible. This is similar to the idea of
+Fisher linear discriminative analysis (LDA) [Bishop and Nasrabadi, 2006] that aims to learn a linear
+projection to maximize the between-class variance and minimize the within-class variance.
+2
+===PAGE 3===
+However, our goal is clustering and hence the labels of Z are unknown. First, we need to ensure
+that Z should preserve as much information of X as possible. Therefore, we propose to use an
+encoder-decoder model to obtain Z, i.e., minimizing
+Lrecon := 1
+2n
+n∑
+i=1
+∥xi −fθ′ (zi)∥2 = 1
+2n
+n∑
+i=1
+∥xi −fθ′ (hθ(xi))∥2 , (5)
+where fθ′ (·) denotes the decoder with parameters set θ′. Both hθ and fθ′ are neural networks.
+Now we propose to estimate the labels of Z iteratively. Speciﬁcally, following the deﬁnition in [Van
+Der Maaten and Hinton, 2008; Xie et al., 2016], we deﬁne a matrix Q ∈Rn×k as
+qij = (1 + ∥zi −µj∥2)−1
+∑k
+j′=1(1 + ∥zi −µj′ ∥2)−1
+, i = 1,...,n, j = 1,...,k, (6)
+where µj denotes the j-th cluster centroid and is initialized by k-means performed on a temporary Z.
+qij denotes the probability that allocates sample ito cluster j. Therefore, Q is a soft label matrix but
+can be far from the true label matrix. Similar to [Xie et al., 2016], we introduce a reinforced soft
+label matrix P by
+pij = q2
+ij/∑n
+i=1 qij
+∑k
+j′=1 q2
+ij′ /∑n
+i=1 qij′
+, i = 1,...,n, j = 1,...,k. (7)
+P should be sparser than Q and the very large or very small values in P are more reliable than those
+in Q as soft labels. Nevertheless, P or Q cannot be directly used to generate labels for Z when
+considering (2). The reason is that the probabilities given by (6) are just estimations of the clustering
+tendency and the unreliable probabilities can lead to unreliable discriminative latent representation.
+Therefore, we design a conﬁdent assignment selection mechanism to mitigate the negative effects of
+unreliable probabilities. It is mathematically formulated as an indicator vector t ∈Rn deﬁned by
+ti =
+{
+1, max1≤j≤k(pij) >δ,
+0, otherwise. (8)
+Here δdenotes a global threshold above which the clustering probability for each sample is conﬁdent.
+Now based on (2), (7), and (8), we can deﬁne a reliable estimate of the intra-cluster discrepancy as
+ˆDintra :=
+∑k
+j=1
+∑n
+i=1 ∥zi −µj∥2 ×pij ×ti
+∑n
+i=1 ti
+. (9)
+An estimate of the inter-cluster discrepancy is given byˆDinter := ∑k
+j=1
+∑k
+m=1 ∥µm −µj∥2 = Dinter.
+Now we minimize
+Ldisc :=
+ˆDintra
+ˆDinter
+=
+∑k
+j=1
+∑n
+i=1 ∥zi −µj∥2 ×pij ×ti
+(∑n
+i=1 ti) ×∑k
+j=1
+∑k
+m=1 ∥µm −µj∥2 (10)
+to obtain a reliable discriminative representation.
+Note that in LDA, the variables in the latent space are uncorrelated because the projection vectors are
+orthogonal. The uncorrelated features are more useful than correlated features. Hence, in our method,
+we propose to make the columns of Z orthogonal via considering the following regularization term
+Lorth := 1∑n
+i=1 ti
+ˆZ⊤ˆZ ⊙(O −ˆI)
+
+2
+F
+, (11)
+where ⊙denotes Hadamard product, ˆZ = Z ⊙1⊤t is the selective representation from the conﬁdent
+assignment. O ∈Rd′×d′
+is a matrix with all elements are 1 and ˆI ∈Rd′×d′
+is an identity matrix.
+In addition, let Ω be the index set of samples satisfying the condition of conﬁdent assignment selection
+and we want QΩ to be close to PΩ via minimizing
+Lclus := KL(PΩ ||QΩ) =
+∑
+i∈Ω
+k∑
+j=1
+pijlog pij
+qij
+=
+n∑
+i=1
+ti
+k∑
+j=1
+pijlog pij
+qij
+. (12)
+3
+===PAGE 4===
+Encoder
+𝐐𝐐 𝐏𝐏
+Embedded features 𝐙𝐙
+𝐐𝐐 𝐏𝐏
+Target distributionSoft label
+distribution
+Input data
+Reconstruction
+Confident weighted  
+intra-cluster v.s. inter-
+cluster discrepancy
+Clustering module
+Decoder
+Original distribution Final distribution
+…
+…
+…
+…
+𝑘𝑘
+𝑛𝑛
+Figure 1: The network architecture of the proposed DDAC method. The input data is ﬁrst encoded
+into a low-dimensional embedding features Z and then Z is decoded to reconstruct the input data.
+In the embedding layer, a clustering module is introduced to produce cluster label assignment with
+Z. Meanwhile, we propose to minimize the intra-cluster discrepancy and maximize the inter-cluster
+discrepancy of the data representation to pursue discriminative and compact latent representation.
+Finally, we have an overall objective function
+L(Θ,{µ}) := Lrecon + αLclus + βLdisc + γLorth, (13)
+where Θ = {θ,θ′}and {µ}= {µ1,··· ,µk}are the network parameters and cluster centroids
+respectively. α, βand γare hyper-parameters.
+We summarize the roles of all terms of (13) as follows:
+• Lrecon aims to preserve the inherent structure of the input data.
+• Lclus ensures the network to learn clustering assignment from the embedded representation
+Z of the input data.
+• Ldisc tries to minimize of intra-cluster discrepancy and maximize the inter-cluster discrep-
+ancy in the latent space, thereby making the learned representation more discriminative.
+• Lorth aims to make the columns of Z orthogonal so as to obtain uncorrelated latent features.
+Figure 1 shows the network architecture of the proposed method. The training procedure of the
+proposed method is illustrated in Algorithm 1, where the ﬁnal cluster labels are obtained from the
+soft label distribution Q.
+Algorithm 1 Deep Discriminative Analysis Based Clustering (DDAC)
+Input: Data matrix X, dimension of latent space d′, number of clusters k, hyper-parameters α, β
+and γ, threshold of conﬁdent assignment δ, total training iterations T.
+Output: Cluster labels C.
+1: Initialize Θ, pretrain the autoencoder, and get Z
+2: Initialize the cluster centroids {µ}with k-means on Z
+3: for iter= 1 to T do
+4: Compute the soft label distribution Q using Eq. (6)
+5: Compute the target distribution P using Eq. (7)
+6: Obtain the selective index set t using Eq. (8)
+7: Calculate Lrecon, Lclus, Ldisc, and Lorth using Eqs. (5), (12), (10), and (11) respectively
+8: Update Θ and {µ}by minimizing Eq. (13) with some optimizer and get Z
+9: end for
+10: Obtain the ﬁnal clustering results as ci = arg maxj qij
+11: return C.
+4
+===PAGE 5===
+3 DDAC with Graph Information
+Suppose besides the data matrix X ∈Rn×d, we also have an associated (undirected) graph G =
+(V,E), in which V = {1,2,...,n }denotes the set of vertices corresponding to the data points of X
+and E = {eij}denotes the (possibly weighted) edges between the data points. Or equivalently, we
+can replaced Eby an adjacency matrixA ∈Rn×n, in which aij denotes the similarity between vertex
+iand vertex j. Our goal is to cluster the rows of X or partition the nodes of Ginto kgroups. Note
+that if A is not given, we can generate it from X via some approaches such as knearest neighbors
+(kNN).
+In this section, we propose an extension of DDAC to take advantages of the graph structure. To this
+end, we incorporate GCN [Kipf and Welling, 2017] into our DDAC to facilitate clustering, yielding a
+method called DDAC-G. The network architecture of DDAC-G is presented in Appendix A.2 due to
+the limitation of paper length. For a GCN module with Llayers, we can formulate the learned latent
+features Sl in the l-th layer as:
+Sl = σ( ˜D−1
+2 ˜A ˜D−1
+2 ˜Sl−1Wl), (14)
+where Wl is the weight matrix of the l-th layer of the GCN and σ(·) denotes the activation function
+(e.g. ReLU). ˜A = A+I, where I ∈Rn×nis an identity matrix. ˜D is the degree matrix of ˜A. In order
+to integrate both the representations learned by AE and GCN, we let ˜Sl−1 = (1 −ϵ)Sl−1 + ϵZl−1,
+where ϵis ﬁxed as 0.5. Particularly, the input of the ﬁrst layer of GCN is the original data X, i.e.,
+S1 = σ( ˜D−1
+2 ˜A ˜D−1
+2 XW1). (15)
+The last layer of the GCN utilizes the softmax function to obtain a probability distribution matrix Y
+for the categorization of the input data:
+Y = softmax( ˜D−1
+2 ˜A ˜D−1
+2 SL−1WL), (16)
+where yij represents the probability that the GCN network predicts a sample iinto cluster j. Conse-
+quently, by considering both the predictive distribution of AE and GCN, the clustering loss of the
+DDAC-G method is
+Lg-clus := α1KL(PΩ ||QΩ) + α2KL(PΩ ||YΩ)
+= α1
+∑
+i∈Ω
+k∑
+j=1
+pijlog pij
+qij
++ α2
+∑
+i∈Ω
+k∑
+j=1
+pijlog pij
+yij
+= α1
+n∑
+i=1
+ti
+k∑
+j=1
+pijlog pij
+qij
++ α2
+n∑
+i=1
+ti
+k∑
+j=1
+pijlog pij
+yij
+, (17)
+where Ω denotes the index set of samples that satisfy the condition of conﬁdent assignment selection.
+α1 and α2 control weights of the two modules and are set to 0.1 and 0.01 respectively in this paper.
+Now, based on (5), (10), (11) and (17), the overall objective function of the DDAC-G method is given
+as
+L(Θ,{µ},W) := Lrecon + Lg-clus + βLdisc + γLorth, (18)
+where Θ = {θ,θ′}, {µ}= {µ1,··· ,µk}, and W = {W1,··· ,WL}are the AE parameters,
+cluster centroids, and GCN parameters, respectively. βand γare two hyper-parameters. It is worth
+noting that we integrate the learned features in each layer of GCN and AE to obtain more informative
+features, i.e., ˜S, as the input to the subsequent layer of GCN. Therefore, it makes sense to use the
+GCN prediction Y rather than Q to obtain the cluster assignment. Speciﬁcally, ci = arg maxj yij.
+4 Connection with previous work
+The main idea of DDAC and DDAC-G is motivated from LDA [Bishop and Nasrabadi, 2006].
+However, LDA is a supervised learning method and requires reliable labels, which are difﬁcult to
+obtain in unsupervised scenarios especially when we are using the latent representations of deep
+neural networks. Therefore, it is non-trivial to extend LDA to deep learning and clustering.
+5
+===PAGE 6===
+Note that Ding and Li [2007] proposed to perform k-means and LDA alternately, which showed
+much better clustering performance compared to vanilla k-means. Ye et al. [2007] showed that
+the LDA projection can be factored out from the integrated LDA subspace selection and clustering
+formulation and proposed an algorithm called discriminative k-means for simultaneous LDA subspace
+selection and clustering. Shaol et al. [2018] introduced a discriminative loss to deep clustering. The
+discriminative loss can be regarded as a graph regularization for the latent representations, where
+the similarities are the predicted probability of softmax functions. However, the clustering accuracy
+(Table I in [Shaol et al., 2018]) of the method is not high compared to the baselines used in our paper.
+Tzoreff et al. [2018] proposed to obtain discriminative latent space in the pre-training (AE) phase,
+where the discriminative information are from k-nearest neighbors of data space. The clustering
+accuracy (Table 2 in [Tzoreff et al., 2018]) is lower than our method (Table 1 in our paper). Chang et
+al. [2019] proposed a method called deep discriminative clustering that models the clustering task by
+investigating relationships between patterns with a deep neural network. They introduced a global
+constraint to adaptively estimate the relationships, and a local constraint based on cluster indicators
+to learn high-level discriminative representations. The strategy of pursuing discriminative features is
+different from ours.
+5 Experiments on data without graph information
+5.1 Experimental settings
+We demonstrate the effectiveness of the proposed DDAC in comparison to sixteen baselines (including
+more than ten strong competitors) on two benchmark datasets MNIST1 and Fashion-MNIST2, which
+both have 70,000 images of size 28 ×28 belonging to 10 classes.
+In our DDAC, for both datasets, we set α= 0.1 and choose Adam [Kingma and Ba, 2015] as the
+optimizer, where the learning rate is 0.001. Since the two datasets are image datasets, we construct
+our DDAC with fully connected network (FCN) and convolutional neural network (CNN), yielding
+two methods DDAC-FCN and DDAC-CNN. Speciﬁcally, for DDAC-FCN, we use ad-500-500-1000-
+d′fully-connected encoder and a symmetric decoder on MNIST and the d-500-500-2000-d′ones
+on Fashion-MNIST, where d′is set to 10. For DDAC-CNN, we uniformly use 3 ×3 kernel and
+convolutional auto-encoder whose encoder and decoder consist of four convolutional layers and
+two linear layers respectively. The more detailed settings of the network architectures are described
+in Appendix A.2 of the supplementary material. We ﬁrst pre-train an auto-encoder with the same
+network structure as our method for 50 epochs of batch-size 512, and initialize the cluster centroids
+with k-means of 20 runs. Then we train our methods for 200 epochs to obtain the cluster assignment.
+We use three popular metrics including Clustering Accuracy (ACC), Normalized Mutual Information
+(NMI), and Adjusted Rand Index (ARI) to evaluate the clustering performance.
+5.2 Comparative results
+We report the clustering results in terms of three evaluation metrics in Table 1. We see that the
+proposed methods DDAC-FCN and DDAC-CNN outperform other methods in most cases. It is
+worth noting that the effectiveness of the proposed discriminative regularizer is demonstrated when
+we compare DDAC-FCN with DEC and IDEC. The superiority of DDAC-FCN over DEC and
+IDEC stems from the fact that the large intra-cluster discrepancy and small inter-cluster discrepancy
+provided by DDAC makes the learned representations more discriminative. Moreover, compared to
+several state-of-the-art methods, DDAC-FCN and DDAC-CNN also show competitive performance.
+For instance, in comparison to the second best results (e.g. SENet, NCSC and DEPICT), DDAC-CNN
+achieves 1.30%, 3.07%, 2.62% improvement in ACC, NMI and ARI on MNIST, as well as 1.66%
+improvement in NMI on Fashion-MNIST compared to the second best results.
+It should be pointed out that although some subspace clustering methods such as NCSC and SENet
+have good clustering performance, they have quadratic (in terms of the number of data points) time
+and space complexities and hence do not scale to large datasets. In contrast, our DDAC methods have
+linear time and space complexities and are applicable to very large datasets. For completeness, we
+show the time complexities of some baselines in Table 1.
+1http://yann.lecun.com/exdb/mnist/
+2https://www.kaggle.com/zalando-research/fashionmnist
+6
+===PAGE 7===
+Table 1: Clustering performance on MNIST and Fashion-MNIST. The best three results are high-
+lighted in bold. hmax denotes the size of the largest hidden layer of neural network. h′denotes the
+size of the layer connected with the largest hidden layer of neural network. ddenotes the dimension
+of the data or the latent representation. ω, F, and κdenote the feature map size, kernel size, and
+channel number of CNN respectively.
+Methods/Datasets MNIST Fashion-MNIST Time
+ACC NMI ARI ACC NMI ARI Complexity
+k-means [MacQueen and others, 1967]54.10 50.70 36.70 50.50 57.80 40.30 O(nk)
+SC [Nget al., 2001] 69.60 66.30 52.10 50.80 57.50 – O(n2k)
+AE [Hinton and Salakhutdinov, 2006]78.53 74.90 71.64 56.72 55.35 41.29 O(nhmaxh′)
+DEC [Xieet al., 2016] 86.53 83.69 80.29 57.81 62.83 45.71 O(nhmaxh′+ndk)
+JULE [Yanget al., 2016] 96.40 91.30 92.70 56.30 60.80 39.60 /
+DCN [Yanget al., 2017] 85.47 81.73 76.26 53.87 58.84 40.84 /
+IDEC [Guoet al., 2017] 88.01 86.38 83.25 57.64 60.13 44.09 O(nhmaxh′+ndk)
+VaDE [Jianget al., 2017] 94.50 87.60 91.30 55.20 57.30 42.30 O(nhmaxh′+ndk)
+DEPICT [Ghasedi Dizajiet al., 2017] 96.50 91.70 93.20 39.20 39.20 30.40 /
+ClusterGAN [Mukherjeeet al., 2019] 95.00 89.00 89.00 63.00 64.00 50.00 /
+ASPC(w/o DA) [Guoet al., 2019] 93.10 88.60 – 59.10 65.40 – /
+NCSC [Zhanget al., 2019] 94.09 86.12 87.52 72.14 68.60 59.17 O(dn2)
+DFCM [Fenget al., 2020] 88.17 86.54 83.37 62.29 64.54 48.65 /
+k-DAE [Opochinskyet al., 2020] 88.00 86.00 82.00 60.00 65.00 48.00 O(khmaxh′n)
+SENet [Zhanget al., 2021] 96.80 91.80 93.10 69.70 66.30 55.60 O(dρn2), 0 <ρ< 1
+TELL [Penget al., 2022] 95.16 88.83 89.66 52.66 62.05 43.35 /
+DDAC-FCN 97.12 92.86 93.74 67.52 69.08 55.36 O(nhmaxh′+ndk)
+DDAC-CNN 98.10 94.87 95.82 68.69 70.26 57.39 O(ω2F2κn+ndk)
+We further use t-SNE [Van Der Maaten and Hinton, 2008] to provide a visual comparison of clustering
+performance. Shown in Figure 2, on MNIST, our methods (DDAC-FCN and DDAC-CNN) have
+much more compact inter-class structures and distinct inter-class discrepancy than DEC and IDEC.
+Although clustering on Fashion-MNIST is difﬁcult, our methods still signiﬁcantly outperform DEC
+and IDEC visually. By the way, DDAC-CNN performs better than DDAC-FCN in this study.
+                     
+   
+   
+   
+   
+ 
+  
+  
+  
+  
+                     
+   
+   
+   
+   
+ 
+  
+  
+  
+  
+(a) Raw data
+                  
+   
+   
+   
+   
+ 
+  
+  
+  
+  (b) DEC (c) IDEC (d) DDAC-FCN
+                     
+   
+   
+   
+ 
+  
+  
+  
+  
+                
+   
+   
+   
+   
+ 
+  
+  
+  
+(a) Raw data (b) DEC (c) IDEC (d) DDAC-FCN
+                     
+   
+   
+   
+   
+ 
+  
+  
+  
+  
+                     
+   
+   
+   
+   
+ 
+  
+  
+  
+  
+                        
+   
+   
+   
+   
+ 
+  
+  
+  
+  
+                
+   
+   
+   
+   
+ 
+  
+  
+  
+  (e) DDAC-CNN
+                   
+   
+   
+   
+   
+ 
+  
+  
+  
+  
+(e) DDAC-CNN
+MNISTFashion-MNIST
+Figure 2: The comparison of different methods on the t-SNE visualization of the learned representa-
+tions. The ﬁrst row is the visualization for MNIST, and the second row is for Fashion-MNIST.
+7
+===PAGE 8===
+6 Experiments on data with graph information
+6.1 Experimental settings
+We evaluate the proposed method DDAC-G on clustering data with graph information. We consider
+three non-graph datasets (USPS 3, REUTERS-10K4, HHAR5) and three graph datasets (DBLP 6,
+CITESEER7, and ACM8), which are detailed in Table 2. Note that for the non-graph datasets, we use
+kNN to construct graphs. More details about kand its inﬂuence on clustering performance are shown
+in Appendix A.4 of the supplementary material.
+Table 2: Details of the six benchmark datasets (including three non-graph datasets and three graph
+datasets) in graph clustering experiments.
+Dataset name Type # Total samples # Classes # Dimension
+USPS Image 9,298 10 256
+HHAR Record 10,299 6 561
+REUTERS-10K Text 10,000 4 2,000
+ACM Graph 3,025 3 1,870
+DBLP Graph 4,058 4 334
+CITESEER Graph 3,327 6 3,703
+For fair comparison, we follow the settings in [Bo et al., 2020] to construct our model with a d-
+500-500-2000-d′fully-connected encoder, the same size for GCN, and a symmetric decoder. The
+dimension of the latent layer d′is ﬁxed as 10. We ﬁrst pre-train an auto-encoder network for 30
+epochs without GCN to initialize the model, then train the model for at least 200 epochs until it
+meets convergence. The learning rate is set to 1e-3 for USPS, HHAR, and ACM, 2e-4 for REUTERS,
+and 1e-4 for DBLP and CITESEER. We also conduct ablation study in Appendix ?? to validate
+the effect of each component in our method. Moreover, we further discuss about the inﬂuence of
+two hyper-parameters γand β, the threshold of conﬁdent assignment δ, and the number of nearest
+neighbors k′on clustering performance in Appendix A.4. We run the method for ten times and report
+the means and standard deviations of ACC, NMI and ARI.
+6.2 Comparative results
+Table 3 and Table 4 shows the clustering results of each method on USPS, REUTERS-10, DBLP, and
+CITESEER, while the results of HHAR and ACM are presented in Appendix A.3 for saving the space.
+First, we see that while the approaches using graph information (GAE and VGAE) perform well
+on natural graph-structured datasets such as CITESEER, they do not obtain good performance on
+non-graph-structured datasets such as USPS. This is mainly due to the fact that the graph information
+constructed on non-graph structured data is not sufﬁcient to help capture the latent features of the data
+well. Second, deep clustering methods that introduce the clustering objective for the joint optimization
+of clustering and feature learning (DEC and IDEC) exhibit better performance compared to GAE
+and VGAE. More importantly, those methods combining graph neural networks and deep clustering
+(DAEGC, SDCN, and AGCN) show encouraging clustering performance, suggesting that considering
+the graph structure information of the data can beneﬁt the label assignment in the clustering layer.
+Third, our method obtains the top-two clustering performance on all tested datasets. Especially on
+the non-graph datasets such as USPS, the proposed method achieves 86.04%, 83.19%, 80.71% with
+respect to ACC, NMI, and ARI, which outperforms state-of-the-art SDCN and AGCN with a large
+margin. This adequately demonstrates that the proposed method can capture informative clustering
+structures via minimizing the intra-cluster discrepancy and maximizing the inter-cluster discrepancy.
+3https://www.csie.ntu.edu.tw/ cjlin/libsvmtools/datasets/
+4https://keras.io/api/datasets/reuters/
+5https://archive.ics.uci.edu/ml/datasets/Human+Activity+Recognition+Using+Smartphones
+6https://dblp.uni-trier.de
+7http://citeseerx.ist.psu.edu/index
+8http://dl.acm.org/
+8
+===PAGE 9===
+Table 3: Clustering performance on two non-graph data sets USPS and REUTERS-10K. The best
+result in each case is highlighted in bold.
+Methods/Datasets USPS REUTERS-10K
+ACC NMI ARI ACC NMI ARI
+k-means [MacQueen and others, 1967]66.82±0.04 62.63±0.05 54.55±0.06 54.04±0.01 41.54±0.51 27.95±0.38
+AE [Hinton and Salakhutdinov, 2006]71.04±0.03 67.53±0.03 58.83±0.05 74.90±0.21 49.69±0.29 49.55±0.37
+DEC [Xieet al., 2016] 73.31±0.17 70.58±0.25 63.70±0.27 73.58±0.13 47.50±0.34 48.44±0.14
+IDEC [Guoet al., 2017] 76.22±0.12 75.56±0.06 67.86±0.12 75.43±0.14 50.28±0.17 51.26±0.21
+GAE [Kipf and Welling, 2016] 63.10±0.33 60.69±0.58 50.30±0.55 54.40±0.27 25.92±0.41 19.61±0.22
+VGAE [Kipf and Welling, 2016]56.19±0.72 51.08±0.37 40.96±0.59 60.85±0.23 25.51±0.22 26.18±0.36
+DAEGC [Wanget al., 2019] 73.55±0.40 71.12±0.24 63.33±0.34 65.50±0.13 30.55±0.29 31.12±0.18
+ARGA [Panet al., 2020] 66.80±0.70 61.60±0.30 51.10±0.60 56.20±0.20 28.70±0.30 24.50±0.40
+SDCN [Boet al., 2020] 78.08±0.19 79.51±0.27 71.84±0.24 77.15±0.21 50.82±0.21 55.36±0.37
+AGCN [Penget al., 2021] 80.98±0.28 79.64±0.32 73.61±0.43 79.30±1.07 57.83±1.01 60.55±1.78
+DDAC-G 86.04±0.38 83.19±0.64 80.71±0.84 79.45±1.22 63.52±1.09 60.57±1.88
+Table 4: Clustering performance on two graph data sets DBLP and CITESEER. The best result in
+each case is highlighted in bold.
+Methods/Datasets DBLP CITESEER
+ACC NMI ARI ACC NMI ARI
+k-means [MacQueen and others, 1967]38.65±0.65 11.45±0.38 6.97±0.39 39.32±3.17 16.94±3.22 13.43±3.02
+AE [Hinton and Salakhutdinov, 2006]51.43±0.35 25.40±0.16 12.21±0.43 57.08±0.13 27.64±0.08 29.31±0.14
+DEC [Xieet al., 2016] 58.16±0.56 29.51±0.28 23.92±0.39 55.89±0.20 28.34±0.30 28.12±0.36
+IDEC [Guoet al., 2017] 60.31±0.62 31.17±0.50 25.37±0.60 60.49±1.42 27.17±2.40 25.70±2.65
+GAE [Kipf and Welling, 2016] 61.21±1.22 30.80±0.91 22.02±1.40 61.35±0.80 34.63±0.65 33.55±1.18
+VGAE [Kipf and Welling, 2016]58.59±0.06 26.92±0.06 17.92±0.07 60.97±0.36 32.69±0.27 33.13±0.53
+DAEGC [Wanget al., 2019] 62.05±0.48 32.49±0.45 21.03±0.52 64.54±1.39 36.41±0.86 37.78±1.24
+ARGA [Panet al., 2020] 61.60±1.00 26.80±1.00 22.70±0.30 56.90±0.70 34.50±0.80 33.40±1.50
+SDCN [Boet al., 2020] 68.05±1.81 39.50±1.34 39.15±2.01 65.96±0.31 38.71±0.32 40.17±0.43
+AGCN [Penget al., 2021] 73.26±0.37 39.68±0.42 42.49±0.31 68.79±0.23 41.54±0.30 43.79±0.31
+DDAC-G 75.26±1.01 48.80±0.72 49.46±1.70 69.94±0.85 43.96±0.82 46.79±0.71
+Table 5: The ablation studies of the proposed method on three datsets (USPS, HHAR, ACM), and the
+best results are marked in Bold. CA denotes the selection mechanism of conﬁdent assignment.
+Datasets CA Lorth Ldisc ACC NMI ARI
+USPS
+× × ✓ 79.69±0.75 81.59 ±0.18 74.11 ±0.16
+× ✓ ✓ 82.26±0.76 80.86 ±0.71 75.90 ±1.26
+✓ ✓ ✓ 86.04±0.38 83.19 ±0.64 80.71 ±0.84
+HHAR
+× × ✓ 86.14±1.87 82.77 ±0.63 75.72 ±1.33
+× ✓ ✓ 86.84±1.59 83.04 ±0.52 76.45 ±0.91
+✓ ✓ ✓ 88.24±0.41 83.23 ±0.57 77.30 ±0.81
+ACM
+× × ✓ 90.57±0.42 68.40 ±0.39 74.18 ±0.79
+× ✓ ✓ 90.61±0.28 68.84±0.70 74.21±0.71
+✓ ✓ ✓ 90.74±0.30 68.61±0.71 74.52±0.83
+6.3 Ablation study
+We use USPS, HHAR and ACM to show the effectiveness of each component in the proposed
+DDAC-G. The experimental results are illustrated in Shown in Table 5, the clustering performance
+in almost all cases (datasets and metrics) decreases when one component of DDAC-G is ablated.
+9
+===PAGE 10===
+Besides, the selection mechanism of conﬁdent assignment works very well on USPS and HHAR,
+but has limited improvement on ACM, which is probably due to the small number of categories and
+highly informative graph information in ACM.
+7 Conclusion
+In this work, we have introduced two novel clustering methods DDAC and DDAC-G. The main idea
+is to obtain small intra-cluster discrepancy and large inter-cluster discrepancy, thereby project the data
+into a cluster-informative low-dimensional feature space, in which the clusters can be easily identiﬁed.
+The method can be regarded as an extension of LDA to unsupervised learning and deep learning.
+Extensive experiments demonstrated the effectiveness of the proposed methods. One limitation of
+DDAC-G as well as other graph based clustering methods is that they have high computational costs
+on very large datasets owing to the n×nsimilarity matrix, which may be considered in future study.
+References
+Mahdi Abavisani, Alireza Naghizadeh, Dimitris Metaxas, and Vishal Patel. Deep subspace clustering
+with data augmentation. Advances in Neural Information Processing Systems, 33:10360–10370,
+2020.
+Christopher M Bishop and Nasser M Nasrabadi. Pattern recognition and machine learning, volume 4.
+Springer, 2006.
+Deyu Bo, Xiao Wang, Chuan Shi, Meiqi Zhu, Emiao Lu, and Peng Cui. Structural deep clustering
+network. In Proceedings of The Web Conference, pages 1400–1410, 2020.
+Jianlong Chang, Yiwen Guo, Lingfeng Wang, Gaofeng Meng, Shiming Xiang, and Chunhong Pan.
+Deep discriminative clustering analysis. arXiv preprint arXiv:1905.01681, 2019.
+Chris Ding and Tao Li. Adaptive dimension reduction using discriminant analysis and k-means
+clustering. In Proceedings of the International Conference on Machine Learning, pages 521–528,
+2007.
+Ehsan Elhamifar and René Vidal. Sparse subspace clustering: Algorithm, theory, and applications.
+IEEE transactions on pattern analysis and machine intelligence, 35(11):2765–2781, 2013.
+Jicong Fan. Large-scale subspace clustering via k-factorization. In Proceedings of the ACM SIGKDD
+Conference on Knowledge Discovery & Data Mining, pages 342–352, 2021.
+Qiying Feng, Long Chen, CL Philip Chen, and Li Guo. Deep fuzzy clustering—a representation
+learning approach. IEEE Transactions on Fuzzy Systems, 28(7):1420–1433, 2020.
+Kamran Ghasedi Dizaji, Amirhossein Herandi, Cheng Deng, Weidong Cai, and Heng Huang. Deep
+clustering via joint convolutional autoencoder embedding and relative entropy minimization. In
+Proceedings of the IEEE International Conference on Computer Vision, pages 5736–5745, 2017.
+Xifeng Guo, Long Gao, Xinwang Liu, and Jianping Yin. Improved deep embedded clustering with
+local structure preservation. In Proceedings of the International Joint Conference on Artiﬁcial
+Intelligence, pages 1753–1759, 2017.
+Xifeng Guo, Xinwang Liu, En Zhu, Xinzhong Zhu, Miaomiao Li, Xin Xu, and Jianping Yin. Adaptive
+self-paced deep clustering with data augmentation. IEEE Transactions on Knowledge and Data
+Engineering, 32(9):1680–1693, 2019.
+John A Hartigan and Manchek A Wong. Algorithm as 136: A k-means clustering algorithm. Journal
+of the Royal Statistical Society. Series C (Applied Statistics), 28(1):100–108, 1979.
+Geoffrey E Hinton and Ruslan R Salakhutdinov. Reducing the dimensionality of data with neural
+networks. Science, 313(5786):504–507, 2006.
+Anil K Jain. Data clustering: 50 years beyond k-means. Pattern recognition letters, 31(8):651–666,
+2010.
+10
+===PAGE 11===
+Pan Ji, Tong Zhang, Hongdong Li, Mathieu Salzmann, and Ian Reid. Deep subspace clustering
+networks. Advances in Nneural Information Processing Systems, 30:23–32, 2017.
+Zhuxi Jiang, Yin Zheng, Huachun Tan, Bangsheng Tang, and Hanning Zhou. Variational deep embed-
+ding: an unsupervised and generative approach to clustering. In Proceedings of the International
+Joint Conference on Artiﬁcial Intelligence, pages 1965–1972, 2017.
+Diederik P Kingma and Jimmy Ba. Adam: A method for stochastic optimization. In Proceedings of
+the 3rd International Conference on Learning Representations, 2015.
+Thomas N Kipf and Max Welling. Variational graph auto-encoders.arXiv preprint arXiv:1611.07308,
+2016.
+Thomas N. Kipf and Max Welling. Semi-supervised classiﬁcation with graph convolutional networks.
+In Proceedings of the International Conference on Learning Representations, pages 1–14, 2017.
+G. Liu, Z. Lin, S. Yan, J. Sun, Y . Yu, and Y . Ma. Robust recovery of subspace structures by low-rank
+representation. IEEE Transactions on Pattern Analysis and Machine Intelligence, 35(1):171–184,
+2013.
+Juncheng Lv, Zhao Kang, Xiao Lu, and Zenglin Xu. Pseudo-supervised deep subspace clustering.
+IEEE Transactions on Image Processing, 30:5252–5263, 2021.
+James MacQueen et al. Some methods for classiﬁcation and analysis of multivariate observations. In
+Proceedings of the Fifth Berkeley Symposium on Mathematical Statistics and Probability, volume 1,
+pages 281–297. Oakland, CA, USA, 1967.
+Shin Matsushima and Maria Brbic. Selective sampling-based scalable sparse subspace clustering. In
+Advances in Neural Information Processing Systems, pages 12416–12425, 2019.
+Sudipto Mukherjee, Himanshu Asnani, Eugene Lin, and Sreeram Kannan. Clustergan: Latent space
+clustering in generative adversarial networks. In Proceedings of the AAAI Conference on Artiﬁcial
+Intelligence, volume 33, pages 4610–4617, 2019.
+Andrew Y Ng, Michael I Jordan, and Yair Weiss. On spectral clustering: Analysis and an algorithm.
+In Advances in Neural Information Processing Systems, volume 14, pages 849–856, 2001.
+Yaniv Opochinsky, Shlomo E Chazan, Sharon Gannot, and Jacob Goldberger. K-autoencoders deep
+clustering. In Proceedings of the IEEE International Conference on Acoustics, Speech and Signal
+Processing, pages 4037–4041. IEEE, 2020.
+Shirui Pan, Ruiqi Hu, Sai-fu Fung, Guodong Long, Jing Jiang, and Chengqi Zhang. Learning graph
+embedding with adversarial training methods. IEEE Transactions on Cybernetics, 50(6):2475–
+2487, 2020.
+Zhihao Peng, Hui Liu, Yuheng Jia, and Junhui Hou. Attention-driven graph clustering network. In
+Proceedings of the ACM International Conference on Multimedia, pages 935–943, 2021.
+Xi Peng, Yunfan Li, Ivor W Tsang, Hongyuan Zhu, Jiancheng Lv, and Joey Tianyi Zhou. XAI beyond
+classiﬁcation: Interpretable neural clustering. Journal of Machine Learning Research, 23(6):1–28,
+2022.
+Xuying Shaol, Keshi Ge, Huayou Su, Lei Luo, Baoyun Peng, and Dongsheng Li. Deep discriminative
+clustering network. In 2018 International Joint Conference on Neural Networks (IJCNN), pages
+1–7, 2018.
+Jianbo Shi and Jitendra Malik. Normalized cuts and image segmentation. IEEE Transactions on
+pattern analysis and machine intelligence, 22(8):888–905, 2000.
+Hui Tang, Ke Chen, and Kui Jia. Unsupervised domain adaptation via structurally regularized
+deep clustering. In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern
+Recognition, pages 8725–8735, 2020.
+11
+===PAGE 12===
+Wenxuan Tu, Sihang Zhou, Xinwang Liu, Xifeng Guo, Zhiping Cai, En Zhu, and Jieren Cheng.
+Deep fusion clustering network. In Proceedings of the AAAI Conference on Artiﬁcial Intelligence,
+volume 35, pages 9978–9987, 2021.
+Elad Tzoreff, Olga Kogan, and Yoni Choukroun. Deep discriminative latent space for clustering.
+arXiv preprint arXiv:1805.10795, 2018.
+Laurens Van Der Maaten and Geoffrey Hinton. Visualizing data using t-sne. Journal of Machine
+Learning Research, 9:2579–2605, 2008.
+Petar Veliˇckovi´c, Guillem Cucurull, Arantxa Casanova, Adriana Romero, Pietro Liò, and Yoshua
+Bengio. Graph attention networks. In Proceedings of the International Conference on Learning
+Representations, pages 1–12, 2018.
+René Vidal. Subspace clustering. IEEE Signal Processing Magazine, 28(2):52–68, 2011.
+C Wang, S Pan, R Hu, G Long, J Jiang, and C Zhang. Attributed graph clustering: A deep
+attentional embedding approach. In Proceedings of the International Joint Conference on Artiﬁcial
+Intelligence, 2019.
+Junyuan Xie, Ross Girshick, and Ali Farhadi. Unsupervised deep embedding for clustering analysis.
+In Proceedings of the International Conference on Machine Learning, pages 478–487. PMLR,
+2016.
+Jianwei Yang, Devi Parikh, and Dhruv Batra. Joint unsupervised learning of deep representations
+and image clusters. In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern
+Recognition, pages 5147–5156, 2016.
+Bo Yang, Xiao Fu, Nicholas D Sidiropoulos, and Mingyi Hong. Towards k-means-friendly spaces:
+Simultaneous deep learning and clustering. In Proceedings of the International Conference on
+Machine Learning, pages 3861–3870. PMLR, 2017.
+Jieping Ye, Zheng Zhao, and Mingrui Wu. Discriminative k-means for clustering. Advances in
+Neural Information Processing Systems, 20, 2007.
+Hongjing Zhang and Ian Davidson. Deep descriptive clustering. In Proceedings of the International
+Joint Conference on Artiﬁcial Intelligence, pages 3342–3348, 2021.
+Tong Zhang, Pan Ji, Mehrtash Harandi, Wenbing Huang, and Hongdong Li. Neural collaborative
+subspace clustering. In Proceedings of the International Conference on Machine Learning, pages
+7384–7393. PMLR, 2019.
+Kaihua Zhang, Tengpeng Li, Shiwen Shen, Bo Liu, Jin Chen, and Qingshan Liu. Adaptive graph
+convolutional network with attention graph clustering for co-saliency detection. In Proceedings of
+the IEEE/CVF Conference on Computer Vision and Pattern Recognition, pages 9050–9059, 2020.
+Shangzhi Zhang, Chong You, René Vidal, and Chun-Guang Li. Learning a self-expressive network
+for subspace clustering. In Proceedings of the IEEE/CVF Conference on Computer Vision and
+Pattern Recognition, pages 12393–12403, 2021.
+Han Zhao, Xu Yang, Zhenru Wang, Erkun Yang, and Cheng Deng. Graph debiased contrastive
+learning with joint representation clustering. In Proceedings of the International Joint Conference
+on Artiﬁcial Intelligence, pages 3434–3440, 2021.
+A Appendix
+A.1 More details about the datasets
+MNIST9 is a well-known handwritten digit dataset for machine learning. It contains handwritten
+font images from 0 to 9, with 60,000 training samples and 10,000 test samples. Each sample is a
+grey-scale image of size 28 ×28.
+9http://yann.lecun.com/exdb/mnist/
+12
+===PAGE 13===
+Fashion-MNIST10 contains 10 classes of fashion style images such as bag, coat, and dress, etc. It
+shares the same composition as MNIST (60,000 samples for training and 10,000 samples for test), as
+well as the same image size (28 ×28) of each sample.
+USPS: USPS11 is a grey-scale digit image dataset that consists of 9,298 images in total. It contain 10
+categories from the digits 0 to 9, and each sample is a gray-scale image of size 16 ×16.
+REUTERS-10K12 is a subset of the REUTERS large text dataset, and we utilize 10,000 samples
+containing 4 categories (corporate/industrial, economics, government/social, and markets) for our
+experiments in this paper. Each sample is a 2,000-dimensional feature vector.
+HHAR13 (Heterogeneity Human Activity Recognition) contains 10,299 samples with 6 categories
+of human activities, including walking, sitting, standing, walking-upstairs, walking-downstairs, and
+laying while wearing a smartphone. Each of the records is described as a 561-dimensional feature
+vector.
+DBLP14 is a dataset composed of a relationship network of authors, where two authors have an edge
+between them if they are co-authors. It consists of 4,058 samples in 4 domains (database, data mining,
+information retrieval and machine learning). Each sample is characterised by 334 features.
+CITESEER15 is a citation network dataset containing 3,327 samples from 6 domains (agencies,
+artiﬁcial intelligence, database, human-computer interaction, information retrieval, and machine
+language). Each sample is represented by a 3,703-dimensional feature vector.
+ACM16 is a dataset consisting of papers published in ACM, which contains 3,025 samples and is
+divided into 3 categories by research area (database, data mining, and wireless communication). Each
+sample is represented by a 1,870-dimensional feature vector.
+Table 6 summaries the details of the eight benchmark datasets.
+Table 6: Details of the eight benchmark datasets in our experiments.
+Dataset name Type # of samples # of classes # of features
+MNIST Image 70,000 10 784
+Fashion-MNIST Image 70,000 10 784
+USPS Image 9,298 10 256
+HHAR Record 10,299 6 561
+REUTERS-10K Text 10,000 4 2,000
+ACM Graph 3,025 3 1,870
+DBLP Graph 4,058 4 334
+CITESEER Graph 3,327 6 3,703
+A.2 Details of the network architecture of DDAC
+We run all experiments on NVIDIA RTX3080 GPU with 32GB RAM, CUDA 11.0 and cuDNN
+8.0. We construct the DDAC model with FCN and CNN, yielding DDAC-FCN and DDAC-CNN
+respectively. For the DDAC-FCN, we use the following network settings (detailed in Table 7). For
+MNIST, we construct the network with ad-500-500-1000-d′fully-connected encoder and a symmetric
+decoder, where the latent dimension d′is 10. For Fashion-MNIST, we construct the network with a
+d-500-500-2000-d′fully-connected encoder and a symmetric decoder. For the CNN-based version,
+we utilize the same network architecture for MNIST and Fashion-MNIST, and the technical details
+of the network architecture are described in Table 8. Besides, we run k-means 20 times with the
+10https://www.kaggle.com/zalando-research/fashionmnist
+11https://www.csie.ntu.edu.tw/ cjlin/libsvmtools/datasets/
+12https://keras.io/api/datasets/reuters/
+13https://archive.ics.uci.edu/ml/datasets/Human+Activity+Recognition+Using+Smartphones
+14https://dblp.uni-trier.de
+15http://citeseerx.ist.psu.edu/index
+16http://dl.acm.org/
+13
+===PAGE 14===
+pre-trained features to initialize the clustering centers, and set β = 0.01,γ = 1e-5 for MNIST, while
+β = 0.005,γ = 1e-3 for Fashion-MNIST.
+Table 7: Network architecture of the proposed DDAC method constructed with FCN.
+Dataset Encoder Decoder
+MNIST
+Linear(784, 500), ReLU() Linear(10, 1000),ReLU()
+Linear(500, 500), ReLU() Linear(1000, 500),ReLU()
+Linear(500, 1000), ReLU() Linear(500, 500),ReLU()
+Linear(1000, 10) Linear(500, 784)
+Fashion-MNIST
+Linear(784, 500), ReLU() Linear(10, 2000),ReLU()
+Linear(500, 500), ReLU() Linear(2000, 500),ReLU()
+Linear(500, 2000), ReLU() Linear(500, 500),ReLU()
+Linear(2000, 10) Linear(500, 784)
+Table 8: Network architecture of the proposed DDAC method constructed with CNN.
+Ecnoder
+Conv2d(in_channel=1, out_channel=16, kernel_size=3, stride=1, padding=1)
+BatchNorm2d(16), ReLU()
+Conv2d(in_channel=16, out_channel=32, kernel_size=3, stride=2, padding=1)
+BatchNorm2d(32), ReLU()
+Conv2d(in_channel=32, out_channel=32, kernel_size=3, stride=1, padding=1)
+BatchNorm2d(32), ReLU()
+Conv2d(in_channel=32, out_channel=16, kernel_size=3, stride=2, padding=1)
+BatchNorm2d(16), ReLU(), Flatten()
+Linear(784, 256), ReLU()
+Linear(256, 10)
+Decoder
+Linear(10, 256), ReLU()
+Linear(256, 784)
+Reshape(16, 3, 3)
+ConvTranspose2d(in_channel=16, out_channel=32, kernel_size=3, stride=2, output_padding=1)
+BatchNorm2d(32), ReLU()
+ConvTranspose2d(in_channel=32, out_channel=32, kernel_size=3, stride=1, padding=1)
+BatchNorm2d(32), ReLU()
+ConvTranspose2d(in_channel=32, out_channel=16, kernel_size=3, stride=2, output_padding=1)
+BatchNorm2d(16), ReLU()
+ConvTranspose2d(in_channel=16, out_channel=1, kernel_size=3, stride=1, padding=1)
+The network architecture of the extension of our method for graph clustering, i.e., deep discriminative
+graph clustering (DDAC-G), is presented in Figure 3. The algorithm of DDAC-G is illustrated in
+Algorithm 2. We follow the network architecture that used in [Bo et al., 2020] and [Peng et al., 2021]
+to guarantee fair comparison. The network settings are presented in Table 9.
+Table 9: Network architecture of the extension of the proposed method (DDAC-G) for graph
+clustering.
+Network Encoder Decoder
+AE
+Linear(784, 500), ReLU() Linear(10, 2000),ReLU()
+Linear(500, 500), ReLU() Linear(2000, 500),ReLU()
+Linear(500, 2000), ReLU() Linear(500, 500),ReLU()
+Linear(2000, 10) Linear(500, 784)
+Network GCN
+GNN
+GCN_Layer(784, 500), ReLU()
+GCN_Layer(500, 500), ReLU()
+GCN_Layer(500, 2000), ReLU()
+GCN_Layer(2000, 10) , ReLU()
+GCN_Layer(10, 10)
+14
+===PAGE 15===
+EncoderDecoder
+GCN
+𝐗
+෡𝐗
+𝐐 𝐏
+𝐘
+𝐏
+Softmax
+Embedded 
+features 𝐙
+𝐐
+𝐘
+𝐏
+GCN prediction
+Target distributionSoft label distribution
+Adjacency 
+matrix 𝐀
+Input data
+Reconstruction
+Confident weighted  
+intra-cluster v.s. inter-
+cluster discrepancy
+GCN features 𝐒
+Figure 3: The network architecture of the proposed method DDAC-G. The original data X and
+adjacency matrix A serve as the input to the ﬁrst GCN layer, and then the embedded features S
+and A serve as the input to each subsequent layer of GCN. The networks are jointly optimized via
+minimizing the data reconstruction loss, KL divergences between Q and P and between Y and P,
+and the objective of conﬁdent weighted intra-cluster v.s. inter-cluster discrepancy.
+Algorithm 2 Deep Discriminative Graph Clustering (DDAC-G)
+Input: Data matrix X, adjacency matrix A, dimension of latent space d′, number of clusters k,
+learning rate ρ, hyper-parameters βand γ, threshold of conﬁdent assignmentδ, total training iterations
+Titer.
+Output: Cluster labels C.
+1: Initialize the network parameters Θ = {θ,θ′}of AE with the pre-trained model;
+2: Initialize the cluster centroids µ with k-means;
+3: for iter= 1 to Titer do
+4: Obtain the learned latent representation Z of AE;
+5: Compute the soft label distribution Q by Eq. (6);
+6: Compute the target distribution P by Eq. (7);
+7: Compute the prediction Y of GCN by Eq. (16);
+8: Obtain the selective index set t by Eq. (8);
+9: Calculate Lrecon, Lclus, Ldisc, and Lorth through Eq. (5), (12), (10), (11) respectively;
+10: Update the network parameters Θ, {µ}, and Wby minimizing Eq (13);
+11: end for
+12: Calculate the ﬁnal cluster results as ci = arg maxyij.
+13: return C.
+A.3 More experimental results
+We further conduct experiment on a non-graph dataset HHAR and a graph dataset ACM, and
+the results are reported in Table 10. From this table, we see that the proposed DDAC-G method
+outperform most baseline methods with large margin. Besides, DDAC-G achieves 0.13%, 0.79%,
+0.23% improvement in ACC, NMI and ARI on HHAR, and 0.15%, 0.23%, 0.32% improvement on
+ACM compared to state-of-the-art AGCN method. We also show the average scores of the three
+metrics in Figure 4 to provide an overall evaluation.
+To provide an intuitive comparison on clustering, we use t-SNE [Van Der Maaten and Hinton, 2008]
+to visualize the clustering performance on the USPS dataset. Figure 5 plots the visual comparison of
+raw data and the learned representations of SDCN and our method. We can observe that both SDCN
+15
+===PAGE 16===
+Table 10: Clustering performance on the non-graph dataset HHAR and the graph dataset ACM. Note
+that the results marked in bold denote the best clustering performance.
+Methods/Data sets HHAR (non-graph) ACM (graph)
+ACC NMI ARI ACC NMI ARI
+k-means [MacQueen and others, 1967]59.98±0.02 58.86±0.01 46.09±0.02 67.31±0.71 32.44±0.46 30.60±0.69
+AE [Hinton and Salakhutdinov, 2006]68.69±0.31 71.42±0.97 60.36±0.88 81.83±0.08 49.30±0.16 54.64±0.16
+DEC [Xieet al., 2016] 69.39±0.25 72.91±0.39 61.25±0.51 84.33±0.76 54.54±1.51 60.64±1.87
+IDEC [Guoet al., 2017] 71.05±0.36 74.19±0.39 62.83±0.45 85.12±0.52 56.61±1.16 62.16±1.50
+GAE [Kipf and Welling, 2016] 62.33±1.01 55.06±1.39 42.63±1.63 84.52±1.44 55.38±1.92 59.46±3.10
+VGAE [Kipf and Welling, 2016]71.30±0.36 62.95±0.36 51.47±0.73 84.13±0.22 53.20±0.52 57.72±0.67
+DAEGC [Wanget al., 2019] 76.51±2.19 69.10±2.28 60.38±2.15 86.94±2.83 56.18±4.15 59.35±3.89
+ARGA [Panet al., 2020] 63.30±0.80 57.10±1.40 44.70±1.00 86.10±1.20 55.70±1.40 62.90±2.10
+SDCN [Boet al., 2020] 84.26±0.17 79.90±0.09 72.84±0.09 90.45±0.18 68.31±0.25 73.91±0.40
+AGCN [Penget al., 2021] 88.11±0.43 82.44±0.62 77.07±0.66 90.59±0.15 68.38±0.45 74.20±0.38
+DDAC-G 88.24±0.41 83.23±0.57 77.30±0.81 90.74±0.30 68.61±0.71 74.52±0.83
+(a) USPS (b) HHAR (c) REUTERS
+(d) ACM (e) DBLP (f) CITESEER
+0
+10
+20
+30
+40
+50
+60
+70
+80
+90Overall  Performance (%)
+0
+10
+20
+30
+40
+50
+60
+70Overall  Performance (%)
+0
+10
+20
+30
+40
+50
+60
+70
+80
+90Overall  Performance (%)
+0
+10
+20
+30
+40
+50
+60
+70
+80
+90Overall  Performance (%)
+0
+10
+20
+30
+40
+50
+60Overall  Performance (%)
+0
+10
+20
+30
+40
+50
+60Overall  Performance (%)
+Figure 4: Comparison of each clustering method in terms of overall clustering performance. The
+proposed method achieves the best results on ﬁve datasets and is also comparable to the best
+performing DFCN on ACM.
+and our method reveal better clustering structure compared to the original data distribution. Moreover,
+our method exhibits more compact intra-cluster structure, and more signiﬁcant inter-cluster separation
+compared to SDCN, which implies that our method has learnt a more discriminative representation.
+                  
+   
+   
+   
+   
+ 
+  
+  
+  
+                  
+   
+   
+   
+   
+ 
+  
+  
+  
+                
+   
+   
+   
+ 
+  
+  
+  
+(a) Original distribution (b) SDCN (c) Ours
+Figure 5: The t-SNE visualization of the learned representations from SDCN and our method on
+USPS dataset, and the original distribution serves as the baseline.
+16
+===PAGE 17===
+A.4 Parameter analysis
+Analysis of hyper-parameters βand γ. We conduct the sensitivity analysis of two main hyper-
+parameters in our method, i.e., β and γ that control the contribution of the Ldisc and Lorth in
+optimization. Speciﬁcally, we select USPS as the tested dataset, vary the values of β and γ from
+{1e-3,··· ,1e1}and {1e-6,··· ,1e0}, and show the clustering performance in Figure 6. It can be
+seen that the our method has the best clustering performance when β = 1e-3 and γ = 1e-2, which
+indicates the effectiveness of these two terms. However, either excessiveβor γcan negatively affect
+the clustering performance due to their overemphasis in the optimization. Therefore, we empirically
+give the recommended range of values for β and γ as from 1e-3 to 1e-1 and from 1e-5 to 1e-2,
+respectively.
+(a) ACC (b) NMI (c) ARI
+Figure 6: The sensitivity analysis of two hyper-parameters βand γon USPS dataset. Note that the
+values of βand γrange from {1e-3,··· ,1e1}and {1e-6,··· ,1e0}, respectively.
+Analysis of the conﬁdent assignment threshold. Figure 7 shows the clustering performance of
+our method under different conﬁdent assignment thresholds. We set the threshold to {0.1,··· ,0.7}
+for USPS, REUTERS, ACM, and DBLP, and{0.1,··· ,0.6}for HHAR and CITESEER since they
+fail to select eligible assignments when the threshold is set to 0.7. We can observe that ﬁltering out
+some unconﬁdent assignments by setting a threshold contributes to the clustering. Nevertheless, the
+clustering performance is negatively inﬂuenced if the threshold is set too high, because an excessively
+high threshold leads to select very few samples, which do not provide enough information of clusters.
+Furthermore, we can also ﬁnd that the clustering performance of the ACM is only slightly affected by
+the threshold, which indicates that the graph of the ACM already provides good structural information
+available for the clustering task.
+(a) USPS (b) HHAR (c) REUTERS
+(d) ACM (e) DBLP (f) CITESEER
+40
+45
+50
+55
+60
+65
+70
+75
+80
+0.1 0.2 0.3 0.4 0.5 0.6 0.7
+Clustering Performance (%) 
+Threshold
+ACC NMI ARI
+60
+65
+70
+75
+80
+85
+90
+95
+0.1 0.2 0.3 0.4 0.5 0.6 0.7
+Clustering Performance (%) 
+Threshold
+ACC NMI ARI
+45
+50
+55
+60
+65
+70
+75
+80
+85
+0.1 0.2 0.3 0.4 0.5 0.6 0.7
+Clustering Performance (%) 
+Threshold
+ACC NMI ARI
+60
+65
+70
+75
+80
+85
+90
+0.1 0.2 0.3 0.4 0.5 0.6 0.7
+Clustering Performance (%) 
+Threshold
+ACC NMI ARI
+65
+70
+75
+80
+85
+90
+0.1 0.2 0.3 0.4 0.5 0.6
+Clustering Performance (%) 
+Threshold
+ACC NMI ARI
+25
+30
+35
+40
+45
+50
+55
+60
+65
+70
+75
+0.1 0.2 0.3 0.4 0.5 0.6
+Clustering Performance (%) 
+Threshold
+ACC NMI ARI
+Figure 7: The performance comparison under different conﬁdent assignment thresholds, note that
+we set the threshold to {0.1,··· ,0.6}for HHAR and CITESEER since they fail to select eligible
+assignments when the threshold is set to 0.7.
+17
+===PAGE 18===
+Analysis of the number of nearest neighbors. Since we use kNN to construct graphs for non-
+graph datasets, the clustering performance may be inﬂuenced by the value of k. Therefore, we set
+different number of nearest neighbors k′in kNN to evaluate the inﬂuence of their graphs constructed
+for non-graph data on the clustering performance. Speciﬁcally, we set k′to {1,3,5,10}and present
+the clustering results in Figure 8. We can observe that the proposed DDAC-G method maintains
+stable clustering performance for different values of k′, which demonstrates the robustness of the
+proposed method with regard to the variation of k′. Nevertheless, it still achieves better performance
+at some speciﬁc k′values, such as setting k′to 3 for USPS and HHAR, and 1 for REUTERS.
+(a) USPS (b) HHAR (c) REUTERS
+0
+10
+20
+30
+40
+50
+60
+70
+80
+90
+100
+ACC NMI ARI
+Clustering Performance (%)
+𝑘′=1 𝑘′=3 𝑘′=5 𝑘′=10
+0
+10
+20
+30
+40
+50
+60
+70
+80
+90
+100
+ACC NMI ARI
+Clustering Performance (%)
+𝑘′=1 𝑘′=3 𝑘′=5 𝑘′=10
+0
+10
+20
+30
+40
+50
+60
+70
+80
+90
+100
+ACC NMI ARI
+Clustering Performance (%)
+𝑘′=1 𝑘′=3 𝑘′=5 𝑘′=10
+Figure 8: Clustering performance variation with different number of nearest neighborsk′in non-graph
+datasets. Note that k′is set to {1,3,5,10}, respectively.
+18

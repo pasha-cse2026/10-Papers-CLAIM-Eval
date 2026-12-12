@@ -1,0 +1,1695 @@
+===PAGE 1===
+1
+The Data Protection Ofﬁcer,
+an ubiquitous role nobody really knows
+Authors:
+Francesco Ciclosi, University of Trento (IT), on leave from the Italian Ministry of Economic
+Development (IT)
+Fabio Massacci, University of Trento (IT), Vrije Universiteit Amsterdam (NL)
+This paper was written within the H2020 CyberSec4Europe project that received funding from
+the European Union’s Horizon 2020 research and innovation programme under grant agreement No
+830929. This paper reﬂects only the author’s view and the Commission is not responsible for any use
+that may be made of the information contained therein.
+arXiv:2212.07712v1  [cs.CR]  15 Dec 2022
+===PAGE 2===
+2
+Cyber Security for Europe (CyberSec4Europe)
+As a research project, CyberSec4Europe is
+working towards harmonising the journey from
+the development of software components that
+ﬁt the requirements identiﬁed by a set of short-
+and long-term roadmaps, leading to a series
+of consequent recommendations. These are tied
+to the project’s real-world demonstration use
+cases that address cybersecurity challenges within the vertical sec-
+tors of digital infrastructure, ﬁnance, government and smart cities,
+healthcare and transportation. CyberSec4Europe’s long-term goal and
+vision are of a European Union that has all the capabilities required
+to secure and maintain a healthy democratic society, living according
+to European constitutional values, with regard to, for example, pri-
+vacy and data sharing, and being a world-leading digital economy.
+CyberSec4Europe’s main objective is to pilot the consolidation and
+future projection of the cybersecurity capabilities required to secure
+and maintain European democracy and the integrity of the Digital
+Single Market. CyberSec4Europe has translated this broad objective
+into measurable, concrete steps: three policy objectives, three technical
+objectives and two innovation objectives. CyberSec4Europe: Cyber
+Security for Europe. More information at https://cybersec4europe.eu/.
+Francesco Ciclosi is a Ph.D. student in in-
+formation engineering and computer science
+at the University of Trento, Italy. He has been
+a DPO for an Italian city for the past ﬁve
+years and is currently on leave from the Italian
+Ministry of Economic Development. He works
+on methodologies for privacy in socio-technical
+systems. Previously, he was an adjunct profes-
+sor of computer science at the University of Macerata. Contact him at
+francesco.ciclosi@unitn.it.
+Fabio Massacci (Phd 1997) is a professor at
+the University of Trento, Italy, and Vrije Uni-
+versiteit Amsterdam, The Netherlands. He re-
+ceived the Ten Years Most Inﬂuential Paper
+award by the IEEE Requirements Engineering
+Conference in 2015. He is the Leader of Edu-
+cation and Skill WP of the CyberSec4Europe
+project. Contact him atfabio.massacci@ieee.org.
+How to cite this paper:
+• Ciclosi F. and Massacci F., The Data Protection
+Ofﬁcer, an ubiquitous role nobody really knows.
+IEEE Security & Privacy, Special Issue on Usable
+Security for Security Workers. IEEE Press. 2023, doi:
+10.1109/MSEC.2022.3222115. Full arXiv version with
+supplemental material.
+License:
+• This article is made available with a perpetual, non-
+exclusive, non-commercial license to distribute.
+===PAGE 3===
+ACCEPTED FOR IEEE SECURITY AND PRIVACY MAGAZINE 3
+The Data Protection Ofﬁcer,
+an ubiquitous role nobody really knows
+Francesco Ciclosi, Fabio Massacci, Member, IEEE,
+Abstract—Among all cybersecurity and privacy workers, the Data Protection Ofﬁcer (DPO) stands between those auditing a
+company’s compliance and those acting as management advisors. A person that must be somehow versed in legal, management, and
+cybersecurity technical skills. We describe how this role tackles socio-technical risks in everyday scenarios.
+Index Terms—GDPR, data protection ofﬁcer (DPO), socio-technical system, qualitative studies, case studies
+!
+1 I NTRODUCTION
+T
+HE recent application of Regulation (EU) 2016/679, best
+known to the world as the General Data Protection
+Regulation or GDPR, introduced the role of the data pro-
+tection ofﬁcer (DPO). While DPOs have been a key enabler
+of the GDPR [1], the role of this privacy worker is not a new
+concept: in several EU Member States, its appointment was
+already good practice for some years. Yet, the GDPR does
+not formally describe the DPO job proﬁle, and most papers
+discuss how to support a DPO with algorithms without
+providing practical examples of what the DPO does.
+For example, Diamantopoulou et al. [2] identify which
+ISO 27001/2 controls need to be extended to meet GDPR
+requirements and which of them the DPO is involved - but
+why in some and not in others? Ryan et al. [3] explain how
+their framework RegTech can be helpful to a DPO for check-
+ing GDPR compliance - but when and for what concretely?
+Chatzipolidis et al. [4] describe a readiness assessment tool
+for GDPR’s compliance - but for solving social or technical
+issues? Other articles discuss GDPR’s compliance topics as
+if DPOs did not exist, from software engineering [5] to
+socio-technical management processes [6], from the GDPR’s
+cost among cybersecurity investments [7], to algorithms for
+checking GDPR compliance itself [8].
+Our purpose is to introduce this legally required orga-
+nizational role — this ubiquitous privacy worker — to the
+engineering community represented by Security & Privacy
+readers through concrete examples of what problems DPOs
+face, what they do, and what they may or must know.
+While the literature is surprisingly silent about this, we
+think that the knowledge of the everyday challenges that
+DPOs have is the starting point for all subsequent research
+activities. For example, if a researcher has no reference to
+the daily activities of the key privacy worker in charge of
+GDPR compliance, how can one design logic or a tool for
+checking this privacy compliance or any privacy-by-design
+technology with a practical impact? In summary, our key
+• F. Ciclosi (corresponding author) is with the University of Trento, Italy,
+and on leave from the Italian Ministry of Economic Development.
+E-mail: francesco.ciclosi@unitn.it
+• F. Massacci is with the University of Trento, Italy and Vrije Universiteit
+Amsterdam, The Netherlands.
+Manuscript accepted 02/11/2022
+research question is:
+• Can we enucleate in a few representative scenarios the
+concrete activities of a DPO?
+The article focuses on the role of the DPO introduced by
+the GDPR, but the insights are valuable for readers outside
+the EU countries. The GDPR can apply to organizations
+that carry out their activities in the EU and organizations
+outside the EU that process the personal data of EU data
+subjects. Further, in many countries worldwide, there is data
+protection legislation in which a DPO role exists at some
+level. The International Association of Privacy Professionals
+(IAPP) lists the different roles in many countries worldwide
+that share some characteristics with the DPO legally deﬁned
+in the EU [9].
+2 O UR METHODOLOGY
+The insights described in this article are grounded in case
+studies along Yin’s case study methodology [10, Ch.4] and
+the suggestions [11] by Glaser, the founder of grounded
+theory, to build core categories across ﬁeld observations
+derived from the live experience.
+First, we analyzed data protection laws and recommen-
+dations of relevant authorities. Secondly, we analyzed the
+seven functions of the DPO that the European Data Protec-
+tion Supervisor (EDPS) identiﬁed in its paper on the role
+of DPO in compliance with Regulation (EC) 45/2001. Then,
+we looked at the summary of opinions of some supervisory
+authorities (i.e., Bulgaria, Croatia, Italy, Poland, and Spain)
+on the DPO’s activities involved with these functions (e.g.,
+[12]) to have a perspective that was not restricted to a single
+country.
+To make this paper concrete as a use cases references,
+we selected only sources of information for which there was
+evidence that the activities carried out by DPO involve at
+least one of these seven functions. The starting point for
+the case study selection was the personal experience of
+the ﬁrst author, who has been a DPO in the Italian public
+administration for the past ﬁve years and is a member of
+the Italian Association of DPOs.
+To make the results of our study accessible, we looked
+for some publicly available information (for example, court
+===PAGE 4===
+ACCEPTED FOR IEEE SECURITY AND PRIVACY MAGAZINE 4
+decisions, supervisory authorities’ decisions, and newspa-
+per articles) on case studies similar to the ones on which the
+ﬁrst author had ﬁrst-hand experience. This approach allows
+us to go beyond the individual experience and provide
+shareable evidence. Out of over 90 public case studies, we
+ﬁnally distilled 12 scenarios with at least one analyzable
+practical example for each of the DPO’s primary functions.
+In this paper’s main text, we made the scenario general
+by renaming the actors involved (but without altering their
+nature) to be resilient to potential requests on the ”right to
+be forgotten” and be of general interest to the readers.
+The scenarios we propose map well into the general
+literature. For example, the site GDPR Enforcement Tracker
+ﬁnes database [13] reports 1475 occurrences of GDPR ﬁnes
+related to DPOs across 31 different EU Member or EEA
+States. Our scenarios cover more than 1400 cases.
+The concrete references are listed in the supplemental
+material available in Appendix A.
+3 H OW THIS ROLE IS BORN
+In Europe, the concept of DPO comes from the German
+data protection law of 1977, the Bundesdatenschutzgesetz
+(BDSG), which introduced a precursor of the role (Figure 1).
+The DPO role over time became widely adopted by
+the other European States until, in 1995, the European
+Community issued Directive 95/46/EC on the protection
+of individuals concerning the processing of personal data
+and on the free movement of such data. A patchwork
+of approaches followed: many Member States introduced
+the DPO role in their national law, as in Austria (where
+the appointment was mandatory) or in France (where the
+appointment was optional), but only in some of them (in
+Italy, the DPO role was absent in national law). Moreover,
+the DPO duties were limited to independently ensuring an
+organization’s internal application of the national provisions
+taken according to the Directive and keeping a register of
+processing operations carried out by the controller.
+For EU institutions, only the appointment of at least
+one DPO was mandated by Regulation (EC) 45/2001. These
+rules were very similar to the ones that would be introduced
+in later years. 2016 was a pivotal year for data protection
+as the European Parliament and the Council issued the
+Directive (EU) 2016/680 on criminal offenses or criminal
+penalties and the GDPR on personal data protection.
+To provide an interpretation of the EU’s data protection
+legislation, the Article 29 Working Party Committee issued
+the Guidelines on DPOs (WP243) [14], which was initially
+adopted on December 13, 2016, and later revised on April
+5, 2017. After the GDPR adoption, the new European Data
+Protection Board (EDPB), an independent European body
+tasked with ensuring the consistent application of data
+protection rules throughout the European Union, endorsed
+these guidelines in its ﬁrst plenary meeting on May 25, 2018.
+Not all organizations are required to appoint a DPO,
+although doing it is a good practice. There are three speciﬁc
+cases in which a controller or a processor must appoint a
+DPO (GDPR article 37). In the ﬁrst case, if the organization
+is a public institution, it must appoint a DPO. Otherwise,
+an organization must appoint a DPO if it requires regular
+and systematic monitoring of data subjects on a large scale
+(second case) or processes on a large scale personal data
+which belong to special categories or are related to criminal
+offenses (third case).
+The GDPR Article 39 entrusts to DPO different tasks:
+a) to inform and advise one’s employer on how to carry out
+processing about its obligations under the law;
+b) to monitor compliance with the law;
+c) to provide advice regards the data protection impact
+assessment (DPIA) and monitoring its execution;
+d) to cooperate with the supervisory authority (SA) as a
+contact point between this and the organization.
+Table 1 summarizes the seven functions of the DPO,
+identiﬁed by the EDPS in its position paper on this role.
+Appendix B provides further information and examples
+about these seven functions of the DPO.
+In summary, DPOs must be fully cognizant of the con-
+troller’s working environment to carry out their tasks. This
+awareness implies that a DPO must know the internal distri-
+bution and allocation of responsibilities and tasks related to
+every personal data processing. A DPO must also be famil-
+iar with any external links (between the controller and other
+organizations) and with legal frameworks in which these
+links take place. According to many supervisory authorities’
+opinions [12], a preliminary task in which a DPO scopes the
+controller’s environment fulﬁlls this requirement.
+4 W HAT PROBLEMS DOES A DPO FACE?
+To understand the daily problems a DPO faces, we have
+illustrated several real-life scenarios in Table 2. We edited
+them to obfuscate the original entity responsible for the
+privacy issues faced by the DPO. The supplemental material
+reports the sources of these scenarios.
+Empirical research on the problems of the DPO [15]
+has shown that sometimes these could be very basic and
+relate to a lack of sufﬁcient resources (time, ﬁnances, and
+humans) to carry out one’s duties and to some issues in
+the operational interpretation of the law. Below in Table
+2, we analyze the challenges that DPOs face even when
+adequately supported.
+A ﬁrst example: although maintaining a record of pro-
+cessing activities is formally a controller’s duty, the DPO
+will most likely be in charge of this work or closely involved
+in its oversight activities. In quite some job adverts for DPO
+appointments, it is formally stated that the DPO is in charge
+of maintaining the record of processing activities. Without a
+regulatory constraint, the DPO may also be appointed to
+carry out some activities that are formally a duty of the
+controller. It is a free choice of the controller who pays
+the DPO. The involvement of the DPO is only sometimes
+an indicator that things are working well. A data con-
+troller could use a non-GDPR-compliant service because of
+a DPO’s mistake (Tab. 2, W RONG -ADVICE ). Unfortunately,
+the controller is solely responsible for the choice made, and
+even a DPO’s evaluation errors expose it to administrative
+ﬁnes or penalties. The accountability principle constrains
+the controller to demonstrate having complied with the
+regulatory requirement.
+In an opposite scenario, a controller operating a catering
+service implements a new data processing to control the
+EU Digital Covid Certiﬁcate of staff but neglects the DPO’s
+===PAGE 5===
+ACCEPTED FOR IEEE SECURITY AND PRIVACY MAGAZINE 5
+TABLE 1
+High-Level View of the Functions of the DPOs
+This table describes the tasks of the DPO grouped according to the seven functions of the DPO that the European Data Protection Supervisor
+(EDPS) identiﬁed in its position paper on the role of DPO in compliance with Regulation (EC) 45/2001.
+DPO’s Functions Summary Descriptions
+Organizational function Review or even directly organize a processing operations register on behalf of the controller, help both
+assess the related risks, and support the processing activities with high-risk value.
+Monitoring of compliance Investigate (on autonomous initiative) matters and occurrences directly relating to the GDPR and
+report back to the controller
+Advisory function Make recommendations for the practical improvement of data protection to the controller and advise
+it on matters concerning the related provisions.
+Cooperative function Facilitate cooperation (between the Supervisory Authority and the controller), especially in the frame
+of investigations, complaint handling, or prior checks.
+Handle queries or complaints The authorization to handle queries or complaints originated from the very possibility of autonomous
+investigations.
+Information and raising awareness function Prepare staff information notes, training sessions, privacy statements, and learning material.
+Enforcement Powers of enforcement are limited.
+TABLE 2
+Scenarios and Privacy Issues daily faced by a DPO
+Short name Scenario description What went wrong
+WRONG -ADVICE A controller wants to process data using a processor
+service and asks the DPO’s advice to understand if the
+proposed contract complies with GDPR.
+The advice of the DPO turned out to be wrong, but
+the controller uncritically trusted the DPO’s advice.
+IGNORED -DPO-A DVICE A controller implements a new data processing. The
+DPO advises that a prior execution of a DPIA is
+required.
+The controller chooses to neglect the DPO’s advice
+without justifying in writing why it did not take into
+account that advice.
+DPO-A DVICE -NOT-
+SOUGHT
+A controller implements a registration procedure of
+service without prior asking for DPO’s advice about
+compliance with GDPR principles
+The registration procedure does not carry out a check
+on the identity of the person who enrolls, so it is
+unknown who saw the data
+WEBSITE -FORCES -
+CHOICES
+In a controller procedure, data processing for market-
+ing purposes asks for the consent of the data subject.
+The procedure forces a data subject to release consent,
+imposing him or her to select a box, otherwise pre-
+venting it from continuing.
+ADMIN -ASKS -FOR-
+EVERYTHING
+A controller’s staff member satisﬁes the law on access
+to data (e.g., FOIA) by publishing some documents
+about a data subject.
+A controller processes personal data by asking the
+data subject and publishing all data without correctly
+applying the data minimization principle.
+NEGLECTED -SUBJECT -
+RIGHT
+A data subject ﬁles a complaint with the competent
+supervisory authority because s/he has not received
+a response within the time frame set by law
+The controller did not designate the DPO, or it did,
+but the designated DPO did not monitor the ofﬁcial
+address.
+SUBJECT -RIGHT -REQUEST A data subject exercises one’s rights of access accord-
+ing to article 15 of the GDPR, sending a formal request
+to the DPO’s address.
+When the controller drew up the record of processing
+activities, it did not correctly identify the actual pro-
+cessing activities, so the DPO could not answer the
+query.
+NO-DATA-PROTECTION -
+PRINCIPLES
+A controller implements a conﬁguration in company
+equipment.
+There is an incorrect conﬁguration that allows unfet-
+tered access to personal data.
+UNCHECKED -REMOTE -
+MONITORING
+A controller implements remote assistance software
+tools on company workstations
+The technicians use a remote assistance software solu-
+tion that does not notify the user when remote access
+is performed.
+WRONG -PUBLIC -
+PROCUREMENT
+A controller issue a public tender for procuring prod-
+ucts or services.
+In the tender evaluation grid, there is no explicit
+checkpoint for applicants to ”demonstrate” that their
+products or services fully comply with the GDPR.
+SOFTWARE -END-OF-LIFE The DPO of a company noticed some results about the
+software used for processing activities.
+The software used in the company’s workstations is
+obsolete, and the support provided by the vendor
+software house is expired or close to expiring.
+SUBCONTRACTOR -
+VIOLATES -PRIVACY
+A controller appoints its DPO to test a software pro-
+cedure of a tender’s winner
+The tender winner has violated the contract for the
+supply of IT programs and services terms on GDPR
+compliance.
+===PAGE 6===
+ACCEPTED FOR IEEE SECURITY AND PRIVACY MAGAZINE 6
+Fig. 1. The evolution of the European role of Data Protection Ofﬁcer (DPO)
+advice without justifying in writing why that advice has
+not been taken into account (I GNORED -DPO-A DVICE ). This
+action is to blame because it is reasonable that the DPO
+gave his or her advice to ensure that the processing com-
+plied with the GDPR. Again, not documenting the reasons
+behind choosing to neglect this advice results in violating
+the accountability principle, exposing data subjects to risks
+and the controller itself to administrative ﬁnes or penalties.
+The DPIA execution is a controller’s responsibility, while
+the DPO task is limited to providing the advice requested.
+The WP29 [14] highlights that a controller should justify in
+black and white in the DPIA’s documentation why it has
+not considered the DPO’s advice. For properly handling the
+execution of a DPIA, a controller could deﬁne, in an internal
+regulation, the procedures for consulting the DPO about
+this topic. By way of example, this regulation may contain
+whether or not to carry out a DPIA, what methodology to
+follow, and whether to use internal resources or outsource
+it. Other helpful information to include in regulation is what
+safeguards to apply to mitigate any risks to the rights and
+freedoms of the data subjects.
+The scenario DPO-A DVICE -NOT-SOUGHT describes a
+case in which a controller is exposed to mistakes in the
+processing’s design because it did not ask the DPO’s advice.
+The scenario W EBSITE -FORCES -CHOICES exempliﬁes the
+vulnerability stemming from a wrong implementation of a
+seat reservation software procedure of a transport company.
+The software forced the data subject to consent to other
+forms of processing.
+The A DMIN -ASKS -FOR-EVERYTHING scenario is related
+to a failed application of the minimization principle. In it,
+the human resources ofﬁce of a public institution (which
+must satisfy the law on publication obligation) publishes in
+the “Transparent Administration” section of the institution’s
+website the unredacted CV of the winner of a public se-
+lection, thus exposing the data subject’s personal data (e.g.,
+home address, personal phone number, and others).
+The relationship between the DPO and the supervi-
+sory authority (SA) is signiﬁcant. The WP29 [14] highlights
+that the DPO must act as a “ facilitator” by cooperating
+with the SA. Furthermore, the obligation of secrecy or
+conﬁdentiality cannot prohibit the DPO from contacting
+and seeking advice from the SA. The controller who acts
+to weaken this relationship could be sanctioned. If the
+data controller does not appoint the DPO, problems will
+likely arise in scenarios N EGLECTED -SUBJECT -RIGHT and
+SUBJECT -RIGHT -REQUEST . In N EGLECTED -SUBJECT -RIGHT ,
+another violation is the missing communication to the SA of
+the DPO’s contact details because, in that case, the SA does
+not know how to contact the DPO to handle the complaint.
+In S UBJECT -RIGHT -REQUEST , an aggravating factor would
+occur if, when the controller draws up the record of process-
+ing activities, it does not correctly identify them. In such a
+case, even if appointed, the DPO may ﬁnd it challenging to
+identify the processing details and promptly respond to the
+data subject’s requests.
+5 R ISK MANAGEMENT
+DPOs face many challenges that we can classify into two cat-
+egories: technical risks and socio-organizational risks. The
+ﬁrst challenges stem from faulty technical or technological
+solutions which do not fully guarantee the protection of the
+subjects whose personal data is processed. The second type
+of challenge is due to incorrect organizational procedures or
+incorrect human behavior.
+We can subdivide technical risks into two subgroups.
+The ﬁrst type relates to design problems when the DPO
+supports and advises the controller on technical choices.
+For example, the DPO may be asked to choose between
+conﬁgurations that comply with the data protection by
+default principle and conﬁgurations that seem to do so (Tab.
+2, N O-DATA-PROTECTION -PRINCIPLES and U NCHECKED -
+REMOTE -MONITORING ). S/he might ﬁnd (or fail to ﬁnd)
+===PAGE 7===
+ACCEPTED FOR IEEE SECURITY AND PRIVACY MAGAZINE 7
+insecure technical solutions in a call for tenders (W RONG -
+PUBLIC -PROCUREMENT ) that can cause kick-start litiga-
+tion between contractors. The second type of risk in-
+volves misconﬁgurations or errors which appear during
+the implementation (S UBCONTRACTOR -VIOLATES -PRIVACY
+and SOFTWARE -END-OF-LIFE ).
+Socio-organizational risk can appear daily while the
+DPO supports the controller in processing activities.
+We can divide them into four additional categories,
+such as auditing (Tab. 2, I GNORED -DPO-A DVICE and
+SUBCONTRACTOR -VIOLATES -PRIVACY ), communication
+(NO-DATA-PROTECTION -PRINCIPLES and U NCHECKED -
+REMOTE -MONITORING ), processing designing (S OFTWARE -
+END-OF-LIFE ) and relationship (N EGLECTED -SUBJECT -
+RIGHT ). Conﬂicting requirements are a particular instance
+of these risks.
+No matter how sophisticated the technical protec-
+tion measures are, DPOs may experience side-channel at-
+tacks from the most unexpected human behavior. A well-
+designed processing activity may become unlawful because
+a staff member operates differently from what is prescribed
+by the procedure and from the instructions received by the
+controller. For example, an operator recorded the screen of
+the closed-circuit video surveillance cameras, only accessi-
+ble to the local police control station, with a smartphone and
+disseminated a video of a trafﬁc accident on social channels.
+Appendix C provides further information about technical
+and socio-organizational risks.
+Table 3 shows some of the possible consequences of
+damaging the freedom and rights of natural persons. It
+is difﬁcult to determine the impact grade without an in-
+depth analysis of the processing and the technical and
+organizational means used to mitigate their risks. In some
+circumstances, the case study’s high-level description (e.g.,
+in the case of the GDPR accountability principle’s violation)
+is sufﬁcient to conclude that the consequences are actual and
+potentially disastrous for an organization. Because personal
+data breach is a broad concept, we split this class into three
+classes representing the speciﬁc breach. Finally, Table 3 in-
+cludes some more speciﬁc classes (e.g., ”GDPR non-compliant
+processing” is a particular case of ” unlawful processing”).
+Some DPO mistakes (such as WRONG -ADVICE ) may also
+cause a controller’s wrong assessment, which subsequently
+induces wrong organizational choices.
+If a threat exploits even one vulnerability, it will deter-
+mine a GDPR’s principles violation, exposing the controller
+to ﬁnes or penalties. Of course, this might depend on some-
+body tipping the supervisory authority or the SA coming to
+investigate its initiative or after a data breach.
+6 W HAT DOES A DPO ACTUALLY DO ?
+The boundary between the DPO’s functions sometimes is
+fuzzy, especially in complex scenarios where more of them
+are involved. In Table 4, we summarized some examples,
+presenting the role of DPO in mitigating risks (namely:
+prevention, detection, response, and investigation) for each
+scenario from Table 2.
+In DPO-A DVICE -NOT-SOUGHT , the DPO’s activities
+correspond to a detection (D1 and D2) and a response
+scenario (R2, R5, R7, and R10). The DPO primarily exercises
+the monitoring of compliance. However, in the response
+part, there is a combination of the advisory, organizational,
+and cooperative functions, performed secondarily, as well
+as the enforcement one.
+The case WEBSITE -FORCES -CHOICES corresponds to two
+different scenarios. The ﬁrst is a detection scenario in which
+the DPO exercises the function monitoring of compliance
+(D1 and D2), while the second is a response one where the
+Enforcement function is applied (R5).
+In the scenario A DMIN -ASKS -FOR-EVERYTHING , the
+DPO carries out his or her activities in a response sce-
+nario. Some (R3 and R9) combine enforcement and handling
+queries or complaints functions. At the same time, another
+(R11) involves primarily the handling queries or complaints
+function and secondarily the monitoring of compliance one.
+The importance of the DPO’s cooperation function
+comes to light from the scenarios N EGLECTED -SUBJECT -
+RIGHT and S UBJECT -RIGHT -REQUEST . These cases are
+linked to two response scenarios. The ﬁrst is primarily
+involved in the DPO’s handling queries or complaints
+function, followed by the function monitoring of com-
+pliance (R11). The second relates to handling queries or
+complaints and monitoring compliance functions (R4 and
+R12). Moreover, related to N EGLECTED -SUBJECT -RIGHT ,
+there is an additional response scenario in which the DPO’s
+cooperative function is the primary involved, which fol-
+lows up handling queries or complaints function (R6 and
+R8). The cases N O-DATA-PROTECTION -PRINCIPLES and
+UNCHECKED -REMOTE -MONITORING highlight the impor-
+tance of the DPO’s organizational function (P3), primarily
+in a prevention scenario. The advisory function follows up
+as second in the same.
+In W RONG -PUBLIC -PROCUREMENT , there is an exam-
+ple of a prevention scenario in which the DPOs exercise
+their advisory function (P5). While in S OFTWARE -END-OF-
+LIFE , there is a prevention scenario where DPOs exercise a
+combination of their organizational and advisory functions
+(P6). The S UBCONTRACTOR -VIOLATES -PRIVACY shows the
+DPO’s monitoring of compliance use in an investigative
+scenario (I1). Then, in a combination of response and in-
+vestigative scenarios, the DPO exercises the monitoring of
+compliance function, followed by a mix of the advisory,
+organizational and cooperative functions performed secon-
+darily (R2, R7, R10, and I2).
+Regarding the DPO’s advisory function, when DPOs
+are involved in new data processing, they can consult the
+SA if necessary (P8). In W EBSITE -FORCES -CHOICES , when
+the DPO becomes aware of a process that is not entirely
+compliant with data protection policies (D2), he or she ad-
+vises the controller, making recommendations for practically
+improving it (D1 and then R3 or R5).
+Finally, the DPO should perform the investigative ac-
+tivity even if the controller does not involve him or her.
+For example, in S UBCONTRACTOR -VIOLATES -PRIVACY , the
+DPO can independently carry out this activity (I1). If he or
+she ﬁnds a violation of data protection by design and default
+principles, the DPO acts accordingly (I2).
+7 W HAT DOES A DPO NEED TO KNOW?
+GDPR does not specify the professional qualities required
+at a DPO, but only that the needed expert knowledge must
+===PAGE 8===
+ACCEPTED FOR IEEE SECURITY AND PRIVACY MAGAZINE 8
+TABLE 3
+Some possible consequences of risks faced by a DPO may deal with
+This table summarizes some examples of the consequences of technical or socio-technical risks that a DPO may face while carrying out his or
+her duties. These consequences are grouped into classes and associated with a possible reference scenario. Any such infringement exposes the
+controller to administrative ﬁnes of up to 20 000 000 EUR, or up to 4% of the total worldwide annual turnover, whichever is higher.
+Impact’s class Impact example Scenario example
+Attack on customers Identity theft of the data subject could happen (e.g., an attacker steals from
+a misconﬁgured database a data subject’s personal data and later uses them
+pretending to be the data subject).
+NO-DATA-PROTECTION -
+PRINCIPLES , DPO-A DVICE -NOT-
+SOUGHT , IGNORED -DPO-A DVICE
+Attack on employees Unauthorized persons could capture the private data of employees U NCHECKED -REMOTE -
+MONITORING
+Contract termination It is possible that the tender be subject to litigation due to a violation of the terms
+indicated in the contract for the supply of IT programs and services
+SUBCONTRACTOR -VIOLATES -
+PRIVACY
+Data breach (access or
+disclosure)
+A personal data breach may happen because unauthorized access to (or dis-
+closure of) personal data transmitted, stored, or otherwise processed (e.g.,
+a software’s misconﬁguration allows technicians to connect to a workstation
+without the user’s consent stealthily).
+UNCHECKED -REMOTE -
+MONITORING , S UBCONTRACTOR -
+VIOLATES -PRIVACY , N O-DATA-
+PROTECTION -PRINCIPLES
+Data breach (destruc-
+tion or loss )
+There is unlawful destruction or an accidental loss of personal data held by
+the controller (e.g., a malware of type ransomware has ciphered all ofﬁce’s ﬁles
+stored in a ﬁle server)
+SOFTWARE -END-OF-LIFE
+Data breach (alter-
+ation)
+There is an unlawful alteration to personal data stored (e.g., exploiting a system’s
+vulnerability, a cracker modiﬁed some personal data stored in a database)
+SOFTWARE -END-OF-LIFE , N O-
+DATA-PROTECTION -PRINCIPLES
+Data Disclosure Excess and irrelevant personal data are disseminated over the Internet by the
+controller.
+ADMIN -ASKS -FOR-EVERYTHING ,
+NEGLECTED -SUBJECT -RIGHT
+Inadequate identiﬁca-
+tion
+Anyone could pretend to be another data subject and access his or her personal
+data.
+DPO-A DVICE -NOT-SOUGHT
+GDPR non-compliant
+processing
+A controller processes personal data without providing information to the data
+subject (e.g., a controller issues a loyalty card to a customer without providing
+the customer with a privacy policy)
+WRONG -ADVICE , I GNORED -DPO-
+ADVICE
+Risky processing The processing could be risky for the rights and freedoms of natural persons. I GNORED -DPO-A DVICE
+Unlawful processing There is no legal basis for the processing. For example, the procedure forces the
+data subject to release consent for an unnecessary activity. In another example,
+a controller acquires personal data for a purpose and uses them for another
+purpose without obtaining the data subject’s consent.
+WEBSITE -FORCES -CHOICES
+Unlawful procure-
+ment
+A contractor that offers products or services, not GDPR-compliant can win a bid.
+The call for tender may be subject to litigation.
+WRONG -PUBLIC -PROCUREMENT
+be adequate for the data processing operations and their
+protection rank. The WP29 [14] suggests that it must be
+commensurate with the sensitivity, complexity, and amount
+of data the organization processes. Table 5 summarizes the
+expertise and skills that a DPO should have. They consist
+of qualities, expertise in law and practices, ability, and
+educational qualiﬁcation.
+In the absence of relevant bodies’ speciﬁc guidance,
+from a legal perspective, it is challenging to deﬁne DPOs’
+selection criteria that can truly measure the adequacy of
+their level of knowledge. While technical and management
+skills are essential, there is no consensus on ”speciﬁc” cer-
+tiﬁcations that guarantees an adequate expert knowledge
+level of the DPO. As a result, it is complex to establish
+the absolute value of speciﬁc qualiﬁcations (e.g., university
+master’s), professional certiﬁcations (e.g., UNI 11697: 2017
+certiﬁcation), and being an author of books, articles, papers,
+or research products. Courts reverted, as unfair require-
+ments, several attempts to mandate this or that certiﬁcation
+(e.g., BS-7799 or ISO 27001).
+In our experience, a DPO can achieve a good knowledge
+of data protection practices by studying documents ar-
+ranged by EDPB, EDPS, ENISA, and supervisory authorities
+of EU member states.
+Another critical point is ﬁnding appropriate training for
+the professional proﬁle of the DPO, from both a technical
+and a legal point of view: while knowledge of data protec-
+tion law is a crucial requirement, a DPO may not have a
+law degree. A DPO may have a cybersecurity degree, but a
+European study [16] found that European master of science
+(M.Sc.) programs in cybersecurity practically do not cover
+the knowledge units on component procurement. Knowing
+this unit is critical to guarantee compliance with the privacy-
+by-design principle because third-party components and
+contracts with IT providers are the norms for any admin-
+istration because they rarely have in-house developers.
+Some training support can also come from internal and
+external information sources. An example of internal ones
+may be information that a SOC (Security Operation Center)
+or the IT staff provides to DPO about events and incidents
+of security. The national CSIRT (Computer Security Incident
+Response Team) is an external source that provides pre-
+alerts, alerts, bulletins, and information regarding risks and
+incidents. For instance, in case of a data breach, a DPO
+should collaborate with the internal IT department (if avail-
+able) and later refer to the national CSIRT. As a further
+example, considering the interaction between a DPO and
+a SOC, the DPO will not have direct access to a security
+incident and event management (SIEM) system for an inde-
+pendent analysis of the inputs collected from the connected
+security devices and sensors [17]. Instead, the DPO will
+refer to summary reports prepared by security analysts. In
+the case of a data breach uncovering, direct contact with
+security analysts could help obtain more information about
+the incident and better determine its impact and extent.
+Unfortunately, in many places (e.g., small public adminis-
+===PAGE 9===
+ACCEPTED FOR IEEE SECURITY AND PRIVACY MAGAZINE 9
+TABLE 4
+Some examples of activities that a DPO carries out to mitigate consequences of realized risks
+ID Illustrative mitigation by the DPO Applicable Scenarios (or DPO’s
+function)
+Prevention - Controller initiated
+P1 A group of joint controllers (two or more controllers who jointly determine the purposes and
+means of processing) asks their DPOs for advice on the technical and organizational aspects
+of periodic or new processing. For example, processing will build on an integrated territorial
+video surveillance system using OCR cameras.
+Advisory function , Cooperative func-
+tion, Organizational function and
+Monitoring of compliance
+P2 The DPO helps the controller to do a DPIA before starting new high-risk processing (e.g., one
+relating to a Covid-19 screening data acquisition and management system).
+Organizational function
+P3 The DPO supports the controller in choosing the conﬁguration of a company’s telecommuni-
+cation equipment or a software tool that guarantees the protection of personal data by default.
+NO-DATA-PROTECTION -PRINCIPLES ,
+UNCHECKED -REMOTE -MONITORING
+Prevention - DPO initiated
+P4 A DPO monitors the data protection laws changes and the indications of the bodies in charge,
+and after that, he prepares short information pills or notes for an SME’s staff.
+Information and raising awareness
+function
+P5 The DPO advises the controller that in issuing public tenders, it should expressly call for
+applicants that can “demonstrate” that their product or service fully complies with GDPR.
+WRONG -PUBLIC -PROCUREMENT
+P6 The DPO advises the controller to launch a census of all the PCs in the organization that have
+a Microsoft operating system version 7 or older. The DPO interacts with the ICT Department
+to develop an updated operating software plan.
+SOFTWARE -END-OF-LIFE
+P7 The DPO of a National central bank illustrates to some banks’ DPOs the controller’s obligations. Advisory function
+P8 The DPO consult the competent SA about implementing a new data processing. Cooperative function
+Investigate - DPO initiated
+I1 The DPO initiate an investigative activity to verify compliance with contract terms. SUBCONTRACTOR -VIOLATES -PRIVACY
+I2 The DPO immediately advise the controller about the existence of a violation of the contract
+terms. The controller, in turn, immediately formally warns the processor about this violation,
+ordering it to stop the infringement at once (e.g., by returning the data encryption key).
+SUBCONTRACTOR -VIOLATES -PRIVACY
+Investigate - Data subject initiated
+I3 A DPO receives a piece of informal information and initiates an investigative activity (e.g., to
+verify the control procedure of the EU Digital COVID Certiﬁcate held by the staff).
+Monitoring of compliance and Handle
+queries or complaints
+Detection - DPO initiated
+D1 Examining the output of an audit, the DPO ﬁnds that the processing is not compliant with the
+GDPR principles or is unlawful.
+DPO-A DVICE -NOT-SOUGHT , W EBSITE -
+FORCES -CHOICES
+D2 The DPO conducts periodic audits of processing compliance with GDPR principles. IGNORED -DPO-A DVICE , DPO-A DVICE -
+NOT-SOUGHT , W EBSITE -FORCES -
+CHOICES
+Response - Controller initiated
+R1 The DPO could refuse to sign the GDPR compliance of a new or modiﬁed processing. Enforcement
+R2 The DPO assist the controller in investigating if a personal data breach has occurred. DPO-A DVICE -NOT-SOUGHT ,
+SUBCONTRACTOR -VIOLATES -PRIVACY
+Response - DPO initiated
+R3 The DPO invite the controller to immediately remove irrelevant and excess personal data and
+apply the data minimization principle.
+ADMIN -ASKS -FOR-EVERYTHING ,
+WEBSITE -FORCES -CHOICES
+R4 The DPO interact with the controller’s structure to follow up on the data subject’s request. NEGLECTED -SUBJECT -RIGHT , S UBJECT -
+RIGHT -REQUEST
+R5 The DPO advise the controller to immediately stop the processing by temporarily suspending
+the service to modify the software procedure.
+DPO-A DVICE -NOT-SOUGHT , W EBSITE -
+FORCES -CHOICES
+R6 After the controller follows up data subject request, the DPO reports it to the SA. NEGLECTED -SUBJECT -RIGHT
+R7 The DPO notiﬁes a personal data breach the SA, acting on behalf of the controller. DPO-A DVICE -NOT-SOUGHT ,
+SUBCONTRACTOR -VIOLATES -PRIVACY
+R9 After the controller deletes irrelevant and excess personal data, the DPO notiﬁes the data
+subject of complaint upholding.
+ADMIN -ASKS -FOR-EVERYTHING
+R10 The DPO communicate a data breach to the data subjects, acting on behalf of the controller. DPO-A DVICE -NOT-SOUGHT ,
+SUBCONTRACTOR -VIOLATES -PRIVACY
+Response - Supervisory Authority initiated
+R8 The DPO interact with the SA giving it the best collaboration in handling complaints lodged
+versus the controller and facilitating access to the documents and information.
+NEGLECTED -SUBJECT -RIGHT
+Response - Data subject initiated
+R11 The DPO checks if the complaint or request received from the data subject is well-founded. ADMIN -ASKS -FOR-EVERYTHING ,
+NEGLECTED -SUBJECT -RIGHT , S UBJECT -
+RIGHT -REQUEST
+R12 The DPO responds to a data subject who applied for information about personal data
+processing, promptly providing all requested information.
+NEGLECTED -SUBJECT -RIGHT , S UBJECT -
+RIGHT -REQUEST
+===PAGE 10===
+ACCEPTED FOR IEEE SECURITY AND PRIVACY MAGAZINE 10
+TABLE 5
+Expertise and skills of the DPO
+This table describes the expertise and skills a DPO should have to carry out his or her tasks well.
+Criteria Description Examples
+Qualities DPOs must possess speciﬁc
+professional qualities
+Supervisory authorities provide continuous training courses reserved for DPOs (e.g., the
+T4Data international project and the SME Data project).
+A controller required in the call for DPO’s appointment that the candidates must have: in-depth
+knowledge of the organizational structure, the information systems present, and the speciﬁc
+sector of activity of the controller, as well as being familiar with the data processing operations
+carried out by the latter.
+EDPS asserts that it is better to recruit the DPOs of EU institutions/bodies/agencies (EUI)
+within the EUI. These people usually ensure a better knowledge of the organization, structure,
+and functioning of the EUI itself.
+Expert in
+law
+DPOs must have expert
+knowledge of data protection
+law
+The EDPS asserts that the expert knowledge of data protection law is a prerequisite to the EUI’s
+DPOs function.
+A controller required in the call for DPO’s appointment that the candidates must know the
+legislation and practices on data protection both from a legal and IT point of view, including
+in-depth knowledge of the GDPR.
+Expert
+in IT
+practice
+DPOs must have expert
+knowledge of IT, security,
+and organization
+According to EPDS for EUI’s DPOs, one of the professional qualities is knowledge of IT,
+including security aspects and organizational and communication skills.
+The Network of Data Protection Ofﬁcers of the EU institutions and bodies recommends that
+the EUI’s DPOs should have at least three years of relevant experience/maturity, to serve as
+DPO in a body where data protection is not related to the core business. Otherwise, this period
+grows to at least seven years. Similarly happens if the DPO will serve in an EU institution or
+which has an essential volume of processing operations.
+Ability DPOs must have the ability
+to fulﬁll the tasks listed in
+GDPR, Article 39
+A controller explicitly required in the call for DPO’s appointment that the candidates must
+have personal qualities, including integrity and high professional ethics. According to EPDS
+for EUI’s DPOs, the DPOs’ ability to fulﬁll their tasks should be referred to their personal
+qualities and knowledge and their position within the organization.
+Educational
+qualiﬁca-
+tion
+DPOs could have a vari-
+ety of qualiﬁcations in law
+and computer science, secu-
+rity and privacy
+However, they cannot be uniquely determined. An Italian court ruling asserts that holding
+ISO27001 certiﬁcation cannot be a binding prerequisite in the selection procedure for a DPO’s
+appointment.
+trations), the ”IT security department” is just one IT person
+who, among other duties, knows something about security.
+The DPO may end up being the security expert.
+The currently available technology can help DPOs make
+it easier to carry out their tasks. For example, using require-
+ment analysis tools in software development or procure-
+ment could improve compliance with the data protection
+by design principle.
+Additional support comes from research. Research ﬁnd-
+ings can provide DPOs with insights into where to focus
+their efforts. According to this vision, the DPO advising
+task is “driven by research.” For example, Tang et al. [18]
+ﬁnd that users have difﬁculties understanding the technical
+terms used in privacy policies because they misunderstand
+and misconstrue them. As a result, also the privacy policies
+themselves are misunderstood and misinterpreted. Consid-
+ering the results of this and other similar studies helps the
+DPO understand the training gaps in the ﬁrm’s workforce.
+8 C ONCLUSIONS
+The goal of compliance with the GDPR makes the DPO’s
+role dual. This data protection specialist is both the person
+who controls the processing activities in the organization
+and the person who acts as a wise advisor to the manage-
+ment. This tension could be problematic as the DPO needs
+information to carry out his or her duties. At the same
+time, the manager wants to have support in determining the
+purposes and means of processing personal data without
+giving the DPO too much information.
+The duties assigned to the DPO role can quickly put
+this person in conﬂict within the organization for which
+she or he works. This case could happen especially in
+organizations with a negative attitude toward data protec-
+tion. For example, Hadar et al. [19] reported a qualitative
+study where 17 developers out of 27 declared that the
+climate of the organization they worked for was averse to
+data protection. Developers reported that they must comply
+with organizational norms against data protection laws
+contradictory to the company’s formally stated policies. In
+these circumstances, DPOs who carry out their duties will
+likely experience conﬂicts with the management. Casutt et
+al. [15] found a similar outcome. They showed that DPOs
+experienced an inherent conﬂict between complying with
+the law and realizing the organization’s project whenever
+there is a gap between privacy requirements and those of
+the organization for which the DPO works.
+A potential limitation of our research is that we based
+our scenarios on a detailed analysis of 90 speciﬁc cases,
+mostly of Italian origin, and court decisions may differ
+across EU Member States. Several factors mitigate this issue.
+At ﬁrst, the relevant legislation (the GDPR) is a single regu-
+lation for all EU Member States and is directly applicable to
+them, regardless of the national legislation, and theEuropean
+Data Protection Board is tasked to facilitate the consistent ap-
+plication of data protection rules throughout the European
+Union and promote cooperation among the supervisory
+authorities of individual EU Member States. Second, we
+reviewed supervisory decisions of several countries [12],
+including over 1400 cases from [13]. So we are reasonably
+conﬁdent that our scenarios will stand the test of cross-
+border analysis.
+While we do not have an engineering solution for the
+===PAGE 11===
+ACCEPTED FOR IEEE SECURITY AND PRIVACY MAGAZINE 11
+DPO’s problems, at least being aware of the concrete prob-
+lems is the ﬁrst step toward a solution.
+ACKNOWLEDGMENTS
+The European Union has partly supported this work under
+the H2020 Leadership in enabling and industrial technolo-
+gies (LEIT) program under grant agreement 830929 (Cyber-
+Sec4Europe).
+CRediT
+statements Conceptualization: FC, FM; Methodology: FM,
+FC; Validation: FM; Investigation: FC; Data Curation:
+FC; Writing - Original Draft: FC; Writing - Review &
+Editing: FC, FM; Visualization: FC; Supervision: FM; Project
+administration: FM; Funding acquisition: FM.
+REFERENCES
+[1] G. Almeida Teixeira, M. Mira da Silva, and R. Pereira, “The critical
+success factors of GDPR implementation: a systematic literature
+review,” Digital Policy, Regulation and Governance, vol. 21, no. 4,
+pp. 402–418, 2019.
+[2] V . Diamantopoulou, A. Tsohou, and M. Karyda, “From
+ISO/IEC27001:2013 and ISO/IEC27002:2013 to GDPR compliance
+controls,” Information and Computer Security, vol. 28, no. 4, pp.
+645–662, 2020.
+[3] P . Ryan, M. Crane, and R. Brennan, “Design challenges for GDPR
+RegTech,” in Proceedings of the 22nd International Conference
+on Enterprise Information Systems. SCITEPRESS - Science and
+Technology Publications, 2020.
+[4] A. Chatzipoulidis, T. Tsiakis, and T. Kargidis, “A readiness assess-
+ment tool for GDPR compliance certiﬁcation,” Computer Fraud &
+Security, vol. 2019, no. 8, pp. 14–19, 2019.
+[5] Y.-S. Martin and A. Kung, “Methods and tools for GDPR compli-
+ance through privacy and data protection engineering,” in 2018
+IEEE European Symposium on Security and Privacy Workshops
+(EuroS&PW), 2018, pp. 108–111.
+[6] M. Malatji, A. Marnewick, and S. von Solms, “Validation of a
+socio-technical management process for optimising cybersecurity
+practices,” Computers & Security, vol. 95, p. 101846, 2020.
+[7] R. Layton and S. Elaluf-Calderwood, “A social economic analysis
+of the impact of GDPR on security and privacy practices,” in 2019
+12th CMI Conference on Cybersecurity and Privacy (CMI), 2019,
+pp. 1–6.
+[8] D. Basin, S. Debois, and T. Hildebrandt, “On purpose and by ne-
+cessity: Compliance under the GDPR,” in Financial Cryptography
+and Data Security, S. Meiklejohn and K. Sako, Eds. Berlin,
+Heidelberg: Springer Berlin Heidelberg, 2018, pp. 20–37.
+[9] W. R. Center), “Data protection ofﬁcer requirements by country,”
+pp. 1–12, 2021. [Online]. Available: https://iapp.org/resources/
+article/data-protection-ofﬁcer-requirements-by-country/
+[10] R. K. Yin, Case study research and applications. Sage, 2018.
+[11] B. G. Glaser, J. Holton et al., “Remodeling grounded theory,”
+in Forum qualitative sozialforschung/forum: qualitative social
+research, vol. 5, 2004. [Online]. Available: https://doi.org/10.
+17169/fqs-5.2.607
+[12] D. Korff and M. Georges, “The DPO Handbook Guidance for
+data protection ofﬁcers in the public and quasi-public sectors on
+how to ensure compliance with the European Union General Data
+Protection Regulation,” pp. 1–247, 2019.
+[13] C. L. S. EEIG). GDPR Enforcement Tracker - list of GDPR ﬁnes.
+[Online]. Available: https://www.enforcementtracker.com/
+[14] Article 29 Data Protection Working Party, “Guidelines on Data
+Protection Ofﬁcers (‘DPOs’) - WP 243 rev. 01,” Brussels, 2017.
+[15] N. Casutt and N. Ebert, “Data protection ofﬁcers: Figureheads of
+privacy or merely decoration,” in 16th European Conference on
+Management, Leadership and Governance. Academic Confer-
+ences International limited, 2020, p. 39.
+[16] N. Dragoni, A. Lluch Lafuente, F. Massacci, and A. Schlichtkrull,
+“Are we preparing students to build security in? A survey of euro-
+pean cybersecurity in higher education programs,” IEEE Security
+and Privacy, vol. 19, no. 1, pp. 81–88, Jan 2021.
+[17] S. Bhatt, P . K. Manadhata, and L. Zomlot, “The operational role
+of security information and event management systems,” IEEE
+Security and Privacy, vol. 12, no. 5, pp. 35–41, 2014.
+[18] J. Tang, H. Shoemaker, A. Lerner, and E. Birrell, “Deﬁning privacy:
+How users interpret technical terms in privacy policies.” Proc.
+Priv. Enhancing Technol., vol. 2021, no. 3, pp. 70–94, 2021.
+[19] I. Hadar, T. Hasson, O. Ayalon, E. Toch, M. Birnhack, S. Sherman,
+and A. Balissa, “Privacy by designers: software developers’ pri-
+vacy mindset,” Empirical Software Engineering, vol. 23, no. 1, pp.
+259–289, 2018.
+[20] (Article 29 Data Protection Working Party), “Guidelines on Data
+Protection Impact Assessment (DPIA) and determining whether
+processing is “likely to result in a high risk” for the purposes of
+Regulation 2016/679,” pp. 1–22, 2017.
+[21] (Il Manifesto), “Marche, il buco dello screening: dati accessibili
+a chiunque,” 2021. [Online]. Available: https://ilmanifesto.it/
+marche-il-buco-dello-screening-dati-accessibili-a-chiunque/
+===PAGE 12===
+ACCEPTED FOR IEEE SECURITY AND PRIVACY MAGAZINE 12
+APPENDIX A
+CASE STUDIES ’ REFERENCES
+A.1 Description of Supplementary Tables
+In distilling our reference scenarios, we followed the
+methodology suggested by Yin in [10]. According to this
+vision, multiple (at least six) sources of evidence could exist
+for a case study building. Because better case studies rely
+on various sources usually used to build triangulation, we
+employed multiple sources of evidence (for example, court
+decisions, supervisory authorities’ decisions, job advertise-
+ments, and newspaper articles). The distilled scenarios mask
+the original persons or organization involved in the original
+case study to make it more general and less vulnerable to
+retraction based on the right to be forgotten.
+Table 6 shows how each scenario from Table 2 covers a
+DPO function as described in Table 1. Table 7 links reference
+scenarios described in Table 2 with an exempliﬁcation of
+possible impacts (consequences of the vulnerabilities) that
+are useful in better describing these scenarios.
+Tables 9 and 10 lists the sources of case studies used to
+distill the scenario presented in Table 2 (in Sections 4 and
+C.1, respectively.). Table 11 lists the sources of the other case
+study examples cited in the article that do not belong to the
+twelve scenarios.
+The source of the example cited in Section 7 as a case of
+a court that reverted an attempt to mandate qualiﬁcations is
+the ﬁrst one listed in Table 11. For the years of professional
+experience in data protection that a DPO should have, one
+can refer to the second row of Table 11. This document
+speciﬁes that the head of the investigation expects the DPO
+to have at least three years of professional experience in data
+protection. Starting from the third row of the same reference
+in Table 11 are listed the related documents (such as the
+job descriptions and advertisements for hiring DPOs, and
+internal regulations describing the DPO’s requirements) that
+we looked for in Section 7.
+In Table 12 are listed the sources of evidence used to
+build the case related to an integrated video surveillance
+system by using an OCR camera (P1, Table 4).
+Finally, we analyzed the GDPR’s ﬁnes case types in the
+sites listed in [13]. We mapped the number of cases for each
+of them. Moreover, we related these types to our twelve
+scenarios (See Table14 for this classiﬁcation).
+===PAGE 13===
+ACCEPTED FOR IEEE SECURITY AND PRIVACY MAGAZINE 13
+TABLE 6
+Scenarios’ correlations to DPO functions
+Table 6 shows how each scenario from Table 2 covers a DPO function as described in Table 1.
+Short name Primary Function(s) Ancillary Function(s)
+WRONG -ADVICE Advisory function Organizational function
+IGNORED -DPO-A DVICE Organizational function, Advisory function (lack of) Enforcement
+DPO-A DVICE -NOT-SOUGHT Monitoring of compliance Advisory function, Organizational function, Coop-
+erative function, (lack of) Enforcement
+WEBSITE -FORCES -CHOICES Monitoring of compliance Enforcement, Advisory function
+ADMIN -ASKS -FOR-EVERYTHING Handle queries or complaints (or) Monitoring of
+compliance
+Monitoring of compliance (or) Handle queries or
+complaints, Enforcement, Information and raising
+awareness function
+NEGLECTED -SUBJECT -RIGHT Cooperative function, Handle queries or com-
+plaints
+(lack of) Monitoring of compliance, (lack of) Orga-
+nizational function
+SUBJECT -RIGHT -REQUEST Handle queries or complaints Monitoring of compliance, Organizational function
+NO-DATA-PROTECTION -
+PRINCIPLES
+Organizational function Advisory function
+UNCHECKED -REMOTE -
+MONITORING
+Organizational function Advisory function
+WRONG -PUBLIC -PROCUREMENT Advisory function Information and raising awareness function
+SOFTWARE -END-OF-LIFE Advisory function Organizational function
+SUBCONTRACTOR -VIOLATES -
+PRIVACY
+Investigation, Monitoring of compliance Advisory function, Organizational function, En-
+forcement, Cooperative function
+TABLE 7
+Scenarios’ possibles consequences
+Table 7 links reference scenarios described in Table 2 with an exempliﬁcation of possible impacts (consequences of the vulnerabili-
+ties) that are useful in better describing these scenarios.
+Short name Examples of consequences
+WRONG -ADVICE The controller evaluation of the risk of processing on rights and freedom of individuals could
+be wrong.
+IGNORED -DPO-A DVICE The processing could be risky for the rights and freedoms of natural persons.
+DPO-A DVICE -NOT-SOUGHT Anyone could pretend to be another data subject and access his or her personal data.
+WEBSITE -FORCES -CHOICES It is lost the legal basis of the processing.
+ADMIN -ASKS -FOR-EVERYTHING Excess and irrelevant personal data are disseminated over the Internet by the controller, making
+them accessible to an indeﬁnite number of unauthorized subjects.
+NEGLECTED -SUBJECT -RIGHT The infringement of the data subjects’ rights provisions expose the controller to administrative
+ﬁnes up to 20000000 EUR, or up to 4% of the total worldwide annual turnover.
+SUBJECT -RIGHT -REQUEST The controller may not be able to respond to the data subject’s request, exposing it to complaints
+and administrative ﬁnes.
+NO-DATA-PROTECTION -
+PRINCIPLES
+A personal data breach may happen because of unauthorized disclosure of personal data.
+UNCHECKED -REMOTE -
+MONITORING
+The technicians can connect to a workstation independently without notifying their access
+request user and acquiring its preventive consent. Moreover, they can connect to a workstation,
+stealthy monitoring all activities the user logged into the computer is doing.
+WRONG -PUBLIC -PROCUREMENT A contractor that offers products or services, not GDPR-compliant can win a bid, and the call
+for tender may be subject to litigation.
+SOFTWARE -END-OF-LIFE It is impossible to guarantee adequate security and functionality of the equipment.
+SUBCONTRACTOR -VIOLATES -
+PRIVACY
+The tender may be subject to litigation.
+===PAGE 14===
+ACCEPTED FOR IEEE SECURITY AND PRIVACY MAGAZINE 14
+TABLE 8
+Document’ sources of DPO’s functions description section
+Document source Document description
+European Data Protection Super-
+visor
+“Position paper on the role of Data Protection Ofﬁcers in ensuring effective compliance with
+Regulation (EC) 45/2001,” Brussels, pp. 1–11, 2005.
+Article 29 Data Protection
+Working Party
+“Guidelines on Data Protection Impact Assessment (DPIA) and determining whether processing is
+“likely to result in a high risk” for the purposes of Regulation 2016/679,” pp. 1–22, 2017.
+Il Manifesto (newspaper) “Marche, il buco dello screening: dati accessibili a chiunque,” 2021. [Online]. Available:
+https://ilmanifesto.it/marche-il-buco-dello-screening-dati-accessibili-a-chiunque/ [English transla-
+tion: Marche, the screening hole: data accessible to anyone].
+Garante per la protezione dei
+dati personali
+“Ordinanza ingiunzione nei confronti di Azienda sanitaria unica regionale Marche - 13 gennaio
+2022 [9744496],” Roma, 2022. [Online]. Available: https://www.garanteprivacy.it/web/guest/home/
+docweb/-/docweb-display/docweb/9744496 [English translation: Injunction order against single
+regional health company Marche - Jan. 13, 2022].
+European Commission “EU Digital COVID Certiﬁcate.” [Online]. Available: https://ec.europa.eu/info/live-work-travel-eu/
+coronavirus-response/safe-covid-19-vaccines-europeans/eu-digital-covid-certiﬁcate en
+European Parliament and of
+the Council
+“Regulation (EU) 2021/953 of the European Parliament and of the Council of 14 June 2021 on a
+framework for the issuance, veriﬁcation and acceptance of interoperable COVID-19 vaccination, test
+and recovery certiﬁcates (EU Digital COVID Certiﬁcate) to facilitate free movement during the COVID-
+19 pandemic,” pp. 3–25, jun 2021.
+Repubblica Italiana “DECRETO-LEGGE 22 aprile 2021, n. 52. Misure urgenti per la graduale ripresa delle attivit‘a
+economiche e sociali nel rispetto delle esigenze di contenimento della diffusione dell’epidemia da
+COVID-19.” pp. 3–12, apr 2021. [English translation: DECREE-LAW No. 52 of April 22, 2021. Urgent
+measures for the gradual resumption of economic and social activities in compliance with the needs
+to contain the spread of the COVID-19 epidemic.].
+Azienda sanitaria unica re-
+gionale delle Marche)
+“Regolamento organizzativo aziendale privacy dell’Azienda sanitaria unica regionale delle Marche
+(Determina DG n. 349 del 30/05/2018,” Ancona, 2018. [English translation: Corporate organizational
+privacy regulations of the Single Regional Health Authority of the Marche Region (DG Determination
+No. 349 of 30/05/2018)].
+Banca d’Italia “Relazione del Responsabile della Protezione dei Dati - anno 2020,” Roma, Tech. Rep., 2020. [English
+translation: Report of the Data Protection Ofﬁcer].
+===PAGE 15===
+ACCEPTED FOR IEEE SECURITY AND PRIVACY MAGAZINE 15
+TABLE 9
+Document’ sources of case studies described in Table 2, Section 4
+Case study Document’ sources
+WRONG -
+ADVICE
+Provvedimento del Garante per la protezione dei dati personali n. 118 del 2 luglio 2020 [9440025]. Available: https://www.garanteprivacy.it/
+home/docweb/-/docweb-display/docweb/9440025
+Provvedimento del Garante per la protezione dei dati personali n. 317 del 16 settembre 2021 [9703988]. Available: https://www.garanteprivacy.
+it/web/guest/home/docweb/-/docweb-display/docweb/9703988
+IGNORED -DPO-
+ADVICE
+Provvedimento del Garante per la protezione dei dati personali n. 207 del 25 maggio 2021 [9590466]. Available: https://www.garanteprivacy.
+it/web/guest/home/docweb/-/docweb-display/docweb/9590466
+Risposta a un quesito sull’identiﬁcazione degli intestatari del Green Pass del Garante per la protezione dei dati personali [9688875]. Available:
+https://www.garanteprivacy.it/web/guest/home/docweb/-/docweb-display/docweb/9688875
+Parere del Garante per la protezione dei dati personali sul DPCM di attuazione della piattaforma nazionale DGC per l’emissione, il rilascio e la
+veriﬁca del Green Pass - 9 giugno 2021 [9668064]. Available: https://www.garanteprivacy.it/web/guest/home/docweb/-/docweb-display/
+docweb/9668064
+Provvedimento del Garante per la protezione dei dati personali n. 170 del 7 aprile 2022 [9773687]. Available: https://www.garanteprivacy.it/
+web/guest/home/docweb/-/docweb-display/docweb/9773687
+Provvedimento del Garante per la protezione dei dati personali n. 273 del 22 luglio 2021 [9683814]. Available: https://www.garanteprivacy.
+it/web/guest/home/docweb/-/docweb-display/docweb/9683814
+Provvedimento del Garante per la protezione dei dati personali n. 430 del 13 dicembre 2021 [9727220]. Available: https://www.garanteprivacy.
+it/web/guest/home/docweb/-/docweb-display/docweb/9727220
+Green Pass: le ultime indicazioni del Garante Privacy, ma rimangono aspetti da chiarire https://www.cybersecurity360.it/legal/
+privacy-dati-personali/green-pass-le-ultime-indicazioni-del-garante-privacy-ma-rimangono-aspetti-da-chiarire/
+Green pass, controlli durante l’orario di servizio o al termine delle lezioni. Lo Snals dice stop: “Manca il rispetto della privacy” https://www.
+orizzontescuola.it/green-pass-controlli-durante-lorario-di-servizio-o-al-termine-delle-lezioni-lo-snals-dice-stop-manca-il-rispetto-della-privacy/
+Segnalazione del Garante per la protezione dei dati personali al Parlamento e al Governo sul Disegno di legge di conversione del decreto-
+legge n. 127 del 2021 (AS 2394), in relazione alla possibilit `a di consegna, da parte dei lavoratori dei settori pubblico e privato, di copia della
+certiﬁcazione verde, al datore di lavoro, con la conseguente esenzione, dai controlli, per tutta la durata della validit `a del certiﬁcato [9717878].
+Available: https://www.garanteprivacy.it/web/guest/home/docweb/-/docweb-display/docweb/9717878
+DPO-A DVICE -
+NOT-SOUGHT
+Scambio sacche per trapianto midollo a San Martino di Genova [English translation: ”Marrow transplant bag exchange at San Martino
+in Genoa, Italy”]. Available online: https://genova.repubblica.it/cronaca/2018/10/17/news/scambio sacche per trapianto midollo a san
+martino di genova-209207054/
+Vimercate, donna muore in ospedale dopo trasfusione: sacche di sangue scambiate per omonimia [English translation: ”Vimercate, woman dies
+in hospital after transfusion: blood bags mistaken for homonymy”]. Available online:https://www.ilmessaggero.it/italia/monza ospedale
+sacche sangue trasfusione errore donna morta-4737967.html?refresh ce
+WEBSITE -
+FORCES -
+CHOICES
+Provvedimento del Garante per la protezione dei dati personali n. 119 del 27 gennaio 2021 [9711630]. Available: https://www.garanteprivacy.
+it/web/guest/home/docweb/-/docweb-display/docweb/9711630
+Provvedimento del Garante per la protezione dei dati personali n. 317 del 16 settembre 2021 [9703988]. Available: https://www.garanteprivacy.
+it/web/guest/home/docweb/-/docweb-display/docweb/9703988
+Provvedimento del Garante per la protezione dei dati personali n. 7 del 15 gennaio 2020 [9256486]. Available: https://www.garanteprivacy.
+it/web/guest/home/docweb/-/docweb-display/docweb/9256486
+Provvedimento del Garante per la protezione dei dati personali n. 195 del 26 maggio 2022 [9788986]. Available: https://www.garanteprivacy.
+it/web/guest/home/docweb/-/docweb-display/docweb/9788986
+ADMIN -
+ASKS -FOR-
+EVERYTHING
+Provvedimento del Garante per la protezione dei dati personali n. 173 del 1 ottobre 2020 [9483375],” Roma, 2020. [Online]. Available: https:
+//www.garanteprivacy.it/web/guest/home/docweb/-/docweb-display/docweb/9483375
+Provvedimento del Garante per la protezione dei dati personali n. 272 del 17 dicembre 2020 [9557593],” Roma, 2020. [Online]. Available:
+https://www.garanteprivacy.it/web/guest/home/docweb/-/docweb-display/docweb/9557593
+Provvedimento del Garante per la protezione dei dati personali n. 204 del 26 maggio 2022 [9780409]. Available: https://www.garanteprivacy.
+it/web/guest/home/docweb/-/docweb-display/docweb/9780409
+Dati personali pubblicati online: interviene il Garante. Come difenderci dagli abusi. [English translation: Personal data published
+online: the Guarantor intervenes. How to defend against abuse]. Available: https://www.repubblica.it/economia/diritti-e-consumi/
+diritti-consumatori/2022/06/19/news/dati personali pubblicati online interviene il garante come difenderci dagli abusi-354299516/
+NEGLECTED -
+SUBJECT -RIGHT
+Provvedimento del Garante per la protezione dei dati personali n. 40 del 26 febbraio 2020 [9365135],” Roma, 2020. [Online]. Available:
+https://garanteprivacy.it/web/guest/home/docweb/-/docwebdisplay/docweb/9365135
+Provvedimento del Garante per la protezione dei dati personali n. 174 del 12 maggio 2022 [9781242]. Available: https://www.garanteprivacy.
+it/web/guest/home/docweb/-/docweb-display/docweb/9781242
+Provvedimento del Garante per la protezione dei dati personali n. 54 dell’11 febbraio 2021 [9556625]. Available: https://www.garanteprivacy.
+it/web/guest/home/docweb/-/docweb-display/docweb/9556625
+Provvedimento del Garante per la protezione dei dati personali n. 7 del 15 gennaio 2020 [9256486]. Available: https://www.garanteprivacy.
+it/web/guest/home/docweb/-/docweb-display/docweb/9256486
+SUBJECT -
+RIGHT -
+REQUEST
+Provvedimento del Garante per la protezione dei dati personali n. 280 del 17 dicembre 2020, Roma, 2020. Available: https://www.
+garanteprivacy.it/web/guest/home/docweb/-/docweb-display/docweb/9524175
+Provvedimento del Garante per la protezione dei dati personali n. 174 del 12 maggio 2022 [9781242]. Available: https://www.garanteprivacy.
+it/web/guest/home/docweb/-/docweb-display/docweb/9781242
+Provvedimento del Garante per la protezione dei dati personali n. 54 dell’11 febbraio 2021 [9556625]. Available: https://www.garanteprivacy.
+it/web/guest/home/docweb/-/docweb-display/docweb/9556625
+===PAGE 16===
+ACCEPTED FOR IEEE SECURITY AND PRIVACY MAGAZINE 16
+TABLE 10
+Document’ sources of case studies described in Table 2, Section C.1
+Case study Document’ sources
+NO-DATA-
+PROTECTION -
+PRINCIPLES
+Provvedimento del Garante per la protezione dei dati personali n. 285 del 22 luglio 2021 [9685994]. Available: https://www.garanteprivacy.
+it/web/guest/home/docweb/-/docweb-display/docweb/9685994
+Provvedimento del Garante per la protezione dei dati personali n. 9 del 13 gennaio 2022 [9744496]. Available: https://www.garanteprivacy.
+it/web/guest/home/docweb/-/docweb-display/docweb/9744496
+(Il Manifesto), ”Marche, il buco dello screening: dati accessibili a chiunque”, 2021. [English translation: Marche, the screening hole: data
+accessible to anyone]. Available: https://ilmanifesto.it/marche-il-buco-dello-screening-dati-accessibili-a-chiunque
+Garante privacy, multa da un milione ad Atac e Comune di Roma: ”Dati degli automobilisti non tutelati”. [English translation: Privacy
+Guarantor, one million ﬁne to Atac and Rome Municipality: ’Motorists’ data not protected’]. Available: https://roma.repubblica.it/cronaca/
+2021/09/10/news/garante privacy multa atac e comune-317239933/
+UNCHECKED -
+REMOTE -
+MONITORING
+Provvedimento del Garante per la protezione dei dati personali n. 190 del 13 maggio 2021 [9669974]. Available: https://www.garanteprivacy.
+it/web/guest/home/docweb/-/docweb-display/docweb/9669974
+Provvedimento del Garante per la protezione dei dati personali n. 137 del 15 aprile 2021 [9670738]. Available: https://www.garanteprivacy.
+it/web/guest/home/docweb/-/docweb-display/docweb/9670738
+CEDU, Judgment 5 September 2017, CASE OF B ˘ARBULESCU v. ROMANIA (Application no. 61496/08). Available: https://hudoc.echr.coe.
+int/eng#{%22itemid%22:[%22001-177082%22]}
+WRONG -
+PUBLIC -
+PROCUREMENT
+Provvedimento del Garante per la protezione dei dati personali n. 16 del 30 gennaio 2020 [9283857]. Available: https://www.garanteprivacy.
+it/web/guest/home/docweb/-/docweb-display/docweb/9283857
+SOFTWARE -
+END-OF-LIFE
+Provvedimento del Garante per la protezione dei dati personali n. 83 del 4 aprile 2019 [9101974]. Available: https://www.garanteprivacy.it/
+web/guest/home/docweb/-/docweb-display/docweb/9101974
+Provvedimento del Garante per la protezione dei dati personali n. 548 del 21 dicembre 2017 [7400401]. Available: https://www.garanteprivacy.
+it/web/guest/home/docweb/-/docweb-display/docweb/7400401
+Software dispositivi medici `e obsoleto. [English translation: Medical device software is obsolete]. Available: https://www.ansa.it/sito/
+notizie/tecnologia/software app/2015/06/22/software-dispositivi-medici-e-obsoleto 98a87cdc-accd-4f8d-b500-5b1ef7cce47d.html
+Cybersecurity,89% strutture sanit `a Italia ha software datati. [English translation: Cybersecurity,89% healthcare fa-
+cilities Italy has outdated software]. Available: https://www.ansa.it/sito/notizie/tecnologia/hitech/2021/12/07/
+cybersecurity89-strutture-sanita-italia-ha-software-datati b5eda4c6-73a6-47f4-a007-b8930aba084b.html
+SUBCONTRACTOR -
+VIOLATES -
+PRIVACY
+Provvedimento del Garante per la protezione dei dati personali n. 16 del 30 gennaio 2020 [9283857]. Available: https://www.garanteprivacy.
+it/web/guest/home/docweb/-/docweb-display/docweb/9283857
+Provvedimento del Garante per la protezione dei dati personali n. 43 del 10 febbraio 2022 [9751498]. Available: https://www.garanteprivacy.
+it/web/guest/home/docweb/-/docweb-display/docweb/9751498
+Provvedimento del Garante per la protezione dei dati personali n. 44 del 10 febbraio 2022 [9754332]. Available: https://www.garanteprivacy.
+it/web/guest/home/docweb/-/docweb-display/docweb/9754332
+===PAGE 17===
+ACCEPTED FOR IEEE SECURITY AND PRIVACY MAGAZINE 17
+TABLE 11
+Document’ sources of case studies mentioned in the paper extending the scenarios described in Table 2
+References Document’ sources
+Side Channels (Youtvrs), “Tolentino, il video choc dell’incidente alla rotonda in viale Buozzi,” 2019. [Online]. Available: https://www.youtvrs.it/
+tolentino-il-video-choc-dellincidente-alla-rotonda-in-viale-buozzi/ [English translation: ”Tolentino, shocking video of the accident at the
+trafﬁc circle on Buozzi Avenue].
+Provvedimento del Garante per la protezione dei dati personali n. 163 del 28 aprile 2022 [9777996]. Available: https://www.garanteprivacy.
+it/web/guest/home/docweb/-/docweb-display/docweb/9777996
+Section 5, Table
+3
+Provvedimento del Garante per la protezione dei dati personali n. 419 del 2 dicembre 2021 [9733053]. Available: https://www.garanteprivacy.
+it/web/guest/home/docweb/-/docweb-display/docweb/9733053
+Provvedimento del Garante per la protezione dei dati personali n. 277 del 22 luglio 2021 [9693442]. Available: https://www.garanteprivacy.
+it/web/guest/home/docweb/-/docweb-display/docweb/9693442
+Provvedimento del Garante per la protezione dei dati personali n. 83 del 4 aprile 2019 [9101974]. Available: https://www.garanteprivacy.it/
+web/guest/home/docweb/-/docweb-display/docweb/9101974
+Attacco hacker: furto di dati personali ai clienti EasyCoop. [English translation: Hacker attack: theft of personal data from EasyCoop cus-
+tomers]. Available: https://www.repubblica.it/economia/diritti-e-consumi/diritti-consumatori/2022/06/09/news/attacco hacker furto
+di dati personali ai clienti easycoop-353134656/
+Germania, attacco hacker a ospedale ha provocato morte donna. [English translation: Germany, hacker attack on
+hospital resulted in woman’s death]. Available: https://www.ansa.it/sito/notizie/tecnologia/internet social/2020/09/18/
+germania-attacco-hacker-a-ospedale-ha-provocato-morte-donna 663eee64-a732-4fb5-84b2-863335ed9b22.html
+Attacco hacker, dopo la Bicocca allarme per i servizi sanitari. [English translation: Hacker attack, af-
+ter Bicocca alert for health services]. Available: https://milano.corriere.it/notizie/cronaca/17 maggio 13/
+attacco-hacker-la-bicocca-allarme-servizi-sanitari-349880d4-37d1-11e7-ad4d-8609abc1aa8e.shtml
+Attacco hacker Regione Lazio, ripartono solo le prenotazioni dei vaccini. Ecco l’elenco di tutti i servizi
+non ancora accessibili. [English translation: Lazio Region hacker attack, only vaccine reservations restart.
+Here’s a list of all services not yet accessible]. Available: https://www.ilfattoquotidiano.it/2021/08/06/
+attacco-hacker-regione-lazio-ripartono-solo-le-prenotazioni-dei-vaccini-ecco-lelenco-di-tutti-i-servizi-non-ancora-accessibili/6284498/
+Regione Lazio, a un mese dall’attacco hacker ancora disagi ai sistemi informatici. Fatture, tamponi e green pass:
+i servizi rallentati. [English translation: Lazio Region, one month after hacker attack still disrupting IT sys-
+tems. Bills, buffers and green passes: services slowed down]. Available:https://www.ilfattoquotidiano.it/2021/09/03/
+regione-lazio-a-un-mese-dallattacco-hacker-ancora-disagi-ai-sistemi-informatici-fatture-tamponi-e-green-pass-i-servizi-rallentati/
+6308625/
+Il Mise ha nascosto un furto di dati dai suoi sistemi per mesi. [English translation: Mise hid data theft from its systems for months]. Available:
+https://www.wired.it/internet/web/2021/03/16/furto-dati-mise-hackerato-ministero/
+Uber, rubati i dati di 57 milioni di utenti e autisti. E l’azienda ha insabbiato tutto. [English translation: Uber, data of 57 million users and
+drivers stolen. And the company covered it up]. Available: https://www.wired.it/attualita/tech/2017/11/22/cyberattacco-uber-riscatto/
+Dati di clienti e autisti non protetti: multe contro Uber per le falle nella privacy. [English translation: Unprotected customer and driver data:
+ﬁnes against Uber for privacy ﬂaws]. Available: https://www.wired.it/internet/regole/2018/11/27/dati-uber-attacco-privacy-multa/
+Il Garante della privacy ha multato Uber per 4 milioni di euro. [English translation: Privacy watchdog ﬁned Uber 4 million euros]. Available:
+https://www.wired.it/article/il-garante-della-privacy-ha-multato-uber-per-4-milioni-di-euro/
+Provvedimento del Garante per la protezione dei dati personali n. 101 del 24 marzo 2022 [9771142]. Available: https://www.garanteprivacy.
+it/web/guest/home/docweb/-/docweb-display/docweb/9771142
+Provvedimento del Garante per la protezione dei dati personali n. 127 del 7 aprile 2022 [9771545]. Available: https://www.garanteprivacy.it/
+web/guest/home/docweb/-/docweb-display/docweb/9771545
+Provvedimento del Garante per la protezione dei dati personali n. 49 del 10 aprile 2022 [9756869]. Available: https://www.garanteprivacy.it/
+web/guest/home/docweb/-/docweb-display/docweb/9756869
+Section 7 Sentenza del Tribunale Amministrativo del Friuli-Venezia Giulia, la n.287 del 13 settembre 2018, Trieste, 2018. [English translation: ”Judgment
+of the Administrative Court of Friuli-Venezia Giulia, No. 287 of September 13, 2018”]. Available: https://www.giustizia-amministrativa.it/
+portale/pages/istituzionale/ucm?id=5LLMWH2MBE2JVPC536FUMJHNYU&q
+Decision of the National Commission sitting in restricted formation on the outcome of investigation no. [...] carried out at public establishment
+A Deliberation no. 38FR/2021 of October 15, 2021 [original text in French: D ´ecision de la Commission nationale si ´egeant en formation
+restreinte sur l’issue de l’enquˆete n° [. . . ] men´ee aupr`es de l’´etablissement public A D´elib´eration n° 38FR/2021 du 15 octobre 2021]. Available:
+https://cnpd.public.lu/content/dam/cnpd/fr/decisions-fr/2021/Decision-38FR-2021-sous-forme-anonymisee.pdf
+Regolamento protezione dati personali della Provincia di Fermo https://www.provincia.fermo.it/public/2019/12/13/1
+regolamento-per-il-trattamento-dei-dati-personali.pdf
+Regolamento comunale per l’attuazione del Regolamento UE 2016/679 relativo alla protezione delle persone ﬁsiche con riguardo al tratta-
+mento dei dati personali del Comune di Tolentino https://www.comune.tolentino.mc.it/wp-content/blogs.dir/2/ﬁles/regolamento-trattam.
+-dati-personalii.pdf
+Delibera del Consiglio Comunale di Tolentino n. 12 del 5 marzo 2020 https://www.halleyweb.com/c043053/zf/index.php/
+atti-amministrativi/delibere/dettaglio/atto/G1XpVNET6UT0-A
+Universit`a degli Studi di Macerata, Decreto rettorale n. 137 prot. n. 11585 del 17 aprile 2019 https://www.unimc.it/it/ateneo/
+direttore-generale/ufﬁcio-legale/dr-137-2019.pdf
+Direttiva del Ministero dello Sviluppo Economico prot. n. U0002663 del 28 gennaio 2020 https://www.mise.gov.it/images/stories/
+trasparenza/2020/Direttiva-in-materia-di-dati-personali-2020.pdf
+Determina del Direttore Generale ASUR n. 349 del 30 maggio 2018 (Regolamento organizzativo aziendale privacy dell’Azienda Sanitaria
+Unica Regionale delle Marche) - Allegato 1 https://serviziweb.asur.marche.it/ALBI/ASUR2018/allegati/349DG-allegato1.pdf
+Determina del Direttore Generale ASUR n. 349 del 30 maggio 2018 - Allegato 2 https://serviziweb.asur.marche.it/ALBI/ASUR2018/allegati/
+349DG-allegato2.pdf
+Determina del Direttore Generale ASUR n. 349 del 30 maggio 2018 https://serviziweb.asur.marche.it/ALBI/ASUR2018/allegati/349DG(6)
+.pdf
+Sentenza del Tribunale Amministrativo Regionale per il Friuli Venezia Giulia n. 00287 del 13 settembre 2018 https://www.
+giustizia-amministrativa.it/portale/pages/istituzionale/ucm?id=5LLMWH2MBE2JVPC536FUMJHNYU&q
+Universit`a degli Studi di Camerino, Bando di selezione interna per il conferimento dell’incarico di responsabile della protezione dei dati
+(RPD) per l’Ateneo ai sensi dell’art. 37 del Regolamento UE 2016/679 (GDPR) https://www.unicam.it/sites/default/ﬁles/bandi/2018/04/
+BandoselezioneRPD.pdf
+Determina del Direttore Generale ASUR n. 256 del 26 aprile 2018 https://serviziweb.asur.marche.it/ALBI/ASUR2018/allegati/256DG(5).pdf
+Determina del Direttore Generale ASUR n. 256 del 26 aprile 2018 - Allegato 1 https://serviziweb.asur.marche.it/ALBI/ASUR2018/allegati/
+256DG-all(1).pdf
+===PAGE 18===
+ACCEPTED FOR IEEE SECURITY AND PRIVACY MAGAZINE 18
+TABLE 12
+Document’ sources of case study relate to an integrated video-surveillance system, referred in Table 4
+Source type Document’ sources
+Online newspaper Patti per videosorveglianza, la ﬁrma di 21 Comuni. [English translation: Covenants for video surveillance, the signing of 21 munici-
+palities.]. Available: https://www.cronachemaceratesi.it/2021/12/09/patti-per-videosorveglianza-la-ﬁrma-di-21-comuni/1591504/
+Online newspaper Videosorveglianza, Camerano aderisce al protocollo di intesa di Macerata. [English translation: Video surveillance,
+Camerano joins Macerata’s memorandum of understanding]. Available: https://www.cronacheancona.it/2019/12/06/
+videosorveglianza-camerano-aderisce-al-protocollo-di-intesa-di-macerata/204561/
+Online newspaper Sistemi di videosorveglianza in rete: i Comuni riuniti a Macerata per rafforzare la sicurezza. [English translation: Networked video
+surveillance systems: municipalities gather in Macerata to strengthen security]. Available: https://www.cronacheancona.it/2019/06/
+04/sistemi-di-videosorveglianza-in-rete-i-comuni-riuniti-a-macerata-per-rafforzare-la-sicurezza/170249/
+Online newspaper Telecamere e lettura delle targhe, al vaglio l’integrazione dei sistemi di videosorveglianza. [English translation: Cameras and license
+plate reading under consideration for integration of video surveillance systems]. Available: https://www.cronacheancona.it/2019/
+05/30/telecamere-e-lettura-delle-targhe-al-vaglio-lintegrazione-dei-sistemi-di-videosorveglianza/169125/
+Online newspaper Verso un sistema integrato di videosorveglianza urbana: tavola rotonda a Macerata per mettere a fuoco
+obiettivi e strategie comuni. [English translation: Toward an integrated urban video surveillance system:
+roundtable in Macerata to focus on common goals and strategies]. Available: https://www.tmnotizie.com/
+verso-un-sistema-integrato-di-videosorveglianza-urbana-tavola-rotonda-a-macerata-per-mettere-a-fuoco-obiettivi-e-strategie-comuni/
+Online newspaper Videosorveglianza, Grottammare dice s `ı al Comune di Macerata per l’uso condiviso dei dati. [English translation: Video surveillance,
+Grottammare says yes to Macerata municipality for shared use of data]. Available: http://www.ilgrafﬁo.online/2020/02/06/
+videosorveglianza-grottammare-dice-si-al-comune-macerata-luso-condiviso-dei-dati/
+Online newspaper Telecamere in rete per tanti Comuni di Ancona, Macerata e Fermo. Obiettivo sicurezza. [English translation: Networked cam-
+eras for many municipalities in Ancona, Macerata and Fermo. Security goal]. Available: https://www.centropagina.it/osimo/
+telecamere-in-rete-per-tanti-comuni-di-ancona-macerata-e-fermo-obiettivo-sicurezza/
+Online newspaper La videosorveglianza va ko: i topi masticano la ﬁbra ottica. [English translation: Video surveillance goes down: rats chew through ﬁber
+optics]. Available: https://www.cronachemaceratesi.it/2021/11/06/la-videosorveglianza-va-ko-i-topi-masticano-la-ﬁbra-ottica/
+1580995/
+Memorandum of under-
+standing
+Protocollo di intesa per la gestione del sistema di videosorveglianza del Comune di Macerata. [En-
+glish translation: Memorandum of understanding for the management of the video surveillance sys-
+tem of the Municipality of Macerata]. Available: http://www.prefettura.it/macerata/download.php?coming=
+Y29udGVudXRpL1Byb3RvY29sbG9fZGlfaW50ZXNhX3Blcl9sYV9nZXN0aW9uZV9kZWxfc2lzdGVtYV9kaV92aWRlb3NvcnZlZ2xpYW56YV9kZWxfY29tdW5lX2RpX21hY2VyYXRhLTk1MzU4MDguaHRt&
+f=Spages&ﬁle=L0ZJTEVTL0FsbGVnYXRpUGFnLzExOTMvUFJPVE9DT0xMT1NDQ05UVE1BQ0VSQVRBMjNsdWcyMDIwLnBkZg=
+=&id sito=1193&s=download.php and http://www.prefettura.it/macerata/download.php?coming=
+Y29udGVudXRpL1Byb3RvY29sbG9fZGlfaW50ZXNhX3Blcl9sYV9nZXN0aW9uZV9kZWxfc2lzdGVtYV9kaV92aWRlb3NvcnZlZ2xpYW56YV9kZWxfY29tdW5lX2RpX21hY2VyYXRhLTk1MzU4MDguaHRt&
+f=Spages&ﬁle=L0ZJTEVTL0FsbGVnYXRpUGFnLzExOTMvUFJPVE9DT0xMT01BQ0VSQVRBMjNsdWcyMDIwLnBkZg==&id sito=
+1193&s=download.php
+Memorandum of under-
+standing
+Protocollo di intesa per la gestione del sistema integrato di videosorveglianza e di lettura targhe e dei comuni di Rovigo ed Occhiobello
+coordinato con i proﬁli di interesse operativo delle forze di polizia territoriali. [English translation: Memorandum of understanding
+for the management of the integrated video surveillance and license plate reading system and the municipalities of Rovigo and
+Occhiobello coordinated with the operational interest proﬁles of the territorial police forces]. Available: https://www.interno.gov.it/
+sites/default/ﬁles/2021-02/protocollo videosorveglianza rovigo e occhiobello stralcio funzionale polesine sicuro.pdf
+Online newspaper Videosorveglianza: Monteprandone aderisce ad un protocollo sovracomunale. Sar `a realizzato un sistema cen-
+tralizzato integrato in collaborazione con diversi Comuni, capoﬁla Macerata. [English translation: Video surveil-
+lance: Monteprandone joins a supra-municipal protocol. A centralized integrated system will be implemented in
+collaboration with several municipalities, led by Macerata]. Available: https://ascoli.cityrumors.it/prima-pagina/
+videosorveglianza-monteprandone-aderisce-ad-un-protocollo-sovracomunale-sara-realizzato-un-sistema-centralizzato-integrato-in-collaborazione-con-diversi-comuni-capoﬁla-macerata.
+html
+Online newspaper Incontro a Macerata sull’istituzione di una rete di videosorveglianza sul territorio. [English translation: Meeting in Mac-
+erata on the establishment of a video surveillance network in the area]. Available: https://www.maceratanotizie.it/40864/
+incontro-a-macerata-sullistituzione-di-una-rete-di-videosorveglianza-sul-territorio
+Online newspaper Macerata, nuovi sistemi di videosorveglianza: incontro tra i Comuni del territorio. [English translation: Macer-
+ata, new video surveillance systems: meeting between area municipalities]. Available: https://picchionews.it/attualita/
+macerata-nuovi-sistemi-di-videosorveglianza-incontro-tra-i-comuni-del-territorio
+Memorandum of under-
+standing
+Approvazione del ”protocollo di intesa per la realizzazione di un sistema integrato di videosorveglianza (mediante l’utilizzo
+di telecamere OCR)”. [English translation: Approval of the ”memorandum of understanding for the implementation of
+an integrated video surveillance system (using OCR cameras)”]. Available: http://www.comune.montaltodellemarche.ap.
+it/zf/index.php/atti-amministrativi/delibere/dettaglio/atto/G5WpRMETUWT0-A/provvedimenti/1 and http://www.comune.
+montaltodellemarche.ap.it/c044032/de/attachment.php?serialDocumento=009NVR020202Q
+===PAGE 19===
+ACCEPTED FOR IEEE SECURITY AND PRIVACY MAGAZINE 19
+TABLE 13
+Document’ sources of DPO’s appointment
+Type Document description (for URLs it refers to Section 7 of Table 11)
+City regulation “Regolamento comunale per l’attuazione del Regolamento (UE) 2016/679 relativo alla protezione delle
+persone ﬁsiche con riguardo al trattamento dei dati personali”, Tolentino, 2020. [English translation:
+Municipal Regulations for the Implementation of Regulation (EU) 2016/679 on the Protection of
+Individuals with regard to the Processing of Personal Data].
+County regulation “Regolamento protezione dati personali della Provincia di Fermo,” Fermo, 2019. [English translation:
+Personal data protection regulations of the Province of Fermo].
+University regulation Decreto Rettorale n. 137 del 17 aprile 2019, dell’Universit `a degli Studi di Macerata [English transla-
+tion:Rectoral Decree No. 137, April 17, 2019]
+Ministry regulation “Direttiva Ministro dello sviluppo economico in data 28 gennaio 2020 di individuazione dei soggetti
+attraverso i quali il Ministero dello sviluppo economico esercita le funzioni di titolare del trattamento ai
+sensi del Regolamento UE 2016/679”, Roma, 2020. [English translation: Directive Minister of Economic
+Development dated January 28, 2020 identifying the entities through which the Ministry of Economic
+Development exercises the functions of controller under EU Regulation 2016/679].
+Health Care Authority regu-
+lation
+“Regolamento organizzativo aziendale privacy dell’Azienda sanitaria unica regionale delle Marche
+(Determina DG n. 349 del 30/05/2018)”, Ancona, 2018. [English translation: Corporate organizational
+privacy regulations of the Single Regional Health Authority of the Marche Region (DG Determination
+No. 349 of 30/05/2018)].
+Court Decision “Sentenza del Tribunale Amministrativo del Friuli-Venezia Giulia, la n.287 del 13 settembre 2018”,
+Trieste, 2018. [English translation: Judgment of the Administrative Court of Friuli-Venezia Giulia, No.
+287 of September 13, 2018].
+Call for an internal DPO’s
+appointment
+“Bando di selezione interna per il conferimento dell’incarico di Responsabile della protezione dei
+dati (RPD) per l’Ateneo ai sensi dell’art. 37 del Regolamento UE 2016/679 (RGPD)”, Camerino, 2018.
+[English translation: Notice of internal selection for the appointment of Data Protection Ofﬁcer (DPO)
+for the University in accordance with Article 37 of the EU Regulation 2016/679 (RGPD)].
+Call for an external DPO’s
+appointment
+“Procedura negoziata in modalit `a telematica ﬁnalizzata alla esternalizzazione del servizio di D.P .O.
+(data protection ofﬁcer) occorrente alla Azienda sanitaria unica delle Marche n. CIG 7409654FE6”,
+Ancona, 2018. [English translation: Negotiated procedure in telematic mode aimed at outsourcing the
+service of D.P .O. (data protection ofﬁcer) needed by the Single Health Authority of the Marche Region].
+TABLE 14
+Mapping Claims to Enforcement Tracker
+GDPR’s ﬁnes case types Occurences Reference scenarios
+Insufﬁcient fulﬁlment of information obligations 124 W EBSITE -FORCES -CHOICES
+Insufﬁcient legal basis for data processing 489 W EBSITE -FORCES -CHOICES , W RONG -ADVICE , A DMIN -ASKS -FOR-
+EVERYTHING , WRONG -PUBLIC -PROCUREMENT
+Insufﬁcient fulﬁllment of data subjects rights 136 N EGLECTED -SUBJECT -RIGHT , SUBJECT -RIGHT -REQUEST
+Insufﬁcient technical and organizational measures to
+ensure information security
+274 W RONG -ADVICE , DPO-A DVICE -NOT-SOUGHT , I GNORED -
+DPO-A DVICE , A DMIN -ASKS -FOR-EVERYTHING , N O-DATA-
+PROTECTION -PRINCIPLES , U NCHECKED -REMOTE -MONITORING ,
+WRONG -PUBLIC -PROCUREMENT , SOFTWARE -END-OF-LIFE
+Non-compliance with general data processing princi-
+ples
+332 I GNORED -DPO-A DVICE , W EBSITE -FORCES -CHOICES , W RONG -
+ADVICE , DPO-A DVICE -NOT-SOUGHT , A DMIN -ASKS -FOR-
+EVERYTHING , U NCHECKED -REMOTE -MONITORING , W RONG -
+PUBLIC -PROCUREMENT , SUBCONTRACTOR -VIOLATES -PRIVACY
+Insufﬁcient data processing agreement 9 W EBSITE -FORCES -CHOICES , WRONG -PUBLIC -PROCUREMENT
+Insufﬁcient fulﬁllment of data breach notiﬁcation obli-
+gations
+25 N O-DATA-PROTECTION -PRINCIPLES
+Insufﬁcient cooperation with supervisory authority 56 N EGLECTED -SUBJECT -RIGHT , SUBJECT -RIGHT -REQUEST
+Insufﬁcient involvement of data protection ofﬁcer 14 DPO-A DVICE -NOT-SOUGHT
+Unknown 16 These are particular cases that, according to GDPR Enforcement Tracker’s
+site, are not generalizable.
+===PAGE 20===
+ACCEPTED FOR IEEE SECURITY AND PRIVACY MAGAZINE 20
+APPENDIX B
+EXAMPLES OF DPO’S FUNCTIONS
+It is helpful to analyze from a practical point of view some
+scenarios in which the DPO carries out his or her tasks, to
+understand the seven functions of the DPO identiﬁed by
+EDPS.
+Typical examples of organizational function are high-risk
+processing. They will typically require the execution of a
+data protection impact assessment (DPIA) [20], which is a
+procedure that allows the controller to assess and demon-
+strate compliance with personal data protection laws. For
+example, in a local healthcare management organization, a
+DPO will help a controller to do a DPIA before starting new
+processing relating to a Covid-19 screening data acquisition
+and management system (Tab. 4, P2). Suppose the controller
+does not carry out this DPIA. In that case, a data breach
+may occur by exploiting an existing system vulnerability
+[21]; consequently, the competent supervisory authority
+(SA) sanctions the controller. In another example, the DPO
+helps the controller assess risks posed by new processing
+built on an integrated territorial video surveillance system
+(implemented by OCR cameras). In that case, the DPO
+of the leading proponent municipality summons brings
+together and chairs a technical table with the mayors, the
+DPOs, and the technical delegates of all the Municipalities
+involved (this is a case of joint controllers). This committee
+deﬁnes all the project’s technical and organizational aspects
+(Tab. 4, P1). According to the privacy by design principle,
+this assessment must happen before starting the processing
+activities. After that, if the analysis results conﬁrm that the
+processing complies with the data protection laws, the DPO
+updates the records of processing activities. An example of
+monitoring activity is personal data breach management.
+(Tab. 4, R2, R7, and R10). An example of monitoring activity
+is personal data breach management. One more example
+of this function is the internal complaints handling the
+investigation. For example, an employee reports to the DPO
+that the staff responsible for checking the possession of the
+EU Digital COVID Certiﬁcate for access to the workplace
+illegally also controls the speciﬁc category of the certiﬁcation
+to understand which persons are not vaccinated against
+COVID-19. Upon this notiﬁcation, the DPO initiates an
+investigative activity to verify the correctness of the control
+procedures of the EU Digital COVID Certiﬁcate held by the
+staff (Tab. 4, I3).
+Another function is supporting the controller to comply
+with data protection by design principle. In Tab. 4, D1
+and D2, we described further examples. In another typical
+example, after a personal data breach occurs, the DPO of a
+Health Care Authority summons brings together and chairs
+a technical table with the area managers. Then he or she
+reports directly to the controller, and if a breach results in
+a high risk to the rights and freedom of natural persons,
+communicate the breach to data subjects on behalf of the
+controller (Tab. 4, R10). A similar case is reported in Tab. 4,
+R7.
+For the cooperation function, the DPO helps the SA
+facilitate access to the documents and information both for
+the performance of the SA’s tasks and for the exercise of the
+latter’s investigative, corrective, authorization, and advisory
+powers (Tab. 4, R8). By carrying out these tasks, the DPO is
+not an agent of the SA; he or she acts as an expert that is part
+of the controller’s organization in which he or she works.
+Relating to the handle queries or complaints function,
+the DPO must give a prompt response to data subjects who
+exercises their rights (Tab. 4, R11 and R12).
+For the information and awareness-raising function in
+small and medium-sized enterprises (SME), ﬁrst, DPOs
+monitor both the data protection laws changes and the
+indications of the bodies in charge, and then they prepare
+short information pills for the staff or create some quick
+information notes for the team. These informational mate-
+rials could be made available also by publishing them on a
+speciﬁc internal website (Tab. 4, P4).
+Despite the DPO having the competence to monitor
+compliance with the GDPR and handle complaints, his
+enforcement powers are minimal. For example, in the case of
+new processing that could present a high risk for the rights
+and freedoms of natural persons, the controller consults
+with the DPO on whether or not to carry out a DPIA. If
+a DPIA is necessary, this consults about the best method-
+ology to follow when carrying out that DPIA and which
+safeguards to apply to mitigate any related risks. If the
+controller disagrees with the advice provided by the DPO,
+it may not take it into account; the controller is only obliged
+to document in writing why it chose to operate like this.
+Indeed, according to the accountability principle, the advice
+of a DPO is not binding for a controller (Tab. 4, R1, R3, and
+R5).
+===PAGE 21===
+ACCEPTED FOR IEEE SECURITY AND PRIVACY MAGAZINE 21
+APPENDIX C
+A MAP OF RISKS
+The challenges of DPOs are varied, as the organizations
+they work for. However, it is helpful to classify them into
+two categories of risks that are typical of a socio-technical
+system:
+• Technical Risks (TR): resulting from technical or
+technological solutions implemented in processing
+that does not guarantee the protection of the subjects
+whose personal data is processed.
+• Socio-technical Risks (SR) : resulting from not op-
+timal execution or designing of organizational pro-
+cedures, as well as from an incorrect interaction
+between human actors.
+C.1 Technical Risks (TR)
+For the readers of this magazine, Technical Risks are likely
+the most interesting. We can subdivide them into two
+other groups. The ﬁrst type relates to design problems,
+such as choosing a conﬁguration that complies with the
+data protection by default principle or choosing insecure
+technical solutions in the call for tenders. The second type
+involves misconﬁgurations or errors which appear during
+the implementation.
+The DPO must support and advise the controller on
+many technical choices. For example, the choice of techni-
+cal and organizational measures ensures that, by default,
+only personal data necessary for each speciﬁc purpose
+are processed. The incorrect technical conﬁguration of a
+telecommunication software switchboard may result in a
+data breach (Tab. 2, N O-DATA-PROTECTION -PRINCIPLES )
+because everyone can view and download the call’s meta-
+data and registration. In another example (U NCHECKED -
+REMOTE -MONITORING ), an incorrect processing design
+may cause choosing tools that do not use encryption or
+allow unchecked remote desktop connections.
+A further example is related to the selection procedures
+for technical solutions in calls for tenders (WRONG -PUBLIC -
+PROCUREMENT ) if applicants are not required to “demon-
+strate” the GDPR compliance of their products or services.
+As a result, applicants that can demonstrate compliance
+with the GDPR do not receive a competitive advantage
+compared to the others. The tender commission may not
+be able to motivate the choice of the winner of the tender
+technically. Worse, this omission could make a compliant
+contractor lose a bid against a not-compliant contractor
+and kick-start litigation. In the scenario (S UBCONTRACTOR -
+VIOLATES -PRIVACY ), a tender winner is violating the con-
+tract, for example, because the processor owns the data en-
+cryption key and could read all the personal data processed.
+In S OFTWARE -END-OF-LIFE , there is an example of a
+technical choice for a company that uses obsolete software.
+In this case, a DPO noticed that many workstations used a
+version of the Microsoft Windows operating system, obso-
+lete or with the vendor’s extended support expired.
+C.2 Socio-technical Risks (SR)
+Socio-technical risks can appear daily while the DPO sup-
+ports the controller in arranging processing activities.
+We can specialize these risks into four additional
+categories, such as auditing (e.g., Tab. 2, I GNORED -DPO-
+ADVICE and S UBCONTRACTOR -VIOLATES -PRIVACY ),
+communication (e.g., N O-DATA-PROTECTION -PRINCIPLES
+and U NCHECKED -REMOTE -MONITORING ), processing
+designing (e.g., S OFTWARE -END-OF-LIFE ) and relationship
+(e.g., NEGLECTED -SUBJECT -RIGHT ).
+The ﬁrst is related to activities in which the DPO works
+on the processing inventory or processing auditing, includ-
+ing keeping a record of the processing activities and the
+risk analysis or the DPIA execution. The second involves
+all the issues in which we have an exchange of information
+between two distinct entities, for example, between the DPO
+and the staff involved in the processing activities or between
+the DPO and the controller’s management. The third is
+related to activities of new processing design or an existing
+modiﬁcation. The last refers to relationships between the
+controller and other different bodies (such as a processor, a
+third party, a data subject, or a SA).
+Conﬂicting requirements are a particular instance of
+these risks. An example is the conﬂicting data ﬂow result-
+ing from the execution of procedures meeting conﬂicting
+requirements (e.g., freedom of information acts vs. data
+protection acts) where personal data of the involved subjects
+may (accidentally or maliciously) surface.
+DPOs often experience side-channel attacks from the
+most unexpected sources. A well-designed processing activ-
+ity may become unlawful because a staff member operates
+differently from what is prescribed by the procedure and
+from the instructions received by the controller.
+For example, a DPO discovers that a local online news-
+paper released a video of a trafﬁc accident, which appears
+to derive from some closed-circuit video surveillance cam-
+eras used by the local police. In that case, the risk lies in
+something other than the failure of data ﬂow management
+or the choice of technical solutions. Rather presumably, it
+lies in the unplanned wickedness of an operator who had
+chosen to ﬁlm the screen of the closed-circuit control station
+with the smartphone and disseminate the video on social
+channels until it was re-broadcasted by the local newspaper.
+In another example, a gym employee registers a new
+customer who signs up for a quarterly access subscrip-
+tion, asking her to sign her consent to processing personal
+data for marketing purposes. Unfortunately, violating the
+organization’s procedures could expose the controller to
+administrative ﬁnes or penalties if the employee takes this
+consensus without ﬁrst delivering a copy of the information
+to the data subject.

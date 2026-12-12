@@ -1,0 +1,2102 @@
+===PAGE 1===
+Sampling, Diffusions, and Stochastic Localization
+Andrea Montanari∗
+September 3, 2025
+Abstract
+Diffusions are a successful technique to sample from high-dimensional distributions. The
+target distribution can be either explicitly given or learnt from a collection of samples. They
+implement a diffusion process whose endpoint is a sample from the target distribution. The drift
+of the diffusion process is typically represented as a neural network. Stochastic localization is a
+successful technique to prove mixing of Markov Chains and other functional inequalities in high
+dimension. An algorithmic version of stochastic localization was recently proposed in order to
+sample from certain statistical mechanics models.
+This expository article has three objectives: ( i) Generalize the algorithmic construction to
+other stochastic localization processes. This construction is both simple and broadly applicable;
+(ii) Clarify the connection between diffusions and stochastic localization. This allows to derive
+several known sampling schemes in a unified fashion; (iii) Describe the insights that follow from
+this unified viewpoint.
+1 Introduction
+1.1 Sampling
+We would like to generate a sample from a probability distribution µ in n dimensions (here and
+below, P(Ω) denotes the set of probability distributions on Ω):
+x ∼ µ for µ ∈ P(Rn) , (1.1)
+We have in mind two types of settings:
+1. Known µ. The probability distribution µ is ‘explicitly given.’ As an example, we can imagine
+that µ = µθ takes the following exponential form
+µθ(dx) = 1
+Z(θ) exp
+
+− H(x; θ)
+	
+dx, (1.2)
+where the function H( ·; θ) : Rd → R is explicit, can be efficiently evaluated, and depends on
+known parameters θ. This is typically the case in statistical physics and in Bayesian statistics
+(in this case µθ(dx) should be interpreted as the posterior over unknown object x).
+∗Department of Statistics and Department of Mathematics, Stanford University. This work was initially carried
+out at Granica Computing Inc. | granica.ai
+1
+arXiv:2305.10690v2  [cs.LG]  2 Sep 2025
+===PAGE 2===
+2. Unknown µ. We do not knowµ but have access to a collection of i.i.d. samplesx(1), . . . ,x(N) ∼iid
+µ, and want to generate fresh samples with (approximately) the same distribution. This might
+arise in two cases: (2a) We do not make any explicit assumptions about µ. This is the case in
+‘generative modeling’ in machine learning. (2b) We have a statistical model, e.g. a parametric
+model of the form (1.2), but the parameters θ are unknown.
+The methods discussed in this articles are relevant for both settings. Our main focus will be on
+the structural properties of the stochastic process that generates samples x ∼ µ. The two settings
+described above differ in the implementation of a certain ‘denoising’ oracle used by this process:
+we will discuss the latter in Section 8. (Here we use the term ‘denoising’ in a broader sense than
+its normal usage: see below.)
+Monte Carlo Markov Chain (MCMC) attempts to solve the problem in the first case (explicitly
+known µ) by constructing a Markov Chain whose stationary distribution coincides with µ, and
+sampling from the Markov Chain starting from a fixed initialization. If the probability measure µ
+is supported on Ω ⊆ Rn, the Markov chain can be thought as a random walk on the set Ω. In the
+case of unknown µ, the MCMC approach requires first to estimate µ from the samples x(1), . . . ,x(N),
+and then to construct a chain that samples from the estimated distribution ˆµ.
+Here, we will consider a class of sampling algorithms that generate a stochastic processmt ∈ Rn,
+t ∈ [0, T] (possibly T = ∞) such that m0 is deterministic and, as t → T
+mt −→ x = mT ∼ µ . (1.3)
+In contrast with the MCMC setting, this process will be —in general— non-reversible and time-
+inhomogeneous. Further, the distribution of mt for t < Tis different from µ and —in general—
+mt does not takes values in the support of µ.
+In the rest of this introduction, we will present two approaches towards constructing such a
+process mt, respectively based on time-reversal of diffusion processes and on stochastic localization.
+We overview the literature in Section 2, generalize the stochastic localization approach in Section 3,
+and describe several specific instantiations in Section 4. While earlier sections are mainly expository,
+in Sections 5, 6, 7 we illustrate how the present point of view can be exploited to address problems
+arising with standard denoising diffusions. Namely, we show how the choice of the stochastic
+localization process can simplify the learning task. The appendices contain omitted technical
+details. In particular, in Appendix A we spell out the form taken by a natural loss functions
+(Kullback-Leibler divergence) in various examples.
+1.2 Diffusions
+Sampling algorithms based on diffusions were introduced in [SDWMG15, SE19, HJA20, SSDK+21]
+and were originally motivated by the idea of time-reversal. Fixing S ∈ (0, ∞], the construction
+starts with a Itˆ o diffusion process (Zs)s∈[0,S] initialized at Z0 = x ∼ µ:
+dZs = F(s, Zs) ds +
+p
+g(s) dBs , Z0 = x ∼ µ( ·) . (1.4)
+Here (Bs)s≥0 is a standard n-dimensional Brownian motion F : [0, S] × Rn → Rn is a drift term,
+and g : [0, S] → R≥0 is a diffusion coefficient 1.
+1More general diffusion terms can be of interest as well, see Section 3. We focus for the moment on the simplest
+formulation.
+2
+===PAGE 3===
+We will denote by µZ
+s the marginal distribution of Zs under the above process, so that, by
+construction µZ
+0 = µ. The drift and diffusion coefficients in Eq. (1.4) can be constructed so that
+the final distribution µZ
+S =: ν is easy to sample from.
+Next, a sampling process is obtained by time-reversing the process (1.4). Namely, we let t :
+[0, S] → [0, T] be a continuously differentiable time change with first derivative t′(s) < 0 for all
+s ∈ [0, S], t(0) = T, t(S) = 0, and, let s : [0, T] → [0, S] denote its inverse. We then define the
+process (Y t)t∈[0,T] via
+dY t = F(t, Y t) dt +
+p
+g(t) dBt , Y 0 ∼ ν( ·) , (1.5)
+where (Bt)t≥0 is a standard Brownian motion, and the drift and diffusion coefficients are given by:
+F(t, y) =
+
+− F(s(t), y) + g(s(t))∇z log µZ
+s(t)(y)
+
+|s′(t)|, (1.6)
+g(t) = g(s(t)) |s′(t)|. (1.7)
+It is a well known result [HP86] that ( Y t)t∈[0,T] so defined is distributed as ( Zs(t))t∈[0,T], and in
+particular Y T ∼ µ( ·). In particular this implies that for each t ∈ [0, T]
+µY
+t = µZ
+s(t) . (1.8)
+Hence the stochastic differential equation (SDE) (1.5) can be used (after suitable discretization) to
+sample from µ. Of course, in order for this to be a viable strategy, we need to be able to: ( i) sample
+from ν = µZ
+S , and (ii) compute the drift F.
+A specific construction that facilitates this goal was put forward in [SE19, HJA20, SSDK +21],
+which suggested to use the Ornstein-Uhlenbeck process 2
+dZs = −Zs ds +
+√
+2 dBs . (1.9)
+In other words, we set F(s, z) = −z and g(s) = 2 in Eq. (1.4). By integrating this equation with
+initial condition Z0 = x, we
+Zs
+d= e−s x +
+p
+1 − e−2sG G ∼ N(0, Id) ⊥ ⊥x. (1.10)
+thus recovering the well known fact the distribution µZ
+s converges exponentially fast to µZ
+∞ =
+N(0, In) (e.g. in chi-squared or Wasserstein-2 distance). Hence, if we choose S large, we can
+approximately sample from µZ
+S .
+In order to evaluate formula (1.6), we note thatµZ
+s is the distribution of a scaling of x corrupted
+by Gaussian noise with variance 1 − e−2s. Tweedie’s formula 3 [Rob56] states that
+∇z log µZ
+s (z) = 1
+1 − e−2s
+
+E[e−sx|Zs = z] − z
+	
+(1.11)
+2We could consider the more general linear drift process. d Zlin
+s = h(s) Zlin
+s ds +
+p
+g(s) dBs It is immediate to
+show that ( Zs)s∈[0,S] is a time-dependent rescaling of the process of Eq. (1.9). Namely, we can find deterministic
+functions r(s), u(s) such that (Zlin
+s )s≥0 is distributed as ( r(s)Zu(s))s≥0.
+3More commonly, Tweedie’s formula is written for a standard Gaussian. If Z = x + G, ∇z log µZ
+s (z) = E[x|Z =
+z] − z.
+3
+===PAGE 4===
+It is convenient to introduce a notation for the posterior expectation of x ∼ µ given a Gaussian
+observation. We define
+m(y; t) := E[x|t x +
+√
+tG = y] , (x, G) ∼ µ ⊗ N(0 In) . (1.12)
+We then apply the general formula (1.6) using F(s, z) = −z, g(s) = 2, and setting t(s) =
+1/(e2s − 1) with T = S = ∞, we obtain
+F(t, y) = − 1 + t
+t(1 + t) y + 1p
+t(1 + t)
+m
+ p
+t(1 + t)y; t
+
+, (1.13)
+g(t) = 1
+t(1 + t) . (1.14)
+Using this drift and diffusion coefficients, the process (1.5) initialized at Y 0 ∼ N(0, Id) is such that
+Y ∞ ∼ µ. Explicitly
+dY t = − 1 + t
+t(1 + t) Y t + 1p
+t(1 + t)
+m
+ p
+t(1 + t)Y t; t
+
+dt + 1p
+t(1 + t)
+dBt . (1.15)
+Hence, stopping at an earlier time T yields an approximate sample from µ.
+1.3 A special stochastic localization process
+General stochastic localization is defined in [Eld13, Eld20, Eld22, CE22] as a stochastic process
+taking values in the space of probability measures in Rn. At each time t ∈ [0, ∞), we are given
+a random probability measure µt. This process must satisfy two properties First, as t → ∞, µt
+‘localizes’, i.e. µt ⇒ δx for a random x. Second, it must be a martingale.
+If random probability measures sound unfamiliar to the reader, there is a potentially simpler and
+equivalent4 way to think about stochastic localization processes. Sample x ∼ µ and, at each time
+t let Y t be a noisy observation of x (a random vector), with Y t becoming ‘more informative’ as t
+increases. We then set µt to be the conditional distribution ofx given Y t: µt(x ∈ ·) = P(x ∈ ·|Y t).
+‘More informative’ can be formalized in many ways, but one possibility is to require that, for any
+t1 ≤ t2, x, Y t2 , Y t1 forms a Markov chain (in general, an inhomogeneous one).
+We will refer to such a process ( Y t)t≥0 as to the observation process. A crucial observation
+(formalized in Section 3 and illustrated in Section 4) is that
+Y t does not need to take values in the same space as x.
+For instance, Y t does not need to have the same dimensions as x.
+To begin with the simplest example, consider the case in which Y t is Gaussian with
+Y t = t x + Wt , (1.16)
+4Equivalence holds under very mild measure-theoretic conditions, e.g. that the underlying measurable space is a
+standard Borel space.
+4
+===PAGE 5===
+where ( Wt)t≥0 a standard Brownian motion. It is intuitively clear and easy to check that Y t
+becomes ‘more informative’ about x in the technical sense given above. Roughly speaking, despite
+we are adding noise via the Brownian motion Wt, we are also increasing the signal-to-noise ratio.
+The most straightforward way to check this formally is to write the joint distribution of
+x, Y t1 , Y t2 . A more elegant approach is to define Xσ := σ2Y 1/σ2 and noting that, by invari-
+ance properties of the Brownian motion Xσ = x + fWσ2 where ( fWσ2 )σ2≥0 is a Brownian motion.
+The Markov property follows from the Markov property of the Brownian motion.
+We can now write explicitly µt using Bayes rule:
+µt(dx) = 1
+Z′ µ(dx) exp
+n
+− 1
+2t∥Y t − tx∥2
+2
+o
+= 1
+Z µ(dx) e⟨Y t,x⟩− t
+2 ∥x∥2
+, (1.17)
+where Z and Z′ are normalizations, depending on Y t, t. In other words, µt is a random tilt of µ.
+Notice that µt=0 = µ is the original distribution, and µt ⇒ δx as t → ∞. The tilting factor
+completely localizes the measure on x∗. Hence if we can generate the stochastic process ( µt)t≥0, we
+can also sample from µ. For instance, we can compute the baricenter mt :=
+R
+xµt(dx) and note
+that mt → x as t → ∞, with x ∼ µ.
+At first sight, this strategy appears problematic for two reasons. First, the definition of µt in
+Eq. (1.17) depends on Y t, which is itself defined in terms of x ∼ µ. It might seem that we need
+to sample x to begin with. Second, ( µt)t≥0 is —in general— a stochastic process taking values in
+an infinite-dimensional space. Even if we consider a discrete setting, e.g. x ∈ {+1, −1}n, (µt)t≥0
+takes place in exponentially many dimensions.
+Both of these issues are taken care of by the following classical fact in the theory of stochastic
+processes [LS77, Section 7.4].
+Proposition 1.1. Assume µ has finite second moment. Then, (Y t)t≥0 is the unique solution of
+the following stochastic differential equation (with initial condition Y 0 = 0)
+dY t = m(Y t; t) dt + dBt . (1.18)
+Here (Bt)t≥0 is a standard Brownian motion and m(y; t) is the conditional expectation defined in
+Eq. (1.12), i.e.
+m(y; t) := E[x|t x +
+√
+tG = y] , (x, G) ∼ µ ⊗ N(0 In) . (1.19)
+We found therefore a different way to construct a diffusions-based algorithm to sample from µ.
+In a nutshell, we discretize the SDE of Eq. (1.18), for t ∈ [0, T] for some large T, and then use
+Y T /T as an approximate sample from µ. Alternatively, we can output m(Y T ; T).
+The SDE of Eq. (1.18) looks tantalizingly similar to the one of Eq. (1.15), despite the fact
+that we derived them by quite different arguments (time-reversal in the first case and stochastic
+localization in the second). A simple calculation shows that they in fact coincide after the change
+of variables
+Y t =
+p
+t(1 + t) Y t . (1.20)
+The rest of this paper is devoted to generalizing this construction. In particular, in Section 3 we
+describe the natural generalization of this construction to general stochastic localization processes.
+5
+===PAGE 6===
+2 Literature overview
+The point of view followed here is closely related to [EAMS22], whose approach was further devel-
+oped in [MW23]. Our main objective is to show that this approach provides a unifying viewpoint
+on recent developments in the deep learning literature and allows for some new insights.
+Over the last few years, a number of generalizations and variants on the original construction of
+denoising diffusions in [SE19, HJA20, SSDK +21] have been proposed and studied. An incomplete
+summary includes:
+• The discrete-time version of the Ornstein-Uhlenbeck process (1.9) is a linear autoregressive
+process that is driven by Gaussian noise. The idea of adding some form of non-Gaussian noise
+was proposed in [NRW21]. (See also [DSL21] for a related idea).
+• Discrete analogous of diffusion processes (for vectors x with values in {1, . . . , k}) were in-
+troduced in [SDWMG15, HNJ +21]. In the forward process, each coordinate of x is flipped
+to a uniformly random one independently at a certain rate. The reverse process requires to
+estimate the conditional expectation of the vector x given the current state.
+• More general constructions of discrete diffusions were introduced in [AJH +21] which consid-
+ered independent coordinate flipping with arbitrary (time-dependent) transition rates. The
+use of absorbing states allows to incorporate examples in which some coordinates are masked.
+• An even more general framework for discrete diffusions was proposed in [CBDB +22]. The
+authors consider a forward process that is a general continuous-time Markov process with
+discrete state space and construct the sampling process, again by time reversal. A variant of
+this approach is developed in [SYD +22].
+• A different approach towards treating discrete variables was advocated in [CZH22]. In a first
+step, [CZH22] reduces the problem of sampling discrete vectors to the one of sampling binary
+vectors (representing discrete variables as binary strings). Unlike earlier works, these authors
+do not modify the forward process in the diffusion (and hence do not modify the reverse
+process either). They obtain discrete samples by rounding.
+• Further recent work on diffusions in discrete or constrained domains includes [MCSE22,
+VKS+22, YWL22, LWY+23].
+In summary, the time-reversal approach has been extended to encompass a broad array of sampling
+schemes. This generality is not surprising, since any sampling procedure is the time reversal of a
+process that is can be viewed as a ‘noising’ of the original distribution.
+As we will see, the stochastic localization approach is equally general, but also naturally suggests
+a different palette of sampling schemes.
+We also note that a complementary viewpoint for generative modeling is provided by continuous
+time probability flows, see e.g. [AVE22, LCBH +23]. The idea is to construct a flow ϕt : Rn : Rn
+which pushes forward a ‘simple’ distribution ν0 (e.g. standard normal) νt = (ϕt)#ν0 is such that
+ν1 = µ. While standard constructions in this setting are deterministic, [ABVE23] defined stochastic
+flows which encompass diffusions as well.
+6
+===PAGE 7===
+3 General stochastic localization sampling
+Given x ∼ µ a random variable in Rn, we construct a sequence of random vectors5 (Y t)t∈I indexed
+by I ⊆ [0, ∞] (typically I will be an interval, but this does not need to be the case).
+We assume that Y t is increasingly more informative about X as t increases, as formalized by
+the following definition.
+Definition 3.1. We say that the process (Y t)t∈I is an observation process with respect to x if the
+following conditions hold:
+(i) For each integer k, and for each t1 < t2 < ··· < tk ∈ I, sequence of random variables x,
+Y tk, Y tk−1 ,. . . ,Y t1 forms a Markov chain. Namely the conditional distribution P(Y ti−1 ∈
+·|x, Y ti, . . .Y tk) coincides with the probability distribution P(Y ti−1 ∈ ·|Y ti).
+(ii) The process (Y t : t ∈ I) is complete: observing the whole path (Y t)t∈I gives complete infor-
+mation about x. Formally, any (measurable) set A ⊆ Rn:
+P(x ∈ A|Y t, t∈ I) ∈ {0, 1}. (3.1)
+Given such a process Y · := (Y t)t∈I, we define the stochastic localization process (or scheme)
+to be the sequence of posteriors (µt)t∈I:
+µt( ·) := P(x ∈ ·|Y t) . (3.2)
+We can interpret Y t as noisy observations or measurements of the underlying random variable
+x, which become less noisy as t increases. The notion of ordering among conditional distributions
+P(Y tk ∈ ·|X), . . . , P(Y t1 ∈ ·|X) is the well-known ‘Blackwell ordering’ between statistical
+experiments [Bla53, LC96]. The ordering of random variables Y tk, Y tk−1 ,. . . ,Y t1 is also common
+in the information theory literature, and referred to as ‘ordering by physical degradation’ [Ber73,
+RU08]. We will henceforth interpret t either as ‘time’ or as ‘signal strength.’
+Remark 3.1 (Relation to earlier definitions, I) . As we will see in detail below, Definition 3.1
+encompasses various proposals in the machine learning literature, e.g. [SE19, HJA20, SSDK +21,
+HNJ+21, AJH+21, CBDB+22, SYD+22]. It is worth repeating that, according to Definition 3.1
+observations Y t can take values in a space different from the one of x∗, and in different spaces for
+different t, while this possibility was not exploited in earlier works.
+Because of this feature, we can in fact construct a scheme satisfying Definition 3.1 given any
+sequence of random variables (Zt)t∈I: it is sufficient to define Y t = (Zs : s ≤ t).
+Remark 3.2 (Relation to earlier definitions, II). As already mentioned, the definition if stochastic
+localization process as a measure valued martingale ( µt)t≥0 given in Section (1.3) is equivalent to
+the one of Definition 3.1.
+To see this, note that the measure-valued stochastic process (3.2) is a Doob martingale [Wil91].
+Namely, for any measurable set A, µt(A) = E(1A(x)|FY
+t ) where FY
+t := σ({Y t′ : t′ ≤ t}) is the
+5In all of our examples, the vectors Y t belongs to a finite dimensional space Rm (possibly m ̸= n), but this needs
+not to be the case. In fact, we can consider them as elements in a Borel-equivalent space.
+7
+===PAGE 8===
+σ-algebra generated by observations up to time t. Hence E[µt(A)|FY
+s ] = µs(A) for any s ≤ t. The
+completeness condition further implies µt ⇒ δx (see below).
+Viceversa, let µt be any measure valued martingale with respect to a filtration ( Ft) such that
+µt ⇒ δx with x ∼ µ as per the definition of Section (1.3). Then, by Levy convergence theo-
+rem, ( µt(A))A∈A → (µ∞(A))A∈A almost surely for any countable collection A, whence µt(A) =
+E[µ∞(A)|Ft] for every A ∈ A, and hence for every measurable set (assuming the underlying space is
+standard Borel). Finally, since µ∞(A) = 1x∈A for a random x ∼ µ, we have µt(A) = P(x ∈ A|Ft).
+We can choose ˜Y t any set of random variables that generates the σ-algebra Ft (this always exists
+for standard Borel spaces), and Y t = ( ˜Y s : s ≤ t).
+We refer also to [EAM22] where this connection was explored in a special case.
+Remark 3.3 (Completeness). We note that the observation that the process is complete can be
+restated as
+µ∞(A) ∈ {0, 1}, ∀A ∈ BRn , (3.3)
+where BRn is the Borel σ-algebra. The notation µ∞ is justified since limt→∞ µt(A) = µ∞(A) almost
+surely (by Levy’s martingale convergence theorem). Since µ∞(A) ∈ {0, 1} for all A, it follows that
+µ∞(A) = 1x∈A, x ∼ µ.
+Clearly, A sufficient condition for the requirement to be satisfied is that there exists a measurable
+function f such that limt→T f(Y t; t) = x or a function h such that h(Y T ) = x.
+We now make a trivial, yet important remark:
+Remark 3.4. Since x, Y tk, Y tk−1 ,. . . ,Y t1 , Y 0 forms a Markov Chain, so is the reverse sequence
+Y 0, Y t1 , Y t2 ,. . . ,Y tk, x.
+There exists therefore a transition probability Pt,t′(y|A) = P(Y t′ ∈ A|Y t = y) indexed by
+t, t′ ∈ I ∪ ∞(with Y ∞ := x). This provides the blueprint for constructing a general sampling
+scheme:
+1. Discretize (if necessary) the time index set to Im := (t0 = 0, t1, . . . , tm).
+2. Construct approximate probability kernels ˆPtk,tk+1 (yk|· ) ≈ Ptk,tk+1 (yk|· ).
+3. For each k ∈ {0 . . . , m}, sample
+yk+1 ∼ ˆPtk,tk+1 (yk|· ) . (3.4)
+Of course this procedure yields an algorithm only if the transition probability Pt,t′(y|· ) can be
+approximated efficiently for t′ close to t. In the next sections we will discuss a few special cases.
+4 A dozen examples of sampling schemes
+4.1 The isotropic Gaussian process
+This is simply the construction of Section 1.3, whose definition we copy here for the readers’
+convenience (recall that W is a standard Brownian motion)
+Y t = tx∗ + Wt , t ∈ I = [0, ∞) (4.1)
+8
+===PAGE 9===
+As we discussed there, this process ( Y t)t∈I satisfies the conditions of an observation process. The
+SDE (1.18), namely
+dY t = m(Y t; t) dt + dBt , (4.2)
+confirms that it is a Markov process, as anticipated by Remark 3.4. An approximate transition
+probability can be constructed by a Euler discretization of this SDE. Namely, given a mesh Im :=
+(t0 = 0, t1, . . . , tm), we compute
+ˆY k+1 = ˆY k+1 + m( ˆY k; tk) δk + Gk
+p
+δk , δ k := tk+1 − tk , (4.3)
+where (Gk)k≥1 ∼i.i.d. N(0, In). The corresponding approximate transition probability is
+ˆPtk,tk+1 (yk|dyk+1) = 1
+(2πδk)n/2 exp
+n
+− 1
+2δk
+yk+1 − yk − δkm(yk; tk)
+2
+2
+o
+dyk+1 . (4.4)
+Improved discretizations are given in [SME20, KAAL22].
+Remark 4.1. We observe that (under certain conditions) the SDE (4.2) implies an equivalent one
+for mt. Namely, differentiating m(Y t, t), and using Ito’s formula we get (assuming (y, t) 7→ m(y, t)
+is twice differentiable in y and once in t)
+dmt = DY m(Y t, t)
+
+mtdt + dBt
+
++ 1
+2D⊗2
+Y m(Y t, t){I}dt + ∂m
+∂t (Y t, t)dt , (4.5)
+where DY is the differential operator and, for T ∈ (Rn)⊗3, A ∈ Rn×n, we defined T{A} ∈Rn via
+T{A}i := Pn
+j1,j2=1 Tij1j2 Aj1j2 .
+Using the expression (1.17) it is easy to compute
+DY m(Y t, t) = E
+
+(x − mt)⊗2Y t
+
+=: Q(Y t, t) , (4.6)
+D⊗2
+Y m(Y t, t) = E
+
+(x − mt)⊗3Y t
+
+, (4.7)
+∂m
+∂t (Y t, t) = −1
+2E
+
+(x − mt)∥x∥2
+2
+Y t
+
+. (4.8)
+In particular, since µt has finite third moment for t >0, the differentiability assumptions to derive
+Eq. (4.5) are justified. Substituting in Eq. (4.5) yields
+dmt = Q(Y t, t)dBt . (4.9)
+Notice that all terms with non-zero expectation vanished. This is expected since mt =
+R
+xµt(dx)
+and µt is a martingale, whence mt is a martingale. Equation (4.9) is does not provide an evolution
+for mt unless we can invert the map y 7→ m(y, t). Invertibility holds whenever Q(y, t) ≻ 0 strictly
+for all y.
+4.2 The anisotropic Gaussian process
+An obvious generalization is to allow for non-identity covariance. Namely, for Q : [0, ∞) → S+(n)
+(the cone of n × n positive semidefinite matrices) we define
+Y t =
+Z t
+0
+Q(s)xds +
+Z t
+0
+Q(s)1/2 dWs , t ∈ I = [0, ∞) . (4.10)
+9
+===PAGE 10===
+This satisfies the SDE
+dY t = Q(t)m(Y t; Ω(t)) dt + Q(t)1/2dBt , Ω(t) :=
+Z t
+0
+Q(s) ds . (4.11)
+where, for Ω ∈ S+(n), we let
+m(y; Ω) := E[x|Ωx + Ω1/2G = y] . (4.12)
+The following Euler discretization can be used to sample:
+ˆY k+1 = ˆY k+1 + Q(tk)m( ˆY k; Ω(tk)) δk + Q(tk)1/2Gk
+p
+δk , δ k := tk+1 − tk , (4.13)
+4.3 The erasure process
+For each i ∈ [n], we let Ti be an independent random variable Ti ∼ Unif([0, 1]) and set
+Yt,i =
+(
+xi if t ≥ Ti,
+∗ if t < Ti. (4.14)
+In this case I = [0, 1] and Y t ∈ (R ∪ {∗})n is obtained by ‘erasing’ independently each coordinate
+of x with probability 1 − t.
+The associated sampling algorithm is the standard sequential sampling procedure. Namely, for
+t ∈ {1, . . . , n}, we sample
+xi(t) ∼ µ
+ 
+xi(t) ∈ ·
+xi(1), . . . , xi(t−1)
+
+. (4.15)
+Of course this process can be modified by choosing the revealing times Ti to be a deterministic
+sequence. In that way we obtain sequential sampling with i(1), . . .i(n) any predefined order.
+4.4 The binary symmetric process
+We next give a (continuous-time) reformulation of the binary sampling scheme of [SDWMG15,
+HNJ+21].
+We assume x ∈ {+1, −1}n, x ∼ µ and set (with ⊙ the Hadamard product)
+Y t = x ⊙ Zt , (4.16)
+where (Zt)t∈I, I = [0, 1] is a suitable noise process taking values in {+1, −1}n. Before defining the
+process, we highlight that Zt,i ∈ {+1, −1} with EZt,i = P(Ti < t) = t. Equivalently
+P(Zt,i = +1) = 1 − P(Zt,i = −1) = 1 + t
+2 .
+In particular Y 0 is uniformly random in{+1, −1}n, and Y 1 = x. In other words, the signal-to-noise
+ratio becomes larger as t grows from 0 to 1.
+Informally, the process ( Zt)t∈I is defined by the fact that its coordinates are independent and
+identically distributed with each coordinate defined as follows. Start with Zi,1 = +1, and generate
+10
+===PAGE 11===
+Zi,t proceeding backward in time. For each interval ( t − δ, t] replace Zt,i with a fresh random
+variable independent of the ( Zs,i)s≥t with probability δ/t + o(δ).
+It is clear from this definition that, for any t1 < t2 < ··· < tk, Ztk, Ztk−1 . . . ,Zt1 forms a
+Markov chain, and hence so does x, Y tk, Y tk−1 . . . ,Y t1 .
+Further, calling Ti,1 the first time (proceeding backward from 1) at which Zi,t is resampled,
+if follows from the definition that P(Ti,1 < t) = exp( −
+R
+[t,1] s−1ds) = t. In other words, Ti,1 is
+uniformly random in [0 , 1], whence Eq. (4.17) immediately follows.
+Remark 4.2. This remark provides a more rigorous definition of the process ( Zt)t∈[0,1]. Let,
+independently for each i ≤ n, Ti,1 > Ti,2 > ··· be the arrival times of a Poisson process with
+density ν(dt) = 1[0,1](t)t−1dt, and let {Ri,ℓ}ℓ≥1, Ri,ℓ ∼ Unif({+1, −1}). Further, define Ri,0 = +1,
+Ti,0 = 1. We then set
+Zt,i = Ri,ℓ ⇔ Ti,ℓ ≥ t > Ti,ℓ+1 . (4.17)
+Remark 4.3. An equivalent definition is as follows. Let ( Xs)s≥0 be continuous random walk in
+the hypercube started at X0 = x. Namely, within any interval [s, s+ δ), with probability δ + o(δ),
+coordinate i is replaced independently from the others by a uniformly random variable in{+1, −1}.
+We then set Y t = Xlog(1/t), for t ∈ (0, 1].
+In agreement with our general Remark 3.4, the process ( Y t)t∈[0,1] is also Markov forward in
+time. Indeed it is a continuous-time Markov chain initialized at Y 0 ∼ Unif({+1, −1}n). In the
+interval [t, t+ δ), coordinate i of Y t flips, independently of the others with probability (here y(i) is
+defined by y(i)
+i = −yi and y(i)
+j = yj for j ∈ [n] \ i):
+P(Y t+δ = y(i)|Y t = y) = pi(y; t) δ + o(δ) . (4.18)
+The transition rates are given by
+pi(y; t) = 1 + t2
+2t(1 − t2) − 1
+1 − t2 yi mi(t; y) , (4.19)
+mi(t; y) := E[xi|Y t = y] . (4.20)
+4.5 The symmetric process
+We can generalize the previous process to the case of a q-ary alphabet xi ∈ [q] = {1, . . . , q}, the
+result being equivalent to the process introduced in [HNJ +21]. As before, I = [0, 1] and, for each
+i ∈ [n], we let {Ti,ℓ}ℓ≥1 be an independent Poisson point process with rate ν(dt) = 1[0,1](t)t−1dt,
+and {Ri,ℓ}ℓ≥1 an independent sequence of random variables Ri,ℓ ∼ Unif([q]). We then set
+Yt,i =
+(
+xi if Ti,1 < ti ≤ 1,
+Ri,ℓ if Ti,ℓ+1 < t≤ Ti,ℓ. (4.21)
+As noted before Ti,1 ∼ Unif([0, 1]) and therefore ( Yt,i)i≤n are conditionally independent given x,
+with
+P(Yt,i = y|x) =
+(
+(1 + (q − 1)t)/q if y = xi ,
+(1 − t)/q if y ̸= xi . (4.22)
+11
+===PAGE 12===
+Again, by the general Remark 3.4, the process ( Y t)t∈[0,1] is a Markov forward in time. For
+y ∈ [q]n, z ∈ [q] \{yi}, let y(i,z))j = yj if j ̸= i, and y(i,z))i = z. Then the transition rates are given
+by
+P(Y t+δ = y(i,z)|Y t = y) = pi(y, z; t) δ + o(δ) , (4.23)
+P(Y t+δ = y|Y t = y) = 1 −
+X
+z∈[q]\{yi}
+pi(y, z; t) δ + o(δ) , (4.24)
+where
+pi(y, z; t) = 1
+qt + 1
+1 − tbi(y, z; t) − 1
+1 + (q − 1)tbi(y, yi; t) , (4.25)
+bi(y, z; t) := P(xi = z|Y t = y) . (4.26)
+4.6 The linear observation process
+For a fixed matrixA ∈ Rm×n and an m-dimensional standard Brownian motion (Bt)t≥0, we observe
+[MW23]
+Y t = t Ax + Bt , (4.27)
+where x ∼ µ. By the same argument in Section 4.1, Y t satisfies the SDE
+dY t = mA(Y t; t) dt + dBt , (4.28)
+where mA(Y t; t) is the minimum mean square error estimator of Ax
+mA(y; t) = E
+
+Ax
+tAx +
+√
+tG = y
+	
+. (4.29)
+By discretizing Eq. (4.28) as in Section 4.1, we can sampleY ∞, an approximation of Y ∞ = Ax.
+Note that, unlike for the original construction, once the diffusion process is terminated, we still
+need to generate x from the Y ∞ = Ax + error, in a way that is robust to sampling errors. Two
+examples in which this can be done easily:
+• A has full column rank (in particular, m ≥ n). Then we can output x := A†Y ∞ (with
+A† := (ATA)−1ATY ∞ the pseudoinverse of A).
+• A does not have full column rank (for instance, m < n), but x is structured, for instance is
+sparse. In this case, we can find x by using compressed sensing techniques, e.g. by solving
+minimize ∥x∥1 , (4.30)
+subj. to Ax = Y ∞ . (4.31)
+An alternative, construction would be instead to add noisy linear measurements. In this case
+time t ∈ N is discrete, Y t ∈ Rt and
+Y t = (Y1, . . . , Yt) , (4.32)
+Yt = ⟨at, θ⟩ + εt , ε t ∼ N(0, σ2) . (4.33)
+12
+===PAGE 13===
+Here a1, a2, ··· ∈Rn is a sequence of vectors generated with a predefined process (either determin-
+istic or random). The transition probability of this Markov chain is given by
+P(Yt+1 ≤ a|Y t = y) =
+Z
+Φ
+a − s
+σ
+
+νt(ds|Y t = y) (4.34)
+where Φ(u) :=
+Ru
+−∞ exp(−v2/2)/
+√
+2π dv is the standard Gaussian distribution and νt( ·|Y t = y) is
+the conditional law of ⟨at+1, x⟩ given Y t = y.
+4.7 The information percolation process
+Let x ∈ Zm×n be a grayscale image and Gm,n = (Vm,n, Em,n) be the two-dimensional grid with
+vertex set {0, . . . , m}×{ 0, . . . , n}. For each edge e ∈ Em,n, choose a direction arbitrarily: e = (o, t),
+and further order the edge set arbitrarily: Em,n = (e(1), . . . , e(N)), eℓ = (o(ℓ), t(ℓ)), N = 2mn +
+m + n. Let
+Y (ℓ) =
+ 
+xt(1) − xo(1), . . . , xt(ℓ) − xo(ℓ), ∗, . . . ,∗
+
+(4.35)
+In words, at time ℓ, we revealed the difference of values along the first ℓ edges. It is easy to check
+that this satisfies the conditions of our general construction, indeed it is a simple change of variables
+of the erasure process of Section 4.3.
+The transition probabilities are easy to compute
+P
+ 
+Y (ℓ)ℓ+1 = y
+Y (ℓ)
+
+= P
+ 
+xt(ℓ+1) − xo(ℓ+1) = y
+Y (ℓ)
+
+. (4.36)
+In other words, at each step, one needs to compute the conditional distribution of (xt(ℓ+1) −xo(ℓ+1))
+given the information graph revealed thus far.
+4.8 The Poisson observation process
+In this case, we assume that x ∈ Rn
+≥0 is non-negative, and let Y t ∈ Nn, with coordinates con-
+ditionally independent given x, and ( Yt,k)t≥0 for each k a Poisson Point Process (PPP) of rate
+xk
+(Yt,k)t≥0
+
+x ∼ PPP(xkdt) . (4.37)
+Informally, Y0,k = 0 and Yt,k is incremented by one in the interval [ t, t+ dt) independently with
+probability xk dt. In particular, for each k, t, Yt,k ∼ Poisson(txk)
+The transition probabilities are given by
+P
+ 
+Y t+δ = y
+Y t = y
+
+= 1 − δ
+nX
+k=1
+mk(t; y) + o(δ) , (4.38)
+P
+ 
+Yt+δ,k = yk + 1
+Y t = y
+
+= δ mk(t; y) + o(δ) . (4.39)
+where, as before, mk(t; y) := E[Xk|Y t = y].
+13
+===PAGE 14===
+4.9 The half-space process
+Let x ∈ Rn and {Hℓ}ℓ≥1 be a sequence of half spaces in Rn. Namely, Hk := {z ∈ Rn : ⟨ak, z⟩ ≥bk},
+for some ak ∈ Rn, bk ∈ R. For ℓ ≥ 0, we let
+Y ℓ =
+ 
+1x∈H1 , . . . ,1x∈Hℓ
+
+, . (4.40)
+Note that at step ℓ, Y ℓ is a binary vector of length ℓ.
+4.10 Revisiting reverse diffusions
+In Section 1.2, we introduced the general diffusion (noising) process (1.4) and explained that its
+time reversal is also a diffusion process (1.5) which can be used for sampling (provided it can be
+approximated numerically). We then showed that, if the forward process is a Ornstein-Uhlenbeck
+process, of Eq. (1.9), then its time reversal is equivalent to the stochastic localization process of
+Section 4.1.
+This connection can be generalized and indeed any ‘reverse diffusion’ as given in (1.5) is equiva-
+lent to an instance of a stochastic localization process as introduced in Section 3. The fundamental
+reason very simple and general. For t ∈ [0, T] we define
+Y t =
+ 
+Zs : s ∈ [s(t), S]
+
+. (4.41)
+Then, it is easy to check that ( Y t)t∈[0,T] is an observation process. Indeed x, Y tk, . . . ,Y t1 form a
+Markov chain for any t1 ≤ t2 ≤ ··· ≤tk, because Y ti can be computed from Y ti+1 by ‘deleting’ the
+portion (Zs : s ∈ [s(ti+1), s(ti))). Further x is obviously measurable on Y S =
+ 
+Zs : s ∈ [0, S]
+
+.
+Hence µS = δx, x ∼ µ.
+At first sight, it is not obvious that the observation process is equivalent to the reverse diffusion
+(4.41). However, also this can be explained without calculation. Notice thatY t defined in Eq. (4.41)
+is a path that we can view as indexed by s ∈ [s(t), S] or, equivalently, θ ∈ [0, T]: we denote this
+trajectory by Y t(θ), θ ∈ [0, t] where Y t(θ) = Zs(θ).
+In particular, Y t(t) = Y t and therefore Y t is a measurable function of Y t. Vice versa, given
+Y t = (Y θ : θ ∈ [0, t]), we can generate Y t+δ by integrating the SDE (1.5) over ( t, t+ δ], with
+initialization Y t = Y t(t).
+Finally we point out that the construction presented year can be easily modified to yield stochas-
+tic localization processes that do not fit the time reversal construction of Section 1.2. For instance
+we could observe the process Zs not on a sub-interval [s(t), S] as in Eq. (4.41) but on a more general
+set increasing with t.
+4.11 The Eucldean invariant process
+Assume that x represents the positions ofm+1 particles (e.g. atoms in a molecule)x(0), x(1), . . . ,x(m) ∈
+Rd. We are interested in these positions up to an element of the euclidean group E(d). In order to
+remove the invariance under translations, we can assume without loss of generality that x(0) = 0.
+We thus set x = (x(1), . . . ,x(m)), n = md and are inderested in sampling from µ which is invariant
+under simultaneous orthogonal transformations x 7→ TUx := (Ux(1), . . . ,Ux(m)), U ∈ O(d) (the
+orthogonal group in Rd).
+14
+===PAGE 15===
+It can be useful to construct the observation process Y t in such a way that µt remains invariant
+for all t. One possible approach is to make the observation process depend only on their Gram
+matrix G(x) ∈ Rm×m, Gij(x) = ⟨x(i), x(j)⟩. The simplest example is of course
+Y t = tG(x) + Bt , (4.42)
+where (Bt) is a standard Brownian motion valued in m × m matrices.
+The resulting scheme generate a random Gram matrix G = G(x), for x ∼ µ. This can be
+postprocessed to obtain x via decomposition G = XTX for X ∈ Rd×m, and then reading out the
+columns of X as particles’ positions.
+4.12 All of the above
+One useful property of the present approach is that it provides a natural way to combine two
+observation processes in a new one. Namely, given observation processes ( Y (1)
+t )t∈I1 , ( Y (2)
+t )t∈I2 ,
+with I1, I2 ⊆ R≥0, we can combine them by defining
+Y t =
+ 
+Y (1)
+s , Y (2)
+s : s ≤ t
+
+. (4.43)
+This clearly satisfies the conditions of Definition 3.1.
+As an example let Y (1)
+t be the anisotropic Gaussian process of section 4.1, and Y (2)
+t the erasure
+process of Section 4.3, which we modify by letting Ti ∼ Exp(1) instead of Ti ∼ Unif([0, 1]) so
+that the process ( Y (2)
+t ) is indexed by t ∈ [0, ∞]. The choice Ti ∼ Exp(1) corresponds to the
+following picture. In a small time interval [ t, t+ δ], each coordinate xi is revealed independently
+with probability δ + o(δ). If it was revealed already before, Y (2)
+t does not change. We thus have
+Y (1)
+t = tx + Wt , (4.44)
+Y (2)
+t,i =
+(
+xi if t ≥ Ti,
+∗ if t < Ti. (4.45)
+and can represent Y t simply as the concatenation of these two vectors Y t = (Y (1)
+t , Y (2)
+t ) (because
+we can check that the future is independent of the past given these vectors.)
+The two processes Y (1)
+t , Y (2)
+t are conditionally independent given x, but are not independent
+unconditionally. As a consequence, the transition probabilities are ot in product form. Intuitively,
+the fact that we observe both Y (1)
+t and Y (2)
+t changes the conditional distribution of x given Y (1)
+t
+and Y (2)
+t , and hence the conditional distribution of Y t+δ = (Y (1)
+t+δ, Y (2)
+t+δ).
+It is simple to derive the new transition probabilities for the present example. The component
+Y (1)
+t satisfies Y (1)
+0 = 0 and
+dY (1)
+t = m(Y (1)
+t , Y (2)
+t ; t) dt + dBt , (4.46)
+m(y(1), y(2); t) = E
+
+x
+tx +
+√
+tG = y(1); x|S(y(2)) = y(2)|S(y(2))
+
+, (4.47)
+where S(y(2)) := {i ∈ [n] : y(2)
+i ̸= ∗} is the set of coordinates that are not ‘erased’ in y(2), and v|S
+denote the restriction of vector v to coordinates in S. In words, the SDE (4.2) is modified in that
+the drift m(Y (1)
+t , Y (2)
+t ; t) takes into account the observation of Y (2)
+t .
+15
+===PAGE 16===
+The evolution of Y (2)
+t is modified similarly. It is initialized as Y (2)
+0 = (∗, . . . ,∗) and, for a small
+time interval δ, and for each i ∈ [n]
+Y (2)
+i,t = ∗ ⇒ Y (2)
+i,t+δ =
+(
+∗ with probability 1 − δ − o(δ),
+x∗
+i with probability δ + o(δ), (4.48)
+Y (2)
+i,t ̸= ∗ ⇒ Y (2)
+i,t+δ = Y (2)
+i,t , (4.49)
+where
+x∗
+i ∼ P
+ 
+xi ∈ ·|Y (1)
+t , Y (2)
+t
+
+. (4.50)
+Unsurprisingly, generating the process Y t = (Y (1)
+t , Y (2)
+t ) require computing expectations and
+marginal probabilities with respect to µt( ·) = P
+ 
+x ∈ ·|Y (1)
+t , Y (2)
+t
+
+. For the sake of clarity, we
+write the form of this conditional for the case in which xi takes value in a finite alphabet X ⊆R
+(using µ, µt for the corresponding probability mass functions):
+µt(x) = 1
+Z(Y t) µ(x) exp
+n
+− 1
+2t
+tx − Y (1)
+t
+
+o Y
+i:Y (2)
+i,t ̸=∗
+1xi=Y (2)
+i,t
+. (4.51)
+with Z(Y t) fixed by the normalization condition P
+x∈Xn µt(x). More generally, if the Y (1)
+t , Y (2)
+t
+have conditional densities P1,t( ·|x), P2,t( ·|x) with respect to some fixed reference measure ν, then
+µt(dx) = 1
+Z(Y t)µ(dx) · P1,t(Y (1)
+t |x) · P2,t(Y (2)
+t |x) . (4.52)
+5 The role of the sampling scheme: Generating from a mixture
+This section presents a simple illustration of the importance the choice of the specific stochastic
+localization scheme. We consider the problem of sampling from a mixture of two Gaussians in high-
+dimension, which we regard as an instance of high-dimensional distribution with a low-dimensional
+latent variable. We show that the isotropic Gaussian process of Section 4.1 runs into difficulties
+because the denoiser m( ·, t) must be estimated accurately in a low-probability region. In contrast,
+a stochastic Localization process that is aware of the low-dimensional latent structure succeeds
+much more easily.
+More concretely, we consider a mixture of two well-separated Gaussians in n dimensions with
+centers a1, a2 ∈ Rn, and weightsp1 = p, p2 = 1−p. For simplicity, we will assume the two Gaussians
+to have common (known) covariance that therefore we can assume to be equal to identity, and that
+the overall mean pa1 + (1−p)a2 is known. Therefore the mean can be removed from the data and
+we are left with the simple model
+µ = p · N((1 − p)a; In) + (1− p) · N(−pa; In) . (5.1)
+where a := a1 −a2. We will further assume that p ∈ (0, 1) is independent of n, and that the radius
+of each of these Gaussians (which is of order √n) is of the same order as the norm ∥a∥2. (These
+assumptions are mainly introduced for convenience of presentation.)
+16
+===PAGE 17===
+In Figure 1, we display attempts to sample from µ using isotropic diffusions, i.e. the process
+of Eq. (1.18). We use a = 1, p = 0 .7, n = 128. Each row is obtained using a different model
+for the posterior expectation m(y; t), and reports the histogram of ⟨Xt, a⟩/∥a∥2
+2 obtained by 1000
+independent runs of the generation process. Here Xt = m(Y t; t) is the sample generated at time
+t. These empirical results are compared with the correct distribution ⟨X, a⟩/∥a∥2
+2 under X ∼ µ.
+Algorithm 1: Forward function; 2-Layer fully connected denoiser (for Gaussian mixture)
+Function Forward(x ∈ Rn, α∈ [0, π/2]):
+ϕ ← (cos(α · i), sin(α · i); i ≤ 20)
+s ← Lin0(ϕ)
+x1 ← ReLU ◦ Lin1(x)
+x2 ← Flatten(s ⊗ x1)
+xout ← cos(α)x + Lin2(x2) ∈ Rn
+return xout
+The four models used to generate data in Figure 1 have the same architecture, namely a two-
+layer fully connected ReLU network with m hidden nodes, three L × 20 linear layers encode time
+dependence, and a skip connection. Pseudocode for this architecture is given as Algorithm 1,
+whereby:
+• We encode t in terms of the angle variable α = arctan(1/
+√
+t).
+• Lini is a fully connected linear map, with Lin0 : R40 → RL, Lin1 : Rn → Rm, Lin2 : Rmn → Rn.
+• ⊗ denotes tensor (outer) product.
+We trained on N samples from µ. Parameters where chosen as follows (from top to bottom):
+(i) N = 5 , 000, 500 epochs, L = 3, m = 256; ( ii) N = 20 , 000, 500 epochs, L = 3, m = 256;
+(iii) N = 20, 000, 2000 epochs, L = 3, m = 256; (iv) N = 20, 000, 2000 epochs, L = 6, m = 512.
+(We refer to Appendix B for further details.) It is quite clear that the distribution generated is
+significantly different from the target one along this one-dimensional projection.
+In Figure 2 we repeat the experiment keeping the same data generation process and same
+network architecture, but introducing a small change in the generation process. Given data
+x1, x2, . . . ,xN , we compute the principal eigenvectorv of the empirical covarianceˆΣ := Pn
+i=1 xixT
+i /n.
+and the empirical fraction bq of samples that have a positive projection onto this vector. Namely,
+bq := # {i ≤ N : ⟨xi, v⟩ ≥0}/N. Further, two distinct denoisers m+(y; t), m−(y; t) are learnt
+respectively from the samples xi such that ⟨xi, v1⟩ ≥0 and from those such that ⟨xi, v1⟩ < 0. The
+estimated probability bq is stored along side the neural networks for m+, m−.
+The generation process then proceeds as follows:
+1. Sample S ∈ {+1, −1} with probabilities P(S = +1) = bq = 1 − P(S = −1).
+2. Generate Y t, t ≥ 0 running the isotropic diffusion process with denoiser mS( ·; t).
+3. Return XT = mS(Y T ; T) for some large T.
+17
+===PAGE 18===
+0
+1
+2
+3
+t = 0.21 t = 1.16 t = 644.50
+0
+1
+2
+3
+t = 0.21 t = 1.16 t = 644.50
+0
+1
+2
+3
+t = 0.21 t = 1.16 t = 644.50
+2
+ 1
+ 0 1 2
+Xt, 1 /n
+0
+1
+2
+3
+t = 0.21
+2
+ 1
+ 0 1 2
+Xt, 1 /n
+t = 1.16
+2
+ 1
+ 0 1 2
+Xt, 1 /n
+t = 644.50
+Figure 1: Generating from a mixture of two Gaussians in n = 128 dimensions using isotropic
+diffusions We compare the empirical distribution of the projection along the direction of the means
+difference, with the correct distribution. Each row corresponds to a different model for the posterior
+mean, and each column to a different time in the generation process.
+It is straightforward to see that this is a combination (in the technical sense of Section 4.12) of
+the isotropic process of Section 4.1 and the half-space process of Section 4.9. A related idea was
+developed in [MW23]
+Figure 2 demonstrates that the modified process produces a distribution that matches better
+the target along direction a. While it is likely that similar results could have been obtained without
+changing the sampling scheme, using a more complex architecture to approximate m(y; t), the new
+sampling scheme simplifies this task and offers a convenient alternative.
+What is the origin of the difficulty in sampling via isotropic diffusions? A simple calculation
+shows that the posterior expectation takes the form
+m(y; t) = y
+1 + t + aφ
+⟨a, y⟩
+∥a∥2 ; t
+
+, (5.2)
+φ(s; t) := p(1 − p)
+1 + t
+e
+ 
+(1−p)s
+1+t −t(1−p)2
+2(1+t)
+
+∥a∥2
+− e−
+ 
+ps
+1+t + tp2
+2(1+t)
+
+∥a∥2
+pe
+ 
+(1−p)s
+1+t −t(1−p)2
+2(1+t)
+
+∥a∥2
++ (1 − p)e−
+ 
+ps
+1+t + tp2
+2(1+t)
+
+∥a∥2
+. (5.3)
+It is easy to see that such a function can be accurately approximated by a ReLU network with one
+hidden layer.
+18
+===PAGE 19===
+0
+1
+2
+3
+4
+t = 0.21 t = 1.16 t = 644.50
+0
+1
+2
+3
+4
+t = 0.21 t = 1.16 t = 644.50
+0
+1
+2
+3
+4
+t = 0.21 t = 1.16 t = 644.50
+2
+ 1
+ 0 1 2
+Xt, 1 /n
+0
+1
+2
+3
+4
+t = 0.21
+2
+ 1
+ 0 1 2
+Xt, 1 /n
+t = 1.16
+2
+ 1
+ 0 1 2
+Xt, 1 /n
+t = 644.50
+Figure 2: Generating from a mixture of two Gaussians in n = 128 dimensions. The setting
+and network architecture are the same as in Fig. 1, although the generating process is different.
+Alongside the original data perturbed by Gaussian noise, we reveal ⟨v, x⟩ for a fixed vector v.
+However, when ∥a∥ = Θ(√n) is large, we have the following behavior. For any constant ∆
+m(y; t) =
+
+
+
+y + (1 − p)a
+1 + t + O(1/n) if ⟨a, y⟩
+∥a∥2 ≥ (1 − 2p)t + ∆,
+y − pa
+1 + t + O(1/n) if ⟨a, y⟩
+∥a∥2 ≤ (1 − 2p)t − ∆ .
+(5.4)
+Further, the two behaviors are matched on a window of size Θ(1/∥a∥2) = Θ(1/n) around ⟨a, y⟩/∥a∥2 =
+(1 − 2p)t, which corresponds to the midpoint between the two cluster centers, scaled by t. The
+derivative of φ with respect to its first argument in this window is positive and of order n: as a
+consequence, the evolution along the direction a is highly sensitive to correctly estimating φ.
+6 The role of architecture: Images with long range correlations
+In this section, we illustrate the interplay between sampling process and the network architecture
+by considering a simple numerical example.
+We generate synthetic RGB images xi ∈ R3×w×h, i ∈ {1, . . . , n} according to a simple distribu-
+tion that is specified in Appendix C with w = h = 512. This distribution results in images that are
+19
+===PAGE 20===
+Figure 3: Sample images from the synthetic distribution used in for experiments in Section 6. See
+Appendix C.1 for a full definition.
+either mostly blue (with probability 1/2) or mostly red (with probability 1/2), with some smooth
+variations. Samples generated according to this distribution are shown in Figure 3.
+We try to learn a generative diffusion model for these images using two slightly different meth-
+ods: (1) An isotropic diffusion as defined in Section 4.1; (2) A linear observation process as defined
+in Section 4.6. In both cases, we use a simple 2-layer convolutional network as denoiser.
+Before providing further details, we point to Figure 4, which presents sample trajectories from
+the two generating processes 6. Despite the common denoiser architecture, the two generating
+processes behave very differently. Indeed, the isotropic process is locally correlated but misses
+global correlations. The linear observation process instead captures these correlations while keeping
+the same short-ranged denoiser architecture.
+6.1 Isotropic diffusion
+In our first approach, we train a simple two-layer convolutional neural network to denoise these
+images, i.e. we attempt to minimize the empirical risk
+ˆRn(θ) = 1
+n
+nX
+i=1
+E
+xi − ˆmθ(txi +
+√
+tG; t)
+2	
+. (6.1)
+Here expectation is taken with respect to t = tan(α)−2, α ∼ Unif([0, π/2]), and G ∼ N(0, I3×w×h).
+Algorithm 2: Forward function; 2-Layer CNN denoiser (standard)
+Function Forward(x ∈ R3×w×h, α∈ [0, π/2]):
+ϕ ← (cos(α · i), sin(α · i); i ≤ 10)
+for i ← 0 to 4 do
+si ← Lini(ϕ)
+x1 ← s0 + s1 ⊙ Relu(Conv1(x)) ∈ Rk×w×h
+xout ← cos(α) · s2 ⊙ x + s3 ⊙ x + s4 ⊙ Conv2(x1) ∈ R3×w×h
+return xout
+We use a simple convolutional network with one hidden layer. Pseudocode for this network is
+given as Algorithm 2. A few details:
+• We encode t in terms of the angle variable α = arctan(1/
+√
+t).
+6In these figures, we randomly flipped Red ↔Blue in the whole image with probability 1 /2, to avoid the problems
+discovered in the previous section and focus on the effect of convolutional architecture.
+20
+===PAGE 21===
+Figure 4: Learning the distribution of Figure 3 and sampling via stochastic localization. Upper
+block: Standard isotropic diffusion. Lower block: A linear observation process. Each row corre-
+sponds to an independent realization of the generating process, with time progressing from left to
+right.
+21
+===PAGE 22===
+• Lini is a fully connected linear map.
+• Convi is a two-dimensional convolution with window size 5. Conv1 has k = 12 channels and
+Conv2 has 3 channels.
+• ⊙ denotes entrywise product with the PyTorch broadcasting convention.
+Since the convolutional layers have window size 5×5, each output pixeli in ˆmθ(y; t) is a function
+of a 9 × 9 patch around i in the input y. This appears to result in the short range correlations in
+the images of Fig. 4.
+6.2 Linear observation process
+Algorithm 3: Forward function; 2-Layer CNN denoiser (linear obs.)
+Function Forward(z ∈ R6×w×h, α∈ [0, π/2]):
+ϕ ← (cos(α · i), sin(α · i); i ≤ 10)
+for i ← 0 to 4 do
+si ← Lini(ϕ)
+x1 ← s0 + s1 ⊙ Relu(Conv1(x)) ∈ Rk×w×h
+x2 ← cos(α) · s2 ⊙ x + s3 ⊙ x + s4 ⊙ Conv2(x1) ∈ Rk×w×h
+zout ← Lx2
+return zout
+In our second approach, we use the linear observation process of Section 4.6, with the simple
+linear operator L : R3×w×h → R3×w×h ×R3 defined as follows. Writing x = (xijl : i ≤ 3, j≤ w, l≤
+h) for the entries of x
+Lx =
+ x
+bxav
+
+, x av
+i := 1
+wh
+X
+j≤w,l≤h
+xijl , i ∈ {1, 2, 3}. (6.2)
+In words, the operator L appends to x the averages of the values in each of the three channels,
+scaled by a factor b. In our simulations we use b = 2. Roughly speaking, the factor b implies that
+information about the average xav is revealed a factor b faster than about other coordinates in x.
+The corresponding generative process (4.28) can be implemented with minimal modifications
+with respect to the previous section. Namely, we encode Lx as a tensor z ∈ R6×w×h with 6
+channels, whereby channels 4, 5, 6 are constant in space and contain the averages bxav
+1 ,bxav
+2 , bxav
+3 . In
+the generative process, we add the same noise to all entries in each of these channels.
+The denoiser in this case is detailed in Algorithm 3 and presents minimal modifications with
+respect to the one in the previous section:
+• The input has 6 channels instead of 3.
+• Correspondingly, the middle layer has 15 channels instead of 12.
+• At the output we enforce that channels 4 , 5, 6 contain the mean of previous ones by applying
+the operator L.
+22
+===PAGE 23===
+As shown in Figure 4, these minimal modification produce a significantly different behavior.
+The images generated show stronger long range correlations.
+7 The role of architecture: Shift-invariant Gaussians
+In order to gain more understanding of the example in the previous section, we consider the toy
+problem of samplig from a centered Gaussian µ = N(0, Σ). We will focus on the case in which Σ
+is a symmetric circulant matrix. Namely there exists c : Z → R, such that Σ i,j = c(i − j) and
+c(k + n) = c(k), c(k) = c(−k) for all k. Equivalently, µ is a centered Gaussian process invariant
+under shifts.
+As a running example, we will consider the case Σ = I +α11T. In other words, for g0 ∼ N(0, 1)
+independent of g ∼ N(0, In), we have
+x = √αg01 + g . (7.1)
+The condition number is κ(Σ) = (1 + nα).
+It is worth reminding that a standard sampling procedure would be to generate g ∼ N(0, I),
+and then let x = Σ−1/2g. We will make no attempt to beat this simple method, and will instead
+study the behavior of other approaches on this example.
+7.1 Sampling via isotropic Gaussian diffusions
+The posterior expectation defined in Eq. (1.12) is a linear function of y. A simple calculation yields
+m(y; t) = Aty , At := (I + tΣ)−1Σ , (7.2)
+and therefore Y t satisfies the simple SDE
+dY t = AtY tdt + dGt . (7.3)
+Of course, Y t is normal with mean zero and covariance t2Σ+ tI. Letting Xt := m(Y t; t), we have
+Xt ∼ N(0, Σt) where
+Σt = (1 + tΣ)−1tΣ2 . (7.4)
+whence an accurate approximation 7 of µ is achieved for t ≳ 1/λmin(Σ). Note that accurate dis-
+cretization requires stepsize δλmax(Σ) ≲ 1, and therefore the total number of iterations will scale
+as the condition number κ(Σ) := λmax(Σ)/λmin(Σ).
+In general, the denoiser m(y; t) will be replaced by an approximation. How does architecture
+of the denoise impact the generated distribution? Since the distribution µ is Gaussian and shift-
+invariant, it is natural to use a convolutional linear denoiser. However, we will constrain the
+convolution window size to be 2 r + 1 ≪ n. Namely we use a matrix in L(r, n), where
+L(r, n) :=
+n
+M ∈ Rn×n : Mi,j = ℓM (i − j) , ℓM (k) = ℓM (−k) = ℓM (n + k)∀k , ℓM (k) = 0∀|k| > r
+o
+.
+(7.5)
+7For instance, we can compute W2(µ, µt)2 = Pn
+i=1 λi f(λit), where f(x) = (1 − x/
+√
+1 + x2)2.
+23
+===PAGE 24===
+We learn such a denoiser by minimizing the mean square error:
+A(r)
+t := arg min
+n
+E
+hx − A(tx +
+√
+tg)
+2
+2
+i
+: A ∈ L(r, n)
+o
+. (7.6)
+A simple calculation reveals ( A(r)
+t )i,j = ℓt(|i − j|) where (ℓt(u))−r≤u≤r solves
+ℓt(u) + t
+rX
+v=−r
+c(u − v)ℓt(v) = c(u) , (7.7)
+with ℓt(−u) = ℓt(u). Given a solution of this equation we can determine the distribution of Y t (by
+integrating Eq. (7.3) whereby At is replaced by A(r)
+t ) and hence the distribution of Xt = L(r)
+t Y t.
+It follows from the symmetries of the problem that Xt ∼ N(0, Σ
+gen
+t ) where Σ
+gen
+t is a symmetric
+circulant matrix. We limit ourselves to giving the results of this calculation when the correlation
+structure is given by (7.1). We get lim t→∞ Σ
+gen
+t = Σgen where Σ
+gen
+ij = cgen(i − j) and
+cgen(ℓ) = 1
+n
+X
+q∈Bn
+ˆcgen(q) eiqℓ , B n :=
+n
+q = 2πk
+n : −(n/2) + 1 ≤ k ≤ (n/2)
+o
+, (7.8)
+ˆcgen(q) = F(ν(q), c0) , (7.9)
+c0 := 1
+1 + (2r + 1)α , ν (q) := sin(q(r + 1/2))
+(2r + 1) sin(q/2) , (7.10)
+where F : R×R → R is defined in Appendix D. The only fact that we will use is that x 7→ F(x; c0)
+is differentiable at x = 1, with F(1; c0) = 1/c0, F′(1; c0) > 0.
+We claim that the the generated distribution µgen = N(0, Σgen) is very far from the target one
+µ = N(0, Σ). The fundamental reason for this is that –as in the numerical example of the last
+section– the measure µ has long range correlations (indeed Eµ(xixj) = α >0 for any i ̸= j) while
+the finite width convolutional denoiser cannot produce such long-range correlations.
+These remarks are formalized by the statement below.
+Proposition 7.1. For any fixed r ∈ N, α >0, let µn = N(0, Σn) be the Gaussian measure, with
+covariance Σn = In + α1n1T
+n, and denote by µgen
+n,r be the generative distribution produced by the
+diffusion sampler with convolutional denoiser of window size 2r + 1.
+Then we have, for all (2r + 1) ≤ n/8 and nα ≥ 4
+W2(µn, µgen
+n,r) ≥ 1
+2
+√nα , (7.11)
+lim
+n→∞
+µn − µgen
+n,r
+
+TV = 1 . (7.12)
+Proof. For any coupling γ of µn,µgen
+n,r, letting (x, xgen) ∼ γ, we have
+E
+x − xgen2
+2
+	1/2 ≥ 1√nE
+
+⟨x − xgen, 1⟩2	1/2
+≥ 1√nE
+
+⟨x, 1⟩2	1/2 − 1√nE
+
+⟨xgen, 1⟩2	1/2
+=
+r
+1
+n⟨1, Σn1⟩ −
+r
+1
+n⟨1, Σgen
+n,r1⟩.
+24
+===PAGE 25===
+Here the first inequality follows from Cauchy-Schwarz and the second is triangular inequality. On
+the other hand, using the above formulas
+⟨1, Σn1⟩ = αn2 + n , (7.13)
+⟨1, Σgen
+n,r1⟩ = ˆcgen(0)n = F(1, c0)n = (1 + (2r + 1)α)n . (7.14)
+Substituting in the above, and using the definition of Wasserstein distance, we have
+W2(µn, µgen
+n,r) ≥
+√
+nα + 1 −
+p
+(2r + 1)α + 1, (7.15)
+and the claim (7.11) follows by a simple calculation.
+To prove Eq. (7.12), define the random variables Z := ⟨x, 1⟩/n, Zgen := ⟨xgen, 1⟩/n. By the
+above calculation we have Z ∼ N(0, α+ n−1), Zgen ∼ N(0, (1 + (2r + 1)α)n) and therefore
+µn − µgen
+n,r
+
+TV ≥
+PZ − PZgen
+
+TV → 1 . (7.16)
+The notion that the measure µgen has only short range correlations can be easily made more
+precise. A simple calculation shows that correlations only extend to distances of order r, see
+Appendix D.
+7.2 Sampling via the linear observation process
+We consider the same linear observation process as in our numerical experiments of Section 6.2
+(with obvious adaptations). Namely, the observation process is defined by
+Y t =
+Y0,t
+Y ∗,t
+
+, Y 0,t = bt
+n ⟨x, 1⟩ + B0,t , Y ∗,t = t x + B∗,t , (7.17)
+where {(B0,t, B∗,t)}t≥0 is an (n+1)-dimensional Brownian motion. This corresponds to the general
+construction of Section 4.6, whereby the matrix L is given by
+L =
+
+
+b/n b/n b/n ··· b/n
+1 0 0 ··· 0
+0 1 0 ··· 0
+· · · ··· ·
+· · · ··· ·
+0 0 0 ··· 1
+
+
+. (7.18)
+We follow the general approach of Section 4.6 for sampling, namely
+dY t = mL(Y t; t)dt + dGt , (7.19)
+where now mL( ·; t) : Rn+1 → Rn, and ( Gt)g≥0 is an ( n + 1)-dimensional Brownian motion, and
+mL(y; t) = E[Lx|Y t = y]. In fact we know that the correct m is linear (since the distribution of x
+25
+===PAGE 26===
+is Gaussian) and shift invariant (since the distribution of x shift-invariant). It is understood that
+ℓ-th shift acts on Rn+1 = R × Rn via
+Sℓ
+
+
+z0
+z1
+z2
+...
+zn
+
+
+=
+
+
+z0
+z1+ℓ
+z2+ℓ
+...
+zℓ
+
+
+. (7.20)
+In other words, we can always consider (writing y = (y0, y∗))
+mL(y0, y∗; t) =:
+m0(y0, y∗; t)
+m∗(y0, y∗; t)
+
+=
+ dt ct1T
+at1 At
+
+·
+y0
+y∗
+
+, (7.21)
+where At is a circulant matrix and at, ct, dt are scalars.
+With the objective of understanding the experiments of Section 6.2, we attempt to approximate
+the optimal At using finite-window covolutions:
+ 
+a(r)
+t , c(r)
+t , d(r)
+t , A(r)
+t
+
+:= arg min
+(
+E
+(Lx −
+ d c 1T
+a1 A
+
+·
+Y0,t
+Y ∗,t
+
+2
+2
+)
+: A ∈ L(r, n)
+)
+. (7.22)
+where Y0,t, Y ∗,t are distributed as specified above.
+To simplify calculations, rather than explicitly solving the above quadratic optimization prob-
+lem, we will guess a good feasible solution and check whether it gives the desired probability
+approximation. Our guess will be
+ˆm0(y0, y∗; t) = αb2y0
+1 + αb2t , (7.23)
+ˆm∗(y0, y∗; t) = 1
+1 + t
+
+y∗ − αby0
+1 + αb2t1
+
++ αby0
+1 + αb2t1 . (7.24)
+The rationale for this choice is as follows. Recall that x = √αg01+g and therefore letting z = Lx,
+we have z0 = √αbg0 + (G1/√n) with ( g0, G1) independent standard normals. Therefore, the
+proposed ˆm0(y0, y∗; t) is the Bayes optimal estimator for z0 given Y0,t up to terms O(1/n). As
+for the ˆm∗(y0, y∗; t), notice that (for i ≥ 1) zi − (z0/b) ∼ N(0, 1). Hence, if z0 was known, the
+optimal estimator for zi would be (z0/b) + (yi − z0/b)/(1 +t). The estimator (7.24) replaces z0 by
+its estimate given by Eq. (7.23).
+Proposition 7.2. Let µn = N(0, Σn) be the Gaussian measure, with covariance Σn = In +α1n1T
+n,
+and denote by ˆµ
+gen,t
+n the distribution generated by the (continuous time) linear observation process
+(with estimators of Eq. (7.23), (7.24)) at time t.
+Then:
+lim
+t→∞
+W2(µn, ˆµgen,t
+n ) = lim
+t→∞
+∥µn − ˆµgen,t
+n ∥TV = 0 . (7.25)
+26
+===PAGE 27===
+8 Approximating the transition probabilities
+Sampling schemes based on diffusions or stochastic localization reduce the problem of sampling
+from the target distribution µ to the one of approximating the transition probabilities
+Pt,t+δ(y, A) = P
+ 
+Y t+δ ∈ A
+Y t = y
+
+. (8.1)
+In this section we discuss this problems having in mind the two scenarios described in Section 1.1:
+(1) µ is known analytically (but approximating the transition probability is nevertheless nontrivial);
+(2) µ is only known via samples x(1), . . . ,x(N) ∼i.i.d. µ, and the transition probabilities need to be
+learnt from data.
+If ˆPt,t+δ are approximate transition probabilities, then it is useful to measure their quality via
+the Kullback-Leibler (KL) divergence between the two processes:
+D(P∥ ˆP) := −EP log d ˆP
+dP (Y T
+0 ) . (8.2)
+Here, with an abuse of notation, we denote by P, ˆP the probability measures over the paths Y T
+0
+induced by the above transition probabilities. In order to simplify formulas, we will assume Y0
+to have the same distribution under measures P and ˆP. It is often reasonable to assume that P
+and ˆP have densities with respect to the a common measure P0 (not necessarily normalized), and
+parametrize the density of the latter as f(yT
+0 ; θ). We thus obtain
+D(P∥ ˆP) := −EP log f(yT
+0 ; θ) − D(P∥P0) . (8.3)
+8.1 Approximating transition probabilities for explicitly known µ
+If µ is explicitly known (e.g. is of the form (1.2)), then we try to construct algorithmic approx-
+imations of the transition probabilities. For most of the examples in Section 4, this amounts to
+computing the mean or marginal distribution of a single coordinate of x under the conditional
+measure µt( ·) := P(x ∈ ·|Y t). As specific localization scheme thus provides a reduction from
+the problem of sampling to the problem of computing the mean or marginals of the original dis-
+tribution, conditioned to Y t. Two possible approaches for this task are ( i) Variational methods;
+(ii) Method based on correlation decay.
+For illustration, let us consider sampling from (1.2) using the isotropic process of section 4.1,
+in which case we need to estimate the mean m(y, t).
+Variational methods starts from the observation that, by the Gibbs variational principle
+m(y, t) = arg min
+n
+− ⟨y, m⟩ + t
+2⟨1, s⟩ + F(m, s)
+o
+, (8.4)
+F(m, s) := min
+nZ
+H(x)ν(dx) − Ent(ν) :
+Z
+xν(dx) = m,
+Z
+x⊙2 ν(dx) = s
+o
+, (8.5)
+where x⊙2 ∈ Rn denotes the entrywise square of x, and Ent( ν) is the entropy of ν with respect
+to Lebesgue 8. Variational methods construct tractable approximations of F(m, s). We refer to
+8Namely Ent(ν) = ∞ unless ν has a density f with respect to Lebesgue, in which case Ent( ν) =
+R
+f log(1/f)dx.
+27
+===PAGE 28===
+[EAMS22, EAMS25, MW23, HMP24] for applications of this approach to high-dimensional statistics
+and statistical physics.
+Correlation decay methods apply to cases in which H(x) decomposes according to a graph
+structure, e.g. H(x) = P
+(i,j)∈E Uij(xi, xj), where E is the edge set of a finite graph G = (V, E).
+The measure µt then decomposes according the same graph
+µt(dx) = 1
+Z(Y t, t) exp
+n
+−
+X
+(i,j)∈E
+Uij(xi, xj) +
+X
+i∈V
+
+Yt,ixi − t
+2x2
+i
+o
+dx. (8.6)
+Roughly speaking, correlation decay methods attempt to computemi(Tt, t) =
+R
+xi µt(dx) replacing
+µt by the measure µ(i)
+t obtained by including only variables in a neighborhood V (i) ⊆ V of i
+[Wei06, DM10, GK12].
+8.2 Estimating transition probabilities from samples
+Given data (x(i))i≤N ∼iid µ, we generate realizations ( Y (i)
+t )i≤N,t≥0 of the observation process. We
+can then estimate a parametric model f by minimizing the empirical version of Eq. (8.3) (negative
+likelihood)
+ˆRn(θ) := − 1
+N
+NX
+i=1
+log f
+ 
+(y(i))T
+0 ; θ
+
+. (8.7)
+Consider for simplicity the case of discrete time t ∈ I = {0, δ,2δ, . . . , T}. Then we can set
+f
+ 
+yT
+0 ; θ
+
+=
+Y
+t∈I\{T}
+ft
+ 
+yt, yt+δ; θ
+
+(8.8)
+where ft(yt, yt+δ; θ) models the conditional probability density of Y t+δ given Y t = yt. The
+empirical risk then reads
+ˆRn(θ) := − 1
+N
+NX
+i=1
+X
+t∈I\{T}
+log ft
+ 
+y(i)
+t , y(i)
+t+1; θ
+
+. (8.9)
+In the special case of the isotropic Gaussian process of Section 4.1, it is natural to approximate the
+posterior mean m(y; t) by ˆm(y, t; θ) (so that ˆP is the measure of a diffusion with drift ˆm). The
+cost (8.7) is then essentially equivalent to the standard score matching objective (see Appendix A)
+ˆRn(θ) := − 1
+N
+NX
+i=1
+Z ∞
+0
+ ˆm(y(i)
+t , t; θ) − x(i)dt . (8.10)
+In Appendix A we also derive explicit forms of the loss function for all the examples of Section 4.
+8.3 On the choice of the stochastic localization scheme
+We briefly mention a few aspects to consider when choosing a suitable stochastic localization scheme,
+for sampling a distribution µ of interest.
+28
+===PAGE 29===
+Preserve symmetries. If the distribution µ is invariant under a transformation group G, it can
+be useful to choose an observation process Y t which is also invariant9 under G. If this is the case,
+then µt remains invariant at all t. An example is provided in Section 4.11.
+Constructing the observation process Y t so as to respect the problem symmetries is useful
+because it allows to focus on sampling (and estimating) the ‘non-trivial’ degrees of freedom.
+Avoid hard regions. Consider –to be definite– the isotropic Gaussian process of Section 4.1. A
+substantial literature (see, e.g., [BBH18, HKP +17, SW22]) provides evidence of the fact that —in
+some cases— the denoiser m(y, t) cannot be approximated 10 using polynomial time algorithms,
+for some interval of values of t. This phenomenon is referred to as an ‘information-computation
+gap.’ In practice m( ·, t) will be approximated by a neural network or another polynomial time
+algorithm. Hence the intractability of m(y, t) leads to a failure of sampling fail, as shown in a
+simple case in [MV25].
+In general, we want to construct the observation processY t such that the transition probabilities
+Pt,t+δ(y|· ) can be approximated in polynomial time.
+Avoid phase transitions. Of course, rigorous evidence of hardness exists only in a small number
+of idealized models. For more complex probability distributions µ (which might only be known via
+samples x(1), . . . ,x(N)) it is a priori unclear whether the denoiser m(y, t) or (more generally) the
+transition probabilities Pt,t+δ(y|· ) can be approximated by a polynomial time.
+Let us focus, to be definite, on the problem of approximating the denoiserm(y, t). It is a general
+observation that, when this is intractable in an interval t ∈ (t1, t2), then the minimum mean square
+error MMSEn(t) = E{∥x − m(Y t, t)∥2} undergoes a phase transition at t1, and similarly for the
+polynomially achievable mean square error (at a different point.) Namely [MMSE n((1 − εn)t1) −
+MMSEn((1 + εn)t1)]/MMSEn((1 − εn)t1) remains bounded away from zero as n → ∞(for some
+εn → 0.)
+The co-occurrence of information-computation gaps and phase transitions of the type just de-
+scribe suggests to avoid stochastic localization schemes for which the algorithmic mean square error
+appears to have sharp drops when t crosses a threshold.
+Add latents. If µ is strongly multimodal or, more generally, it is only well concentrated after
+conditioning on the latent, it is advisable to take this into account in the construction of the obser-
+vation process. Intuitively, sampling the latent from the correct marginal distribution because the
+latent values have significant impact on samples. A naive sampling scheme can fail at this because
+(for instance) the denoiser m(y, t) is trained to capture the marginal distribution of individual
+variables later than the global latent. An example of such a failure was given in Section 5.
+In order to address this difficulty it is advisable to add observations (as part of the observation
+process) that explicitly depend on the latents.
+9If g ∈ G acts on Rn, as x 7→ Tgx, then µ is invariant if µ(TgA) = µ(A) for any set A, and the observation process
+Y t is invariant if (Y t)t∈I|x
+d
+= (Y t)t∈I|Tgx.
+10Namely, no algorithm ˆm achieves E{∥ ˆm(Y t, t) − m(Y t, t)∥2} = o(1) · E{∥m(Y t, t)∥2}.
+29
+===PAGE 30===
+Acknowledgements
+I would like to thank Marc Laugharn for a stimulating collaboration that motivated the present
+report.
+References
+[ABVE23] Michael S Albergo, Nicholas M Boffi, and Eric Vanden-Eijnden, Stochastic
+interpolants: A unifying framework for flows and diffusions , arXiv preprint
+arXiv:2303.08797 (2023). 6
+[AJH+21] Jacob Austin, Daniel D Johnson, Jonathan Ho, Daniel Tarlow, and Rianne van den
+Berg, Structured denoising diffusion models in discrete state-spaces, Advances in Neu-
+ral Information Processing Systems 34 (2021), 17981–17993. 6, 7
+[AVE22] Michael S Albergo and Eric Vanden-Eijnden, Building normalizing flows with stochas-
+tic interpolants, arXiv:2209.15571 (2022). 6
+[BBH18] Matthew Brennan, Guy Bresler, and Wasim Huleihel, Reducibility and computational
+lower bounds for problems with planted sparse structure , Conference On Learning
+Theory, PMLR, 2018, pp. 48–166. 29
+[Ber73] P Bergmans, Random coding theorem for broadcast channels with degraded compo-
+nents, IEEE Transactions on Information Theory 19 (1973), no. 2, 197–207. 7
+[Bla53] David Blackwell, Equivalent comparisons of experiments, The Annals of Mathemati-
+cal Statistics (1953), 265–272. 7
+[CBDB+22] Andrew Campbell, Joe Benton, Valentin De Bortoli, Thomas Rainforth, George Deli-
+giannidis, and Arnaud Doucet, A continuous time framework for discrete denoising
+models, Advances in Neural Information Processing Systems 35 (2022), 28266–28279.
+6, 7
+[CE22] Yuansi Chen and Ronen Eldan, Localization schemes: A framework for proving mix-
+ing bounds for Markov Chains , 2022 IEEE 63rd Annual Symposium on Foundations
+of Computer Science (FOCS), IEEE, 2022, pp. 110–122. 4
+[CZH22] Ting Chen, Ruixiang Zhang, and Geoffrey Hinton, Analog bits: Generating discrete
+data using diffusion models with self-conditioning , arXiv:2208.04202 (2022). 6
+[DM10] Amir Dembo and Andrea Montanari, Gibbs measures and phase transitions on sparse
+random graphs, Brazilian Journal of Probability and Statistics 24 (2010), no. 2, 137–
+211. 28
+[DSL21] Jacob Deasy, Nikola Simidjievski, and Pietro Li` o, Heavy-tailed denoising score match-
+ing, arXiv:2112.09788 (2021). 6
+[EAM22] Ahmed El Alaoui and Andrea Montanari, An information-theoretic view of stochastic
+localization, IEEE Transactions on Information Theory 68 (2022), no. 11, 7423–7426.
+8
+30
+===PAGE 31===
+[EAMS22] Ahmed El Alaoui, Andrea Montanari, and Mark Sellke, Sampling from the
+sherrington-kirkpatrick gibbs measure via algorithmic stochastic localization , 2022
+IEEE 63rd Annual Symposium on Foundations of Computer Science (FOCS), IEEE,
+2022, pp. 323–334. 6, 28
+[EAMS25] , Sampling from mean-field gibbs measures via diffusion processes, Probability
+and Mathematical Physics 6 (2025), no. 3, 961–1022. 28
+[Eld13] Ronen Eldan, Thin shell implies spectral gap up to polylog via a stochastic localization
+scheme, Geometric and Functional Analysis 23 (2013), no. 2, 532–569. 4
+[Eld20] , Taming correlations through entropy-efficient measure decompositions with
+applications to mean-field approximation, Probability Theory and Related Fields 176
+(2020), no. 3, 737–755. 4
+[Eld22] , Analysis of high-dimensional distributions using pathwise methods , Proceed-
+ings of ICM, to appear (2022). 4
+[GK12] David Gamarnik and Dmitriy Katz, Correlation decay and deterministic fptas for
+counting colorings of a graph , Journal of Discrete Algorithms 12 (2012), 29–47. 28
+[HJA20] Jonathan Ho, Ajay Jain, and Pieter Abbeel, Denoising diffusion probabilistic models,
+Advances in Neural Information Processing Systems 33 (2020), 6840–6851. 2, 3, 6, 7
+[HKP+17] Samuel B Hopkins, Pravesh K Kothari, Aaron Potechin, Prasad Raghavendra, Tselil
+Schramm, and David Steurer,The power of sum-of-squares for detecting hidden struc-
+tures, 2017 IEEE 58th Annual Symposium on Foundations of Computer Science
+(FOCS), IEEE, 2017, pp. 720–731. 29
+[HMP24] Brice Huang, Andrea Montanari, and Huy Tuan Pham, Sampling from spherical
+spin glasses in total variation via algorithmic stochastic localization , arXiv preprint
+arXiv:2404.15651 (2024). 28
+[HNJ+21] Emiel Hoogeboom, Didrik Nielsen, Priyank Jaini, Patrick Forr´ e, and Max Welling,
+Argmax flows and multinomial diffusion: Learning categorical distributions, Advances
+in Neural Information Processing Systems 34 (2021), 12454–12465. 6, 7, 10, 11
+[HP86] Ulrich G Haussmann and Etienne Pardoux, Time reversal of diffusions , The Annals
+of Probability (1986), 1188–1205. 3
+[KAAL22] Tero Karras, Miika Aittala, Timo Aila, and Samuli Laine, Elucidating the design
+space of diffusion-based generative models, arXiv:2206.00364 (2022). 9
+[LC96] Lucien Le Cam, Comparison of experiments: A short review , Lecture Notes-
+Monograph Series (1996), 127–138. 7
+[LCBH+23] Yaron Lipman, Ricky TQ Chen, Heli Ben-Hamu, Maximilian Nickel, and Matthew
+Le, Flow matching for generative modeling , International Conference on Learning
+Representations, 2023. 6
+[LS77] Robert Shevilevich Liptser and Albert Nikolaevich Shirayev, Statistics of random
+processes: General theory, vol. 394, Springer, 1977. 5
+31
+===PAGE 32===
+[LWY+23] Xingchao Liu, Lemeng Wu, Mao Ye, et al., Learning diffusion bridges on constrained
+domains, The Eleventh International Conference on Learning Representations, 2023.
+6
+[MCSE22] Chenlin Meng, Kristy Choi, Jiaming Song, and Stefano Ermon, Concrete score match-
+ing: Generalized score matching for discrete data , arXiv:2211.00802 (2022). 6
+[MV25] Andrea Montanari and Viet Vu, Computational bottlenecks for denoising diffusions ,
+arXiv:2503.08028 (2025). 29
+[MW23] Andrea Montanari and Yuchen Wu, Posterior sampling in high dimension via diffu-
+sion processes, arXiv preprint arXiv:2304.11449 (2023). 6, 12, 18, 28
+[NRW21] Eliya Nachmani, Robin San Roman, and Lior Wolf, Non gaussian denoising diffusion
+models, arXiv:2106.07582 (2021). 6
+[Rob56] Herbert Robbins, An empirical bayes approach to statistics, Proc. 3rd Berkeley Symp.
+Math. Statist. Probab., 1956, vol. 1, 1956, pp. 157–163. 3
+[RU08] T.J. Richardson and R. Urbanke, Modern Coding Theory , Cambridge University
+Press, Cambridge, 2008. 7
+[SDWMG15] Jascha Sohl-Dickstein, Eric Weiss, Niru Maheswaranathan, and Surya Ganguli, Deep
+unsupervised learning using nonequilibrium thermodynamics , International Confer-
+ence on Machine Learning, PMLR, 2015, pp. 2256–2265. 2, 6, 10
+[SE19] Yang Song and Stefano Ermon, Generative modeling by estimating gradients of the
+data distribution , Advances in neural information processing systems 32 (2019). 2,
+3, 6, 7
+[SME20] Jiaming Song, Chenlin Meng, and Stefano Ermon, Denoising diffusion implicit mod-
+els, arXiv:2010.02502 (2020). 9
+[SSDK+21] Yang Song, Jascha Sohl-Dickstein, Diederik P Kingma, Abhishek Kumar, Stefano
+Ermon, and Ben Poole, Score-based generative modeling through stochastic differential
+equations, International Conference on Learning Representations (ICLR), 2021. 2, 3,
+6, 7
+[SW22] Tselil Schramm and Alexander S Wein, Computational barriers to estimation from
+low-degree polynomials, The Annals of Statistics 50 (2022), no. 3, 1833–1858. 29
+[SYD+22] Haoran Sun, Lijun Yu, Bo Dai, Dale Schuurmans, and Hanjun Dai, Score-based
+continuous-time discrete diffusion models , arXiv:2211.16750 (2022). 6, 7
+[VKS+22] Clement Vignac, Igor Krawczuk, Antoine Siraudin, Bohan Wang, Volkan Cevher,
+and Pascal Frossard, Digress: Discrete denoising diffusion for graph generation ,
+arXiv:2209.14734 (2022). 6
+[Wei06] Dror Weitz, Counting independent sets up to the tree threshold , Proceedings of the
+thirty-eighth annual ACM symposium on Theory of computing, ACM, 2006, pp. 140–
+149. 28
+32
+===PAGE 33===
+[Wil91] David Williams, Probability with martingales, Cambridge University Press, 1991. 7
+[YWL22] Mao Ye, Lemeng Wu, and Qiang Liu, First hitting diffusion models for generating
+manifold, graph and categorical data , Advances in Neural Information Processing
+Systems, 2022. 6
+33
+===PAGE 34===
+A Loss functions
+The purpose of this appendix is to collect known explicit formulas for the general KL divergence
+(8.2). In particular, we will cover all examples detailed in the previous sections.
+A.1 Gaussian observation process
+Consider the Gaussian process of Section 4.2, which we stop at time T. We use the estimated drift
+ˆm(y; Ω) to generate
+d ˆY t = Q(t)m( ˆY t; Ω(t)) dt + Q(t)1/2dBt . (A.1)
+An immediate application of Girsanov’s theorem yileds
+D(P∥ ˆP) = 1
+2
+Z T
+0
+Q(t)1/2(m(Y t; Ω(t)) − ˆm(Y t; Ω(t)))
+2
+2dt . (A.2)
+This of course includes the standard diffusion of Section 4.1 as a special case. Also, the linear
+information process of Section 4.6 also fits this framework if we reinterpret m(Y t; t) as mA(Y t; t).
+A.2 Discrete time Markov chains
+Assume t ∈ I := {0, 1, . . . , T}. We denote the transition probabilities by Pt(y; A) := P(Y t+1 ∈
+A|Y t = y) and ˆPt(y; A) := ˆP(Y t+1 ∈ A|Y t = y).
+If ˆPt(y; ·) has a density with respect to Pt(y; ·), then we have:
+D(P∥ ˆP) = −
+TX
+t=0
+Elog d ˆPt
+dPt
+(Y t; Y t+1) . (A.3)
+For instance this is the case for the erasure process of Section 4.3. In this case, the transition
+probabilities are estimates of the conditional laws µ
+ 
+xi(t) ∈ ·
+xi(1), . . . , xi(t−1)
+
+D(P∥ ˆP) = −
+TX
+t=0
+Elog dˆµ
+dµ
+ 
+Xi(t)|Xi(1), . . . , Xi(t−1)
+
+. (A.4)
+Similarly, for the information percolation process of Section 4.7, we have
+D(P∥ ˆP) = −
+TX
+t=0
+Elog dˆµt
+dˆµ (xt(ℓ+1) − xo(ℓ+1)
+xt(1) − xo(1), . . . , xt(ℓ) − xo(ℓ)
+
+. (A.5)
+A.3 Continuos time Markov chains
+We will consider the case of discrete state space Y t ∈ Y. Assume t ∈ I = [0, T], and transition
+rated given by
+P
+ 
+Y t+δ = y′|Y t = y
+
+=
+(
+1 − qt(y)δ + o(δ) if y′ = y,
+rt(y, y′)δ + o(δ) if y′ ̸= y, (A.6)
+qt(y) :=
+X
+y′̸=y
+rt(y, y′) (A.7)
+34
+===PAGE 35===
+Then we have,
+D(P∥ ˆP) =
+Z T
+0
+E
+ X
+y̸=Y t
+∆
+ 
+rt(Y t, y)∥ˆrt(Y t, by)
+	
+dt (A.8)
+where ∆(r∥ˆr) is KL divergence between two Poisson random variables of means r and ˆr, namely
+∆(r∥ˆr) = r log r
+ˆr − r + ˆr . (A.9)
+As a special case, we have the symmetric process of Section 4.4 to generate x ∈ {+1, −1}n.
+Recall that in this case, we need an estimate ˆ mi(t; y) of the conditional expectation mi(t; y) =
+E[xi|x ⊗ Zt = y] (where Zt,i ∈ {+1, −1}, EZt,i = t). We use it to form the probabilities
+ˆpi(y; t) = 1 + t2
+2t(1 − t2) − 1
+1 − t2 yi ˆmi(t; y) . (A.10)
+Substituting in the above, we have:
+D(P∥ ˆP) =
+Z T
+0
+nX
+i=1
+E
+
+∆
+ 
+pi(Y t; t)∥ˆpi(Y t; t)
+	
+dt . (A.11)
+It is immediate to generalize this formula for the symmetric process of Section 4.5.
+Another special case is given by the Poisson process of Section 4.8. In this case, the KL
+divergence is
+D(P∥ ˆP) =
+Z T
+0
+nX
+i=1
+E
+
+∆
+ 
+mi(Y t; t)∥ ˆmi(Y t; t)
+	
+dt . (A.12)
+B Sampling Mixtures: Omitted technical details
+We used stochastic gradient descent with batch size 50 over a number of epochs and samples that
+changes depending on the row of Figures 1, 2. A fixed number of samples is generated, while
+the noise G and signal-to-noise ratio t are resampled independently at each SGD sample. At
+training time we sample t = tan(α)−2 with α ∼ Unif([0, π/2]). At generation time we use a Euler
+discretization with K equi-spaced values of α, K ∈ {200, 400} and check that results are insensitive
+to the value of K.
+C Sampling images: Omitted technical details
+C.1 The distribution over images
+Here we define the distribution over images that was used in the experiments of Section 6. It is
+convenient to recast an image x ∈ R3×w×h as x = (x(i1, i2))i1≤w−1,i2≤h−1 where x(i1, i2) ∈ R3. In
+other words, x(i1, i2) is the RGB encoding of pixel i1, i2. We then set
+x(i1, i2) = tanh(ψ(i1, i2)) , ψ(i1, i2) = ψ0 + ψ1 cos(q1i1 + q2i2) , (C.1)
+35
+===PAGE 36===
+and generate a random image by drawing ( ψ0, ψ1, q) randomly (here q = (q1, q2)).
+More specifically, in our experiments we took these three vectors to be independent with
+ψ0 =
+(
+(1.95, 0, 0.05) with probability 1 /2,
+(0.05, 0, 1.95) with probability 1 /2, (C.2)
+ψ1 ∼ N
+ 
+0, (1/16)I3
+
+, (C.3)
+q =
+4π
+w U1, 4π
+h U2
+
+, U 1, , U2 ∼ Unif([0, 1]) . (C.4)
+C.2 Some details of the training
+We used stochastic gradient descent with batch size 4 over n = 300 samples (images generated
+according to the model in the previous section), for 100 epochs. While these samples are kept
+fixed, the noise vector G and signal-to-noise ratio t (cf. Eq. (6.1)) are resampled independently at
+each SGD sample.
+D Shift-invariant Gaussians: Omitted derivations
+D.1 General formulas for isotropic diffusions
+The optimal convolution with window size 2 r + 1 is obtained by solving Eq. (7.7). This results in
+ℓt(u) =
+rX
+k=0
+ˆck
+1 + t(2r + 1)ˆck
+cos
+(2k + 1)πu
+2(r + 1)
+
+. (D.1)
+where the parameters ˆck characterize the covariance:
+ˆck := 1
+2r + 1
+rX
+u=−r
+c(u) cos
+(2k + 1)πu
+2(r + 1)
+
+. (D.2)
+Considering again the example Σ = I + α11T, we obtain, for br,α := 1 + (2r + 1)α,
+ℓt(0) = 1
+1 + t + α
+(1 + t)(1 + bα,rt) , (D.3)
+ℓt(j) = α
+(1 + t)(1 + bα,rt) for 1 ≤ |j| ≤r. (D.4)
+Again, at any t, we get Xt ∼ N(0, ΣX
+t ) where ΣX
+t is a circulant matrix with (by construction),
+with eigenvalue decomposition
+ΣX
+t =
+X
+q∈Bn
+σX
+t (q)ϕqϕ∗
+q , (ϕq)ℓ = 1√n eiqℓ (D.5)
+Bn :=
+n
+q = 2πk
+n : −(n/2) + 1 ≤ k ≤ (n/2)
+o
+, . (D.6)
+36
+===PAGE 37===
+As t → ∞, we get σX
+t (q) → σX(q), where
+σX(q) = F(ν(q); c0) , (D.7)
+c0 := 1
+1 + (2r + 1)α , ν (q) := sin(q(r + 1/2))
+(2r + 1) sin(q/2) , (D.8)
+and
+F(ν; c) :=
+Z ∞
+0
+1
+(1 + s)2(1−ν)(c + s)2ν ds . (D.9)
+For any c ∈ (0, 1) (which is the case when c = c0 defined above), the function ν 7→ F(ν; c) is strictly
+positive, continuously differentiable and convex. Further F(1; c) = 1 /c, F(0; c) = 1 and, writing
+F′(ν; c) for the derivative of F with respect to ν
+F′(1; c) =
+Z ∞
+0
+2
+(c + s)2 log
+1 + s
+c + s
+
+ds . (D.10)
+For s ≥ 0, c ∈ (0, 1), 1 ≤ log((1 + s)/(c + s)) ≤ log(1/c), whence
+2
+c ≤ F′(1; c) ≤ 2
+c log(1/c) . (D.11)
+For q → 0 we have the Taylor expansion
+σX(q) = F(1; c0) − 1
+6F′(1; c0) r(r + 1)q2 + O(q4) . (D.12)
+Define the second moment correlation length for the generated process
+ξ2(r) := lim
+n→∞
+vuut
+P
+1≤i,j≤n ΣX
+i,jdn(i, j)2
+P
+1≤i,j≤n ΣX
+i,j
+(D.13)
+The above implies
+ξ2(r) =
+s
+r(r + 1)F′(1; c0)
+6F(1; c0) , (D.14)
+and therefore
+r
+r(r + 1)
+3 ≤ ξ2(r) ≤
+r
+r(r + 1) log(1 + (2r + 1)α)
+3 . (D.15)
+D.2 Proof of Proposition 7.2
+The generated process Y0,t satisfies
+dY0,t = αb2Y0,t
+1 + αb2t dt + dB0,t , (D.16)
+37
+===PAGE 38===
+which is easily integrated to yield
+Y0,t =
+Z t
+0
+1 + αb2t
+1 + αb2s
+
+dB0,t , (D.17)
+In particular, there exists a standard normal random variableG0 such that the following limit holds
+almost surely
+lim
+n→∞
+αb2Y0,t
+1 + αb2t =
+√
+αb2 G0 . (D.18)
+Next consider the generated process Yi,t for any i ≥ 1:
+dYi,t = 1
+1 + tYi,t dt + αbt
+(1 + αb2t)(1 + t)Y0,t dt + dBi,t , (D.19)
+which yields
+Yi,t =
+Z t
+0
+1 + t
+(1 + s)2 · αbs
+1 + αb2s Y0,s ds +
+Z t
+0
+1 + t
+1 + s dBi,s , (D.20)
+In particular, since ( Y0,t)t≥0 is Gaussian and independent of ( Bi,t)i≥1,t≥0, for any fixed t, Y ∗,t =
+(Yi,t)1≤i≤n is centered Gaussian. Indeed its covariance takes the form ΣY ,t = c1(t)I + c2(t)11T for
+suitable constants c1(t), c2(t).
+Further letting G0 be defined as per Eq. (D.18), we have the almost sure limit
+lim
+t→∞
+Z t
+0
+1
+(1 + s)2 · αbs
+1 + αb2s Y0,s ds =
+Z ∞
+0
+1
+(1 + s)2 · √α G0 ds (D.21)
+= √α G0 . (D.22)
+Define Gi :=
+R∞
+0 (1+ s)−1 dBi,s. We note that the (Gi)0≤i≤n is a collection of i.i.d. standard normal
+random variables and, using the representation (D.20), almost surely
+lim
+t→∞
+1
+1 + tYi,t = √α G0 + Gi . (D.23)
+Finally, defining
+Xt = m∗(Y0,t, Y ∗,t; t) = 1
+1 + tY ∗,t + αbt
+(1 + αb2t)(1 + t)Y0,t 1 . (D.24)
+and using again Eqs. (D.18) and D.23, we obtain
+lim
+t→∞
+Xt = √α G01 + G∗ . (D.25)
+We note that the right-hand side has the target distributionµn, while the left-hand side is Gaussian
+for every t (because Y t is Gaussian as pointed out above). Therefore the claim follows from the
+following standard fact.
+Lemma D.1. Let (Zk)k≥1 be a sequence of Gaussian vectors and assume Zk → Z∞ almost surely,
+where Z∞ is a non-degenerate Gaussian vector. Then, denoting by νk the law of Zk, we have
+lim
+k→∞
+W2(νk, ν∞) = 0, , lim
+k→∞
+∥νk − ν∞∥TV = 0 . (D.26)
+38

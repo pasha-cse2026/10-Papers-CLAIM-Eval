@@ -1,0 +1,1236 @@
+===PAGE 1===
+arXiv:2304.03477v1  [quant-ph]  7 Apr 2023
+Zero photon catalysis involved eight state discrete modulated
+measurement-device-independent continuous-variable quantum key distribution
+Muhammad Bilal Khan 1, Muhammad Waseem 1, 2, Muhammad Irfan 1, 2, Asad Mehmood 1, and Shahid Qamar 1, 2
+1 Department of Physics and Applied Mathematics - Pakistan Institute of
+Engineering and Applied Sciences (PIEAS), Nilore, Islamabad 45650, Pakistan and
+2 Center for Mathematical Sciences - PIEAS, Nilore, Islamabad 45650, Pakistan
+(Dated: April 10, 2023)
+Zero photon catalysis (ZPC) introduces noiseless attenuat ion and can be implemented by existing
+technologies in quantum key distribution protocols. In thi s paper, we present a zero photon catalysis-
+based eight-state measurement-device-independent conti nuous-variable quantum key distribution
+(MDI-CV-QKD) combined with discrete modulation and revers e reconciliation. This ZPC involved
+eight state protocol shows better eﬃciency in terms of optim al modulation variances, key rates,
+transmission distances, tolerable excess noises, and reco nciliation eﬃciency as compared to the
+eight-state protocol without ZPC, four-state without ZPC, and four-state with ZPC, at low signal-
+to-noise ratio.
+I. INTRODUCTION
+In quantum information processing, quantum key dis-
+tribution (QKD) [ 1] aims to share secrete keys between
+two distant users Alice and Bob through insecure quan-
+tum and classical channels, which are controlled by Eve.
+One category of QKD protocols is discrete variable (DV)
+QKD [
+2–4]. DV-QKD systems [ 2, 5, 6] have received
+signiﬁcant attention in the last three decades and are
+even commercially available. DV-QKD protocols require
+a single-photon source and detection [
+2]. This require-
+ment may make the DV-QKD protocols superior in terms
+of the transmission distance but inferior in key rate gen-
+erations [
+7, 8].
+To overcome this shortcoming of the low key rate, a
+second category is continuous variables (CV) QKD [ 9–
+21]. The CV-QKD protocols utilize homodyne or hetero-
+dyne detection rather than photon counters, which makes
+it practically more eﬀective and compatible with exist-
+ing optical communication systems [
+13, 22, 23]. Espe-
+cially, Gaussian modulated CV-QKD protocol using co-
+herent states [
+10] has been proved to be secure under ar-
+bitrary collective attacks [ 24], coherent attacks [ 25], and
+even taking into account the ﬁnite size regime [ 26–28].
+Furthermore, Gaussian modulated CV-QKD protocols
+have been implemented in laboratory [
+11, 15, 18, 19, 29].
+However, the traditional CV-QKD system lacks long-
+distance communications as compared with DV-QKD.
+To distribute the secret key over a longer distance, an
+unconditionally secure CV-QKD protocol with discrete
+modulation has been introduced [
+30].
+In a practical scenario, imperfections in the devices
+lead to insecure loopholes, which Eve can exploit to per-
+form quantum attacks. These attacks include local oscil-
+lator ﬂuctuation attack [
+31], calibration attack [ 17], local
+oscillator wavelength attack [ 32], and detector satura-
+tion attack [ 33, 34]. Usually, there are two approaches
+to removing all these security loopholes. One is device-
+independent QKD [
+35, 36] based on a violation of Bell’s
+inequality, and has been demonstrated in experiments
+very recently [
+37–39]. The second one is measurement-
+device-independent (MDI)-CV-QKD [ 40–48], which pro-
+vides a more practical way to prevent all side-channel
+attacks on detection [
+47].
+The security of the MDI-CV-QKD protocol does not
+depend on the reliability of measurement devices. In
+MDI-CV-QKD, Charlie is introduced between both Al-
+ice and Bob [
+40]. Charlie performs the Bell state mea-
+surement on the states sent by both Alice and Bob and
+then he publicly announces his measurement results. Al-
+ice and Bob perform the post-processing steps to gen-
+erate the key rates. As the measurement is performed
+by a third party, the security of the protocol no longer
+depends on device perfections. Therefore, it is possible
+to remove all known and unknown side-channel attacks
+on detectors in MDI-CV-QKD protocols, which results
+in higher practical security. In this regard, several sig-
+niﬁcant results have been achieved in diﬀerent theoreti-
+cal [
+41, 46–52] and experimental studies [ 53, 54].
+Despite the above-mentioned advantages, the max-
+imum transmission distance obtained from MDI-CV-
+QKD is limited in practical implementation [
+40]. Improv-
+ing maximal transmission distance with a high key rate is
+still a challenging task. One reason is quite low reconcil-
+iation eﬃciency for MDI-CV-QKD protocols with Gaus-
+sian modulation at low signal-noise-ratio [
+55], even in the
+presence of best error correction codes [ 56]. To improve
+the performance, some studies employed discrete modu-
+lation rather than Gaussian modulation [
+30, 51, 52, 57–
+61]. This discrete modulation leads to better reconcilia-
+tion eﬃciency at a low signal-to-noise ratio, which results
+in enhanced transmission distance [
+30]. However, dis-
+crete modulation variance should be suﬃciently low to
+derive Eve’s Helvo information. This eﬃcient low vari-
+ance may cause weak low power in transmitting the quan-
+tum signal, which aﬀects the performance of QKD.
+In addition to discrete modulation, squeezed states
+[
+62], optical ampliﬁers [ 58], phase noise estimation using
+Bayesian inference [ 63], quantum scissor [ 64], and single
+photon subtraction operations [ 51, 52, 65–67] have been
+included in MDI-CV-QKD protocols to improve the per-
+formance. Among them, single photon subtraction meth-
+===PAGE 2===
+2
+FIG. 1. (a) Schematics of EB version of MDI-CV-QKD with discr ete modulation involving ZPC operation performed by
+David. (b) Equivalent one way MDI-CV-QKD protocol with ZPC o peration assuming that Bob prepared state |Ψ 8⟩B1B2 and
+displacement are untrusted except for heterodyne detectio n. Further details are given in the text.
+ods seem favorable in performance. However, single pho-
+ton subtraction still has a low success probability (less
+than 0.25) of implementation at a given certain variance
+of EPR state [
+20, 68]. As a result, information between
+Alice and Bob can be lost during the distillation process
+of key rates.
+Recently, quantum catalysis operations have been
+studied [
+20, 59, 68–73] as an alternative solution to
+resolve this issue. Especially, Zero-Photon Catalysis
+(ZPC) operation is noiseless and can be implemented
+with existing technologies [
+74]. For example, quantum
+catalysis operations have been employed in the gen-
+eration of non-classical state of light [
+69], continuous
+variable entanglement [ 72], performance improvement of
+Gaussian modulated CV-QKD [ 68, 75], performance im-
+provement of four-state MDI-CV-QKD [ 59], entangle-
+ment improvement [ 71], nonclassicality of two-mode non-
+Gaussian entangled state [ 73], and generation of non-
+Gaussian state [ 70]. Since the eight-state quantum key
+distribution protocol uses an increased number of states
+to encode the information compared to the four-state
+protocol. This provides a larger optimal variance, a
+higher level of security, distance enhancement, and higher
+secret key rate.
+In this paper, we present a feasible method of eight-
+state MDI-CV-QKD protocol with discrete modulation
+in the presence of ZPC operation. Our numerical re-
+sults under the same accessible parameters show that
+ZPC operation on eight-state MDI-CV-QKD with dis-
+crete modulation shows advantages as compared to the
+four-state without ZPC [
+55], four-state with ZPC [ 59],
+and eight-state protocol without ZPC. The ZPC opera-
+tion on eight-state MDI-CV-QKD with discrete modu-
+lation provides a high key rate as well as increases the
+corresponding optimal variance for extreme asymmetric
+and symmetric cases. Furthermore, at a low signal-to-
+noise ratio, the maximum transmission distance can be
+increased and reconciliation eﬃciency can be tolerated to
+a lower level.
+Our paper is organized as follows: Section
+II presents
+the protocol of the eight-state MDI-CV-QKD protocol in
+the presence of ZPC. In Sec
+III, the secret key rate cal-
+culations for eight-state ZPC-based MDI-CV-QKD are
+presented. In Sec.
+IV, we illustrate the numerical results
+of our proposed scheme for extreme asymmetric and sym-
+metric cases. Finally, we conclude our results in Sec.
+V.
+II. PROTOCOL
+In general, the MDI-CV-QKD scheme can be divided
+into two categories, one is based on the prepare-and-
+measure (PM) scheme and the other is an entanglement-
+based (EB) scheme. The PM version can easily be ap-
+plied in practical implementation while the EB version is
+used for security analysis [
+42].
+In PM scheme, Alice randomly prepares eight non-
+orthogonal coherent states |α8
+k⟩ = |αei(2k+1)π/ 4⟩, where
+α is a real number and k ∈ { 0,1,2,..., 7}. Alice then
+sends one of them to Charlie through a quantum chan-
+nel. The mixture of coherent states sent to Charlie by
+===PAGE 3===
+3
+Alice is given by
+ρ= 1
+8
+7∑
+k=0
+|α8
+k⟩⟨α8
+k|. (1)
+Similarly, Bob also randomly prepares eight non-
+orthogonal coherent states |β8
+k⟩ = |βei(2k+1)π/ 4⟩ and
+sends one of them to Charlie, here, β is a real number.
+After receiving these states, Charlie performs Bell’s state
+measurement and announces his results. Alice keeps her
+sign of quadratures unchanged however Bob modiﬁes his
+sign according to Charlie’s measurements. Then Alice
+and Bob extract the secret key rate by using information
+reconciliation, parameter estimation, and privacy ampli-
+ﬁcation process.
+Next, we focus on the EB version of eight state MDI-
+CV-QKD protocol with discrete modulation in the pres-
+ence of ZPC. The schematic diagram of the protocol is
+shown in Fig.
+1(a). Alice and Bob perform the dis-
+crete modulation at the same time. We ﬁrst consider
+discrete modulation on the Alice station. Alice prepare
+two-modes squeezed state |Ψ 8⟩A1A2 with two modes A1
+and A2. Two modes entangled state prepared by Alice is
+given by
+|Ψ 8⟩A1A2 =
+7∑
+k=0
+√
+λk|φk⟩A1 |φk⟩A2
+= 1
+4
+7∑
+k=0
+√
+λk|φk⟩A1 |α8
+k⟩A2 . (2)
+Here, |φk⟩A1 is the non-Gaussian orthogonal state and
+can be represented as
+|φk⟩A1 = 1
+2
+7∑
+m=0
+e
+i(4k+1)mπ
+4 |φm⟩A1 , (3)
+while the state |φm⟩A1 is expressed as
+|φm⟩ = e− α 2/ 2
+√λk
+∞∑
+n=0
+α8n+k
+√
+(8n+ k)!
+|8n+ k⟩. (4)
+The variances of the quadrature corresponding to the two
+modes A1 and A2 are all same ( VA1 = VA2 = VA), VA =
+1 + VM , where VM = 2 α2 represents modulation of the
+coherent state.
+For k ∈ { 0,1,2,...., 7}, the normalization constant λk
+are found to be [
+63]:
+λ0(4) = 1
+4 e− α 2
+[
+cosh α2 + cos α2 ± 2 cos α2
+√
+2
+cosh α2
+√
+2
+]
+,
+λ1(5) = 1
+4 e− α 2
+[
+sinh α2 + sin α2 ±
+√
+2
+(
+cos α2
+√
+2
+sinh α2
+√
+2
++ sin α2
+√
+2
+cosh α2
+√
+2
+)]
+,
+λ2(6) = 1
+4 e− α 2
+[
+cosh α2 − cos α2 ± 2 sin α2
+√
+2
+sinh α2
+√
+2
+]
+,
+λ3(7) = 1
+4 e− α 2
+[
+sinh α2 − sin α2 ∓
+√
+2
+(
+cos α2
+√
+2
+sinh α2
+√
+2
+− sin α2
+√
+2
+cosh α2
+√
+2
+)]
+. (5)
+The corresponding covariance matrix γA1A2 of the state
+|Ψ 8⟩A1A2 is given by
+γA1A2 =
+[
+XI2 Z8σz
+Z8σz YI2
+]
+, (6)
+where I2 = diag[1 ,1] and σz = diag[1 ,−1] are the di-
+agonal matrices, X = Y = V = 1 + 2 α2, and Z8 =
+2α2 ∑ 7
+k=0 λ3/ 2
+k− 1/
+√
+λk.
+A third party named David is introduced after Alice,
+which controls the ZPC operation. David employed beam
+splitter in the path in order to implement the ZPC oper-
+ation [
+20] A vacuum state |0⟩D in an auxiliary mode D
+is sent to the input of a beam splitter (BS) with trans-
+mittance T. At the same time, an ideal on/oﬀ detector
+is placed at the output port of mod D, which registers
+the same state |0⟩D with no click. ZPC operation im-
+plemented by BS is a probabilistic event of click and no
+click [
+76]. If the detector clicks, the data should be dis-
+carded because it will herald undesired output state [ 76].
+The ZPC process can be considered successful if and only
+if no click happens. The vacuum state |0⟩D between the
+input and output port remains the same, in other words,
+the population of photon numbers cannot be changed
+during the catalysis process [
+20, 68]. However, it is only
+responsible for quantum state transformation between
+the modes A1 and A2 [
+20, 72]. This ZPC process can
+===PAGE 4===
+4
+be expressed by an equivalent operator
+ˆO0 = Tr
+[
+B(T)ˆΠ oﬀ
+]
+=
+( √
+T
+) b† b
+, (7)
+where B(T) is the Beam Splitter operator and can be
+expressed as
+B(T) = e(ad† − a† d) cos − 1(
+√
+T), (8)
+and ˆΠ oﬀ = |0⟩D⟨0| is a projection operator in mode D.
+Whereas a(a†), b(b†), and d(d†) are the photon annihi-
+lation (creation) operators in modes A, B, and D, respec-
+tively. It is clear from Eq. 7 that ZPC is indeed a noiseless
+attenuation with an attenuation gain of
+√
+T. For any in-
+put state |α⟩, the desired heralding output state after the
+ZPC operation can be written as
+|φ⟩out =
+ˆO0√Pd
+|α⟩ = ePd
+√Pd
+|
+√
+Tα⟩, (9)
+where Pd represents the success probability of implement-
+ing the ZPC operation and is given by the following:
+Pd = e|α |2(T − 1). (10)
+Thus, Eq. 9 clearly shows that ZPC operation only con-
+verts the quantum state |α⟩ to |
+√
+Tα⟩ with probabil-
+ity Pd. Hence, when Alice sends a random coherent
+state |αk⟩ and then after passing through ZPC opera-
+tion, the new state becomes |˜αk⟩ = |˜αkei(2k+1)π/ 4⟩, where
+˜α =
+√
+Tα. Therefore, when David performs the ZPC
+operation, it attenuates the incoming state |Ψ 8⟩A1A2 in
+mode A2, and one obtain the traveling state
+|Ψ 8⟩A1A3 = 1
+4
+7∑
+k=0
+√
+λk|φk⟩A1 |˜αk⟩A3 . (11)
+The corresponding covariance matrix of the traveling
+state |Ψ 8⟩A1A3 is given by
+γA1A3 =
+[ ˜XI2 ˜Z8σz
+˜Z8σz ˜YI2
+]
+, (12)
+where ˜X = ˜Y = 1 + 2 Tα2, ˜Z8 = 2 Tα2 ∑ 7
+k=0
+˜λ3/ 2
+k− 1/
+√
+˜λk
+and ˜λk can be obtained from Eq. 5 by replacing α with√
+Tα.
+At Bob station, Bob independently prepares two-mode
+entangled state |Ψ 8⟩B1B2 with same variance as that of
+state |Ψ 8⟩A1A2 , i.e. VA = VB = 1 + VM . Alice and Bob
+perform the same discrete modulation. As a result, co-
+variance matrix γB1B2 of Bob’s state |ψ8⟩B1B2 is the same
+as γA1A2 of Alice’s state |ψ8⟩A1A2 , because displacement
+operator does not eﬀect the covariance matrix.
+After that Alice and Bob hold the modes A1 and
+B1 while forwarding the modes A3 and B2 to Charlie
+through the quantum channels of lengths LAC (between
+Alice and Charlie) and LBC (between Bob and Charlie),
+respectively. After receiving the two incoming modes A3
+and B2, Charlie performs the Bell state measurement
+at the beam splitter (BS) and obtains the two output
+modes C1 and C2. Charlie uses homodyne detection to
+measure the X quadrature of mode C1 and P quadra-
+ture of mode C2. After measurement Charlie announce
+his results {XC1 , PC2 } through public channel. After the
+announcement of results, Bob modiﬁes the mode B1 to
+mode ˜B1 by using displacement operation D(β), where
+β = g{XC1 +iPC2 } and gis the gain of displacement. Us-
+ing heterodyne detection, Alice measure mode A1 to get
+{XA, PA} and Bob measure the mode ˜B1 to get the re-
+sult {XB, PB }. Finally, Alice and Bob get the secret key
+rate through post-processing. In post-processing, Alice
+and Bob implement parameter estimation, information
+reconciliation, and privacy ampliﬁcation.
+It may be noted that after performing the ZPC Op-
+eration, the actual modulated variance of the traveling
+wave |ψ8⟩A1A3 becomes ˜VM = TVM = T(V − 1), with
+0 < T≤ 1. In Fig.
+2, we compare the behavior of cor-
+relation coeﬃcients of four-state discrete modulation ˜Z4,
+eight-state discrete modulation ˜Z8 and Gaussian modu-
+lation ZG =
+√
+( ˜VM + 1)2 − 1. When modulation vari-
+ance ˜VM < 0.5, then ˜Z8 and ZG are indistinguishable in
+this region (along with ˜Z4). It means that the quantum
+mutual information between Bob and Eve is almost the
+same in both protocols. It is also clear from Fig.
+2 that
+the amount of correlation ˜Z8 between Alice and Bob has
+been increased in the eight-state protocol as compared
+to the amount of correlation ˜Z4 in the four-state proto-
+col. It implies that the secret key rate and transmission
+distance of the eight-state protocol is higher than the
+four-state protocol in the optimal regime.
+0 1 2 3 4
+˜VM
+0
+1
+2
+3
+4
+5
+˜Z
+ZG
+˜Z8
+˜Z4
+FIG. 2. (Color online) The covariance factors ˜Z (correla-
+tion coeﬃcient) as a function of modulation variance ˜VM for
+Gaussian modulated protocol (Solid line), four-state prot ocol
+(dashed-dotted line), and eight-state protocol (dashed li ne).
+===PAGE 5===
+5
+III. SECRET KEY RATE
+In this section, we calculate the secret key rate of ZPC-
+involved MDI-CV-QKD with the eight-state protocol un-
+der the Gaussian collective attack [
+24, 77] where two
+Markovian quantum channels do not interact with each
+other. We consider that the two quantum channels i.e.
+Alice-Charlie and Bob-Charlie are Gaussian under the
+condition VM ≤ 0.5 [
+30, 55, 61, 78]. The EB version of
+MDI-CV-QKD can be converted into one-way MDI-CV-
+QKD protocol [
+47, 48, 50–52, 59] under the assumption
+that both the state |Ψ 8⟩B1B2 and displacement operation
+D(β) are untrusted, except for the heterodyne detections.
+This equivalent one-way protocol is shown in Fig. 1(b).
+In Fig. 1(a), we assume that losses of both quan-
+tum channels Alice-Charlie and Bob-Charlie are µ= 0 .2
+dB/km. The transmittance and excess noise of the quan-
+tum channels are TA (TB) and ǫA(ǫB), respectively. The
+transmittance TA and TB are given as TA = 10 − µL AC / 10
+and TB = 10 − µL BC / 10. For equivalent one-way protocol,
+the transmittance is TC = g2TA
+2 [42], and excess noise is
+given by [ 42]
+εth = 1 + χA + TB
+TA
+˜χ, (13)
+where,
+˜χ= ( χB − 1) +
+( √
+2(VB − 1)
+g2TB
+−
+√
+VB + 1
+) 2
+. (14)
+Here, χi = (1 − Ti)/Ti + ǫi, with i∈ { A, B}. Further-
+more, the parameter g is the gain of the displacement
+operation. If we consider g2 = 2(VB − 1)
+TB (VB +1) then the mini-
+mum value of equivalent excess noise is found to be
+εth = 1 + χA + TB
+TA
+(χB − 1). (15)
+By assuming the Charlies detectors to be ideal, the total
+added channel noise in the shot noise limit is given by
+χt = 1
+TC
+− 1 + εth. (16)
+After Bell State Measurement and displacement oper-
+ation, the ﬁnal covariance matrix γA1 ˜B1 of the state
+|Ψ 8⟩A1 ˜B1 is expressed as
+γA1 ˜B1
+=
+[
+aI2 cσZ
+cσZ bI2
+]
+=
+[ ˜XI2
+√
+Tc ˜Z8σZ√Tc ˜Z8σZ Tc( ˜Y + χt)I2
+]
+.
+(17)
+The secret key rate (SKR) of ZPC-based MDI-CV-QKD
+protocol with discrete modulation under the collective
+Gaussian attacks is modiﬁed as [
+14, 30]
+SKR = Pd[βIAB − χBE ]. (18)
+Here, Pd denotes the success probability given by Eq. 10,
+β is the reverse reconciliation eﬃciency, IAB represents
+the Shannon mutual information between Alice and Bob
+which can be written as [
+79]
+IAB = log 2
+[
+a+ 1
+a+ 1 − c2
+b+1
+]
+. (19)
+The coeﬃcients a, b and c are given in Eq. 17. The
+term βIAB represents extracted amount of information
+between Alice and Bob through reverse reconciliation.
+The χBE represents the Holevo bound between Bob and
+Eve. The parameter χBE is bounded by correlations be-
+tween Alice and Bob’s data, using a Heisenberg type in-
+equality [
+30]. We assume that Eve is aware of third-party
+David and can purify the whole system ρA1 ˜B1ED to ob-
+tain the Holevo quantity between Bob and Eve as
+χBE = S(E) − S(E|B) = S(A1 ˜B1) − S(A1| ˜BmB
+1 ). (20)
+Here, S(A1 ˜B1) = ∑ 2
+j=1 G(κ j − 1
+2 ) is a function of the
+symplectic eigenvalues κ1, 2 of the covariance matrix
+γA1 ˜B1 . The symplectic eigenvalues κ1, 2 are κ1, 2 =
+[∆ ±
+√
+∆ 2 − 4F2]/2, where ∆ = a2 + b2 − 2c2 and
+F = ab− c2. Where as, S(A1| ˜BmB
+1 ) = G(κ 3− 1
+2 ) is a
+function of the symplectic eigenvalue κ3 of the covariance
+matrix γA1 ˜B
+mB
+1
+. The covariance matrix γA1 ˜B
+mB
+1
+can be
+calculated by the following relation:
+γA1 ˜B
+mB
+1
+= aI2 − cσZ (bI2 + I2)− 1cT σZ . (21)
+The corresponding symplectic eigenvalue is κ3 = a− c2
+b+1 .
+The Von Neumann entropy is given by G(x) = ( x +
+1) log2(x+ 1) − xlog2(x).
+IV. PERFORMANCE ANALYSIS
+In this section, we analyze the performance of the
+eight-state MDI-CV-QKD protocol with and without
+ZPC operation. It has already been shown that the
+asymmetric case in which LAC ̸= LBC has the best per-
+formance as compared to the symmetric case LAC =
+LBC [
+40, 48, 49]. In an extreme asymmetric case, Charlie
+is very close to Bob i.e., LBC = 0, the total transmission
+distance between Alice and Bob LAB = LAC + LBC has
+been increased under same parameters and more appli-
+cable for point-to-point communication. The symmetric
+case is suitable for short-range applications such as in the
+case of a quantum repeater. In the following, we consider
+the eﬀects of transmission distance, variance, tolerable
+excess noise, and reconciliation eﬃciency on secret key
+rates for both extreme asymmetric and symmetric cases.
+A. Extreme Asymmetric Case
+Modulation variance V and its optimal area is an im-
+portant parameter that aﬀects the secret key rate gen-
+===PAGE 6===
+6
+FIG. 3. Extreme asymmetric case: The secret key rate as
+a function of variance V and transmission distance L when
+optimized over transmittance T : (a) four-state without ZPC
+(b) eight-state without ZPC, (c) four-state with ZPC, (d)
+eight-state with ZPC. The other parameters are reconcilia-
+tion eﬃciency β = 0 .95 and excess noise ǫ = 0 .002. The value
+of modulation variance which leads to optimal performance
+is V = 1 .4 (four-state without ZPC), V = 1 .5 (eight-state
+without ZPC), V = 2 .5 (four-state with ZPC), and V = 2 .6
+(eight-state with ZPC). It is clear that ZPC operation broad -
+ens the range of modulation variances.
+eration of MDI-CV-QKD. It may be mentioned that ac-
+tual modulation variance in the case of the ZPC oper-
+ation involved is ˜VM = T(V − 1) according to the re-
+lation ˜α =
+√
+Tα. That means the value of V can be
+expanded by employing ZPC operation on discrete mod-
+ulated MDI-CV-QKD. To understand this point, we plot
+the secret key rates as a function of modulation variance
+V and transmission distance L = LAB = LAC (km) in
+the extreme asymmetric case as shown in Fig.
+3. The
+other parameters are reconciliation eﬃciency β = 0 .95,
+and excess noise ǫ = ǫA = ǫB = 0 .002 [ 15]. Fig. 3 (a)
+and (b) show the results of numerical simulations for the
+four-state protocol without ZPC and the eight-state pro-
+tocol without ZPC, respectively. In the absence of David
+when no ZPC operation is involved ( T = 1), it is clear
+from Fig.
+3 (a) and (b) that the optimal area of modula-
+tion variance gradually gets smaller with the increase of
+transmission distance. As a result, key rate generation
+also decreases. It is also evident that the range of mod-
+ulation variance becomes approximately 1.5 times bigger
+in the eight-state protocol as compared with the four-
+state protocol apart from the increase in transmission
+distance. The secret key rate always has a peak value in
+the range of transmission distance, which leads to opti-
+mal performance. In other words, an optimum value of
+V is about 1 .4 for four-state and about 1 .5 for eight-state
+protocol without ZPC as evident from Fig.
+3 (a) and (b).
+We ﬁxed these optimum values of V for these protocols
+in the rest of the numerical simulations.
+Fig. 3 (c) and (d) show the results of numerical sim-
+ulations for the four-state protocol with ZPC, and the
+0 10 20 30 40 50
+L (km)
+10− 5
+10− 4
+10− 3
+10− 2
+10− 1
+SKR (bit/pulse)
+ǫ = 0.0015
+ǫ = 0.0025
+ǫ = 0.0030
+FIG. 4. Extreme asymmetric case: The logarithmic secret
+key rates as a function of transmission distance for four-st ate
+protocol without ZPC (dashed curve), eight-state protocol
+without ZPC (dotted curve), four-state protocol with ZPC
+(dashed-dotted curve), and eight-state protocol with ZPC
+(solid curve). The rest of the parameters are the same as in
+Fig.
+3 with optimization of T and optimal values of variances.
+For eight-state discrete modulated MDI-CV-QKD with ZPC,
+the solid, diamond, and square data points show the results a t
+three diﬀerent excess noises ǫ = 0 .0015, 0.00225, and 0 .0030,
+respectively.
+eight-state protocol with ZPC, respectively. The secret
+key rate is optimized over the transmittance T. When
+ZPC operation is involved in discrete modulated MDI-
+CV-QKD, the range of modulation variance V broadens,
+and transmission distance Lis longer at higher key rates
+than without involving ZPC as shown in Fig.
+3 (c) and
+(d). In other words, key rates decrease more slowly over a
+wider range of approximately V = 10. Therefore, intro-
+ducing ZPC in discrete modulated MDI-CV-QKD pro-
+tocols can bring more ﬂexible and stable performance.
+Transmission distance in four-state MDI-CV-QKD pro-
+tocol with ZPC operation saturated at around 45 km,
+whereas transmission distance further enhanced to 50 km
+in eight-state MDI-CV-QKD protocol with ZPC opera-
+tion, a longer distance than rest of the three possibilities.
+The optimum value of V involving ZPC operation in four-
+state MDI-CV-QKD protocol is 2.5 while in eight-state
+MDI-CV-QKD protocol is 2.6 as evident from Fig.
+3 (c)
+and (d).
+To further understand the enhancement of transmis-
+sion distances and key rates, we ﬁxed the optimum val-
+ues of variances V when optimized over transmittance T.
+Figure
+4 shows secret key rates as a function of trans-
+mission distance for four-state protocol without ZPC
+(V = 1 .4, dashed curve), eight-state protocol without
+ZPC ( V = 1 .5, dotted curve), four-state protocol with
+ZPC ( V = 2 .5, dashed-dotted curve), and eight-state
+protocol with ZPC ( V = 2 .6, solid curve). The other
+ﬁxed parameters are β = 0 .95 and ǫ= 0 .002. It is clear
+===PAGE 7===
+7
+10− 5
+10− 4
+10− 3
+10− 2
+SKR (bit/pulse)
+(a) 20 km (b) 25 km
+0.6 0 .7 0 .8 0 .9 1 .0
+β
+10− 5
+10− 4
+10− 3
+10− 2
+SKR (bit/pulse)
+(c) 30 km
+0.6 0 .7 0 .8 0 .9 1 .0
+β
+(d) 35 km
+FIG. 5. Extreme asymmetric case: Eﬀects of reconciliation
+eﬃciency β on secret key rate at four diﬀerent distances when
+optimized over transmittance T : (a) 20 km, (b) 25 km, (c)
+30 km, (d) 35 km. The dashed, dotted, dashed-dotted, and
+solid curves represent the results of four-state without ZP C,
+eight-state without ZPC, four-state with ZPC, and eight-st ate
+with ZPC, respectively. The excess noise is ﬁxed at ǫ = 0 .002
+and the corresponding optimal values of variances are chose n
+from Fig.
+3.
+that the secret key rate and transmission distance of the
+ZPC-involved discrete modulated eight-state MDI-CV-
+QKD system can be higher than the other three systems.
+The reason is that ZPC introduces noiseless attenuation,
+which increases the maximal tolerable excess noise [
+80].
+We also noted that tolerable excess noise ǫ signiﬁcantly
+aﬀects the performance of key rates and transmission dis-
+tance even in the presence of ZPC operation. As an ex-
+ample, in Fig.
+4, we consider eight-state discrete modu-
+lated MDI-CV-QKD with ZPC operation at three diﬀer-
+ent excess noises ǫ= 0 .0015, ǫ= 0 .0025, and ǫ= 0 .0030.
+For instance, when ǫ = 0 .0015, maximal transmission
+distance further increased 5 km. The increase of excess
+noise signiﬁcantly shorter the transmission distance. At
+a longer distance, key rates fall faster. However, at a
+shorter distance, the eﬀect on key rate fall is minimum.
+Therefore, extreme asymmetric ZPC-involved protocols
+are sensitive to excess noise at longer distances.
+To extract the secret key information, the reconcili-
+ation coeﬃcient β is an important indicator. For the
+extreme asymmetric case, in Fig.
+5, we show the results
+of the secret key rate as a function of β at four diﬀer-
+ent transmission distances when optimized over T. The
+dashed, dotted, dashed-dotted, and solid curves represent
+the results for four-state without ZPC, eight-state with-
+out ZPC, four-state with ZPC, and eight-state with ZPC,
+respectively. The usable range of β gets narrow with the
+increase of transmission distance in all four cases. More-
+over, at given transmission distances, ZPC involved an
+FIG. 6. Symmetric case: The secret key rate as a function
+of variance V and transmission distance L when optimized
+over transmittance T . (a) four-state without ZPC (b) eight-
+state without ZPC, (c) four-state with ZPC, (d) eight-state
+with ZPC. The other parameters are reconciliation eﬃciency
+β = 0 .95, and excess noise ǫ = 0 .002. The value of modulation
+variance which leads to optimal performance is V = 1 .5 for
+four-state without ZPC, V = 1 .8 for eight-state without ZPC,
+V = 2 .6 for four-state with ZPC, V = 2 .7 for eight-state with
+ZPC.
+eight-state discrete modulated MDI-CV-QKD system is
+always better than the rest of the three protocols regard-
+ing the secret key rate. The secret key rate falls very
+quickly as the reconciliation eﬃciency β decreases when
+no ZPC operation is involved as shown by the dashed and
+dotted curve. Solid curves indicate that ZPC-involved
+eight-state discrete modulated MDI-CV-QKD can better
+tolerate the lower values of β and also has a better key
+rate as compared to the four-state ZPC-involved proto-
+col. Thus, ZPC-involved protocol with eight-state results
+in eﬃcient error correction even at low SNR.
+B. Symmetric case
+Next, we consider the symmetric case in which third
+party Charlie is right in the middle of Alice and Bob
+i.e., LAC = LBC . Symmetric conﬁguration is not opti-
+mal concerning the key rate and transmission distance
+as compared to extreme asymmetric case. However, the
+symmetric conﬁguration has potential in short-range net-
+work applications. Therefore, it is still very important to
+analyze the performance of key rates in the symmetric
+case. Similar to the extreme asymmetric case, here again,
+we numerically calculate the optimal value of modulation
+variance V which results in a maximum secret key rate
+over the transmission distance. The results are shown
+in Fig. (
+6) when optimized over T for ﬁxed parameters
+β = 0 .95 and ǫ= 0 .002 in ZPC-involved cases. For non-
+ZPC involved cases, T = 1. Similar to the asymmetric
+case, when no ZPC operation is involved, the optimal
+===PAGE 8===
+8
+0.0 0 .2 0 .4 0 .6 0 .8
+L (km)
+10− 4
+10− 3
+10− 2
+10− 1
+SKR (bit/pulse)
+ǫ = 0.0015
+ǫ = 0.0025
+ǫ = 0.0030
+FIG. 7. Symmetric case: The secret key rates as a func-
+tion of transmission distance for four-state protocol with -
+out ZPC (dashed curve), eight-state protocol without ZPC
+(dotted curve), four-state protocol with ZPC (dashed-dott ed
+curve), and eight-state protocol with ZPC (solid curve). Th e
+rest of the parameters are the same as in Fig.
+6 with opti-
+mization of T . Corresponding optimal values of variances V
+are taken from Fig. 6. For eight-state discrete modulated
+MDI-CV-QKD with ZPC, the solid, diamond, and square
+data points show the results at three diﬀerent excess noises
+ǫ = 0 .0015, 0.0025, and 0 .0030, respectively.
+area of modulation variance gradually gets smaller with
+the increase of transmission distance as shown in Fig.
+6
+(a) and (b). However, transmission distance gets sig-
+niﬁcantly shorter to less than one kilometer. It is also
+evident that transmission distance in the eight-state pro-
+tocol gets enhanced as compared to the four-state proto-
+col. For optimum performance, the optimum value of V
+is about 1 .5 for four-state and about 1 .8 for eight-state
+protocol without ZPC as evident from Fig.
+6 (a) and (b).
+We ﬁxed these optimum values of V for the rest of the
+numerical simulations.
+When ZPC operation is involved, the range of modu-
+lation variance V over which key rate is approximately
+10 times broader than without involving ZPC as shown
+in Fig.
+6 (c) and (d). In other words, key rates decrease
+more slowly over a wider modulation variance range sim-
+ilar to the extreme asymmetric case. Transmission dis-
+tance in four-state MDI-CV-QKD protocol with ZPC op-
+eration is saturated at around 0.9 km, whereas transmis-
+sion distance further enhanced to 1.2 km in eight-state
+MDI-CV-QKD protocol with ZPC operation, a longer
+distance than other three protocols. In the whole picture,
+under the same parameter condition, the transmission
+distance for all four symmetric systems is very shorter
+than that of all four extreme asymmetric systems as can
+be observed from Fig.
+3 and Fig. 6. The optimum value of
+V involving ZPC operation in four-state MDI-CV-QKD
+protocol is 2.6 while in eight-state MDI-CV-QKD proto-
+col is 2.7 as evident from Fig.
+6 (c) and (d).
+Next, we ﬁxed the optimum values of variances V when
+10− 5
+10− 4
+10− 3
+10− 2
+10− 1
+SKR (bit/pulse)
+(a) 0.1 km (b) 0.2 km
+0.5 0 .6 0 .7 0 .8 0 .9 1 .0
+β
+10− 5
+10− 4
+10− 3
+10− 2
+10− 1
+SKR (bit/pulse)
+(c) 0.3 km
+0.5 0 .6 0 .7 0 .8 0 .9 1 .0
+β
+(d) 0.4 km
+FIG. 8. Symmetric case: Eﬀects of reconciliation eﬃciency
+β on the secret key rate at four diﬀerent distances when op-
+timized over transmittance T : (a) 0.1 km, (b) 0.2 km, (c)
+0.3 km, (d) 0.4 km. The dashed, dotted, dashed-dotted, and
+solid curves represent the results of four-state without ZP C,
+eight-state without ZPC, four-state with ZPC, and eight-st ate
+with ZPC, respectively. The excess noise is ﬁxed at ǫ = 0 .002
+and the corresponding optimal values of variances are chose n
+from Fig.
+6.
+optimized over transmittance T and calculate the secret
+key rate as a function of transmission distance, which is
+shown in Fig.
+7. In Fig. 7, the dashed curve shows the
+four-state protocol without ZPC ( V = 1 .5), the dotted
+curve eight-state protocol without ZPC ( V = 1 .8), the
+dashed-dotted curve shows the four-state protocol with
+ZPC ( V = 2 .6), and solid curve shows eight-state proto-
+col with ZPC ( V = 2 .7), for ﬁxed parameters β = 0 .95
+and ǫ = 0 .002. It is clear that the secret key rate
+and transmission distance of the ZPC involved discrete
+modulated eight-state MDI-CV-QKD system is also en-
+hanced in the symmetric case like extreme asymmetric
+case. In order to see the eﬀect of tolerable excess noise
+ǫ on key rate and transmission distance on eight-state
+discrete modulated MDI-CV-QKD with ZPC operation,
+we plot the result for three diﬀerent choices of excess
+noises ǫ = 0 .0015 (circles), ǫ = 0 .0025 (diamonds), and
+ǫ = 0 .0030 (squares) in Fig.
+7. The increase of excess
+noise shortened the transmission distance in the sym-
+metric case.
+Next, we show the numerical results of the secret key
+rate as a function of reconciliation coeﬃcient β at four
+diﬀerent transmission distances when optimized over T
+in Fig.
+8. The dashed, dotted, dashed-dotted, and solid
+curves represent the results for four-state without ZPC,
+eight-state without ZPC, four-state with ZPC, and eight-
+state with ZPC, respectively. At given transmission dis-
+tances, the ZPC-involved eight-state discrete modulated
+MDI-CV-QKD system is better than the rest of the three
+===PAGE 9===
+9
+L (km)
+10− 4
+10− 3
+10− 2
+10− 1
+SKR (bit/pulse)
+(a) d = 0
+d = 0.01
+d = 0.03
+d = 0.5
+0 10 20 30 40 50
+L (km)
+10− 2
+10− 1
+100
+101
+Excess Noise
+(b)
+FIG. 9. (a) Eﬀects of transition from extreme asymmetric
+to symmetric conﬁguration on secret key rate versus trans-
+mission distance. The ﬁxed parameters are β = 0 .95, excess
+noise ǫ = 0 .002, and V = 2 .7.Here, d represent ratio of LBC
+to LAC . (b) The corresponding total equivalent excess noise
+as a function of transmission distance.
+protocols with respect to the secret key rate and tolerable
+excess noise like extreme asymmetric case.
+Finally, in Fig
+9 (a), we present the numerical re-
+sults showing the transition from extreme asymmetric
+to the symmetric case. In order to do this, we deﬁne
+LBC = d× LAC , and L = (1 − d) × LAC , where d rep-
+resent ratio of LBC to LAC . Clearly when the distance
+between Charlie and Bob increases transmission distance
+dramatically decreases. This dramatic decrease is be-
+cause of sensitivity to excess noise [
+55]. In order to see
+the eﬀect of excess noise, we calculate total equivalent
+excess noise from Eq.
+15 for both extreme asymmetric
+(d = 0) and symmetric cases ( d ̸= 0). It can be clearly
+seen from Fig 9 (b) that the gap between excess noise of
+symmetric and extreme asymmetric cases becomes larger
+and larger when transmission distance increases. Since
+transmission distance is sensitive to excess noise as ob-
+served in numerical results of Fig
+4 and Fig 7, therefore,
+the symmetric case leads to poorer performance as com-
+pared to the extreme asymmetric case.
+V. CONCLUSION
+We have suggested a performance improvement of the
+MDI-CV-QKD with discrete modulation by performing
+the ZPC operation on an eight-state protocol. This
+eight-state-based scheme may oﬀer a possibility to fur-
+ther extend the maximal transmission distance. For ex-
+treme asymmetric and symmetric cases in an asymptotic
+regime, our results show that the secret key rate of the
+ZPC-involved discrete modulated MDI-CV-QKD proto-
+col can be increased, as compared with the original proto-
+col eight-state protocol, original four-state protocol, and
+original four-state protocol with ZPC. Furthermore, we
+ﬁnd that our eight-state protocol enables the discrete
+modulated MDI-CV-QKD system to tolerate a lower rec-
+onciliation eﬃciency. Furthermore, it is observed that
+the performance of the extreme symmetric case is much
+better than the symmetric case due to the sensitivity of
+excess noise.
+It is important to note that a successful ZPC operation
+requires heralding signals based on the detection of zero
+photons (no click event), which forms the basis of noise-
+less attenuation for quantum communications [
+74]. The
+experimental detection of zero photons presents several
+challenges such as distinguishing zero photon and dark
+counts on detectors. However, combining the detection
+of a reference (timing) signal with the simultaneous ab-
+sence of detection in a single photon detector can success-
+fully register a “no-click” as recently demonstrated in an
+interesting experiment by C.M. Nunn et al., [
+76]. Fur-
+thermore, this basic approach reverses the problematic
+roles of detector ineﬃciency and dark counts in realistic
+detectors.
+ACKNOWLEDGMENTS
+The authors SQ, MW, and MI acknowledge the sup-
+port of the HEC NRPU Research project No 15313.
+CONFLICT OF INTEREST
+The authors declare that they have no conﬂict of in-
+terest.
+DATA A V AILABILITY
+Data underlying the results presented in this paper
+may be obtained from the authors upon reasonable re-
+quest.
+===PAGE 10===
+10
+[1] N. Gisin, G. Ribordy, W. Tittel, and H. Zbinden,
+Rev. Mod. Phys. 74, 145 (2002) .
+[2] C. H. Bennett and G. Brassard, in Proceedings of IEEE
+International Conference on Computers, Systems, and
+Signal Processing (India, 1984) p. 175.
+[3] A. K. Ekert,
+Phys. Rev. Lett. 67, 661 (1991) .
+[4] C. H. Bennett, F. Bessette, G. Brassard, L. Salvail, and
+J. Smolin, J. Cryptology 5, 3 (1992) .
+[5] M. Gessner, L. Pezz` e, and A. Smerzi,
+Phys. Rev. A 94, 020101 (2016) .
+[6] V. Scarani and R. Renner,
+Phys. Rev. Lett. 100, 200501 (2008) .
+[7] X. Wang, Y. Zhang, S. Yu, and H. Guo,
+Sci Rep 8, 10543 (2018) .
+[8] D. Huang, D. Lin, C. Wang, W. Liu, S. Fang, J. Peng,
+P. Huang, and G. Zeng, Opt. Express 23, 17511 (2015) .
+[9] T. C. Ralph, Phys. Rev. A 61, 010303 (1999) .
+[10] F. Grosshans and P. Grangier,
+Phys. Rev. Lett. 88, 057902 (2002) .
+[11] F. Grosshans, G. Van Assche, J. Wenger, R. Brouri, N. J.
+Cerf, and P. Grangier, Nature 421, 238 (2003) .
+[12] C. Weedbrook, S. Pirandola, R. Garc ´ ıa-Patr´ on, N. J.
+Cerf, T. C. Ralph, J. H. Shapiro, and S. Lloyd,
+Rev. Mod. Phys. 84, 621 (2012) .
+[13] T. C. Ralph, Phys. Rev. A 62, 062306 (2000) .
+[14] J. Lodewyck, M. Bloch, R. Garc ´ ıa-Patr´ on, S. Fossier,
+E. Karpov, E. Diamanti, T. Debuisschert, N. J. Cerf,
+R. Tualle-Brouri, S. W. McLaughlin, and P. Grangier,
+Phys. Rev. A 76, 042305 (2007) .
+[15] P. Jouguet, S. Kunz-Jacques, A. Leverrier, P. Grangier ,
+and E. Diamanti, Nature Photon 7, 378 (2013) .
+[16] C. Weedbrook, A. M. Lance, W. P. Bowen,
+T. Symul, T. C. Ralph, and P. K. Lam,
+Phys. Rev. Lett. 93, 170504 (2004) .
+[17] P. Jouguet, S. Kunz-Jacques, and E. Diamanti,
+Phys. Rev. A 87, 062313 (2013) .
+[18] D. Huang, P. Huang, H. Li, T. Wang, Y. Zhou, and
+G. Zeng, Opt. Lett. 41, 3511 (2016) .
+[19] D. Huang, P. Huang, D. Lin, and G. Zeng,
+Sci Rep 6, 19201 (2016) .
+[20] Y. Guo, W. Ye, H. Zhong, and Q. Liao,
+Phys. Rev. A 99, 032327 (2019) .
+[21] L. Hu, M. Al-amri, Z. Liao, and M. S. Zubairy,
+Phys. Rev. A 102, 012608 (2020) .
+[22] F. Grosshans, Phys. Rev. Lett. 94, 020504 (2005) .
+[23] H. J. Kimble, Nature 453, 1023 (2008) .
+[24] M. Navascu´ es, F. Grosshans, and A. Ac ´ ın,
+Phys. Rev. Lett. 97, 190502 (2006) .
+[25] R. Renner and J. I. Cirac,
+Phys. Rev. Lett. 102, 110504 (2009) .
+[26] A. Leverrier, R. Garc ´ ıa-Patr´ on, R. Renner, and N. J.
+Cerf, Phys. Rev. Lett. 110, 030502 (2013) .
+[27] A. Leverrier, Phys. Rev. Lett. 118, 200501 (2017) .
+[28] A. Leverrier, Phys. Rev. Lett. 114, 070501 (2015) .
+[29] Y. Zhang, Z. Li, Z. Chen, C. Weedbrook, Y. Zhao,
+X. Wang, Y. Huang, C. Xu, X. Zhang, Z. Wang,
+M. Li, X. Zhang, Z. Zheng, B. Chu, X. Gao, N. Meng,
+W. Cai, Z. Wang, G. Wang, S. Yu, and H. Guo,
+Quantum Sci. Technol. 4, 035006 (2019) .
+[30] A. Leverrier and P. Grangier,
+Phys. Rev. Lett. 102, 180504 (2009) .
+[31] X.-C. Ma, S.-H. Sun, M.-S. Jiang, and L.-M. Liang,
+Phys. Rev. A 88, 022339 (2013) .
+[32] X.-C. Ma, S.-H. Sun, M.-S. Jiang, and L.-M. Liang,
+Phys. Rev. A 87, 052309 (2013) .
+[33] H. Qin, R. Kumar, and R. All´ eaume,
+Phys. Rev. A 94, 012325 (2016) .
+[34] J.-Z. Huang, C. Weedbrook, Z.-Q. Yin, S. Wang,
+H.-W. Li, W. Chen, G.-C. Guo, and Z.-F. Han,
+Phys. Rev. A 87, 062329 (2013) .
+[35] A. Ac ´ ın, N. Brunner, N. Gisin, S. Massar, S. Pironio, an d
+V. Scarani, Phys. Rev. Lett. 98, 230501 (2007) .
+[36] K. Marshall and C. Weedbrook,
+Phys. Rev. A 90, 042311 (2014) .
+[37] D. P. Nadlinger, P. Drmota, B. C. Nichol, G. Araneda,
+D. Main, R. Srinivas, D. M. Lucas, C. J. Ballance,
+K. Ivanov, E. Y.-Z. Tan, P. Sekatski, R. L. Ur-
+banke, R. Renner, N. Sangouard, and J.-D. Bancal,
+Nature 607, 682 (2022) .
+[38] W. Zhang, T. van Leent, K. Redeker, R. Garthoﬀ,
+R. Schwonnek, F. Fertig, S. Eppelt, W. Rosen-
+feld, V. Scarani, C. C.-W. Lim, and H. Weinfurter,
+Nature 607, 687 (2022) .
+[39] W.-Z. Liu, Y.-Z. Zhang, Y.-Z. Zhen, M.-H. Li,
+Y. Liu, J. Fan, F. Xu, Q. Zhang, and J.-W. Pan,
+Phys. Rev. Lett. 129, 050502 (2022) .
+[40] S. Pirandola, C. Ottaviani, G. Spedalieri, C. Weedbroo k,
+S. L. Braunstein, S. Lloyd, T. Gehring, C. S. Jacobsen,
+and U. L. Andersen,
+Nature Photon 9, 397 (2015) .
+[41] X. Zhang, Y. Zhang, Y. Zhao, X. Wang, S. Yu, and
+H. Guo, Phys. Rev. A 96, 042334 (2017) .
+[42] Z. Li, Y.-C. Zhang, F. Xu, X. Peng, and H. Guo,
+Phys. Rev. A 89, 052301 (2014) .
+[43] X.-C. Ma, S.-H. Sun, M.-S. Jiang, M. Gui, and L.-M.
+Liang, Phys. Rev. A 89, 042335 (2014) .
+[44] S. L. Braunstein and S. Pirandola,
+Phys. Rev. Lett. 108, 130502 (2012) .
+[45] H.-K. Lo, M. Curty, and B. Qi,
+Phys. Rev. Lett. 108, 130503 (2012) .
+[46] C. Ottaviani, G. Spedalieri, S. L. Braunstein, and S. Pi -
+randola, Phys. Rev. A 91, 022320 (2015) .
+[47] P. Papanastasiou, C. Ottaviani, and S. Pirandola,
+Phys. Rev. A 96, 042332 (2017) .
+[48] Z. Chen, Y. Zhang, G. Wang, Z. Li, and H. Guo,
+Phys. Rev. A 98, 012314 (2018) .
+[49] C. Lupo, C. Ottaviani, P. Papanastasiou, and S. Piran-
+dola, Phys. Rev. Lett. 120, 220505 (2018) .
+[50] C. Lupo, C. Ottaviani, P. Papanastasiou, and S. Piran-
+dola, Phys. Rev. A 97, 052327 (2018) .
+[51] Y. Zhao, Y. Zhang, B. Xu, S. Yu, and H. Guo,
+Phys. Rev. A 97, 042328 (2018) .
+[52] H.-X. Ma, P. Huang, D.-Y. Bai, S.-Y. Wang, W.-S. Bao,
+and G.-H. Zeng, Phys. Rev. A 97, 042329 (2018) .
+[53] H. Liu, W. Wang, K. Wei, X.-T. Fang, L. Li, N.-L.
+Liu, H. Liang, S.-J. Zhang, W. Zhang, H. Li, L. You,
+Z. Wang, H.-K. Lo, T.-Y. Chen, F. Xu, and J.-W. Pan,
+Phys. Rev. Lett. 122, 160501 (2019) .
+[54] Z. Tang, K. Wei, O. Bedroya, L. Qian, and H.-K. Lo,
+Phys. Rev. A 93, 042308 (2016) .
+[55] H.-X. Ma, P. Huang, D.-Y. Bai, T. Wang,
+S.-Y. Wang, W.-S. Bao, and G.-H. Zeng,
+Phys. Rev. A 99, 022322 (2019) .
+===PAGE 11===
+11
+[56] T. Richardson, M. Shokrollahi, and R. Urbanke,
+IEEE Transactions on Information Theory 47, 619 (2001) .
+[57] C. Silberhorn, T. C. Ralph, N. L¨ utkenhaus, and
+G. Leuchs, Phys. Rev. Lett. 89, 167901 (2002) .
+[58] P. Wang, X. Wang, and Y. Li,
+Phys. Rev. A 99, 042309 (2019) .
+[59] W. Ye, Y. Guo, H. Zhang, H. Zhong, Y. Mao, and L. Hu,
+J. Phys. B: At. Mol. Opt. Phys. 54, 045501 (2021) .
+[60] A. Leverrier and P. Grangier,
+Phys. Rev. A 83, 042312 (2011) .
+[61] P. Huang, J. Fang, and G. Zeng,
+Phys. Rev. A 89, 042330 (2014) .
+[62] Y.-C. Zhang, Z. Li, S. Yu, W. Gu, X. Peng, and H. Guo,
+Phys. Rev. A 90, 052325 (2014) .
+[63] W. Zhao, R. Shi, J. Shi, X. Ruan, Y. Guo, and D. Huang,
+Phys. Rev. A 102, 022621 (2020) .
+[64] K. Jafari, M. Golshani, and A. Bahrampour,
+Opt. Express 30, 11400 (2022) .
+[65] T. J. Bartley, P. J. D. Crowley, A. Datta,
+J. Nunn, L. Zhang, and I. Walmsley,
+Phys. Rev. A 87, 022313 (2013) .
+[66] J. Wu, S. Liu, L. Hu, J. Huang, Z. Duan, and Y. Ji,
+J. Opt. Soc. Am. B 32, 2299 (2015) .
+[67] Z. Li, Y. Zhang, X. Wang, B. Xu, X. Peng, and H. Guo,
+Phys. Rev. A 93, 012310 (2016) .
+[68] W. Ye, H. Zhong, Q. Liao, D. Huang, L. Hu, and Y. Guo,
+Opt. Express 27, 17186 (2019) .
+[69] A. I. Lvovsky and J. Mlynek,
+Phys. Rev. Lett. 88, 250401 (2002) .
+[70] L.-Y. Hu, J.-N. Wu, Z. Liao, and M. S. Zubairy,
+J. Phys. B: At. Mol. Opt. Phys. 49, 175504 (2016) .
+[71] W. Zhou, W. Ye, C. Liu, L. Hu, and S. Liu,
+Laser Phys. Lett. 15, 065203 (2018) .
+[72] L. Hu, Z. Liao, and M. S. Zubairy,
+Phys. Rev. A 95, 012310 (2017) .
+[73] W. Ye, H. Zhang, C. Wei, H. Zhong, Y. Xia, L. Hu, and
+Y. Guo, Optics Communications 474, 126103 (2020) .
+[74] M. Miˇ cuda, I. Straka, M. Mikov´ a, M. Duˇ sek,
+N. J. Cerf, J. Fiur´ aˇ sek, and M. Jeˇ zek,
+Phys. Rev. Lett. 109, 180503 (2012) .
+[75] Z. Zuo, Y. Wang, Y. Mao, W. Ye,
+L. Hu, D. Huang, and Y. Guo,
+J. Phys. B: At. Mol. Opt. Phys. 53, 185501 (2020) .
+[76] C. M. Nunn, J. D. Franson, and T. B. Pittman,
+Phys. Rev. A 104, 033717 (2021) .
+[77] R. Garc ´ ıa-Patr´ on and N. J. Cerf,
+Phys. Rev. Lett. 97, 190503 (2006) .
+[78] Y. Shen, H. Zou, L. Tian, P. Chen, and J. Yuan,
+Phys. Rev. A 82, 022317 (2010) .
+[79] A. S. Holevo, Problems Inform. Transmission 9, 177 (1973) .
+[80] J. Fiur´ aˇ sek and N. J. Cerf,
+Phys. Rev. A 86, 060302 (2012) .

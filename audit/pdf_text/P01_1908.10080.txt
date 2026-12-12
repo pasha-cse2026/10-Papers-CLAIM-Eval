@@ -1,0 +1,548 @@
+===PAGE 1===
+Ultrafast dynamics in monolayer TMDCs: the interplay of dark excitons, phonons and intervalley
+Coulomb exchange
+Malte Selig1, Florian Katsch 1, Robert Schmidt 2, Steffen Michaelis de
+Vasconcellos2, Rudolf Bratschitsch 2, Ermin Malic 3, and Andreas Knorr 1
+1Nichtlineare Optik und Quantenelektronik, Institut f¨ur Theoretische Physik,
+Technische Universit¨at Berlin, 10623 Berlin, Germany
+2Institute of Physics and Center for Nanotechnology, University of M¨unster, 48149 M¨unster, Germany and
+3Chalmers University of Technology, Department of Physics, SE-412 96 Gothenburg, Sweden
+Understanding the ultrafast coupling and relaxation mechanisms between valleys in transition metal dichalco-
+genide semiconductors is of crucial interest for future valleytronic devices. Recent ultrafast pump-probe exper-
+iments showed an unintuitive signiﬁcant bleaching at the excitonic B transition after optical excitation of the
+energetically lower excitonic Atransition. Here, we present a possible microscopic explanation for this sur-
+prising effect. It is based on the joint action of exchange coupling and phonon-mediated thermalization into
+dark exciton states and does not involve a population of the B exciton. Our work demonstrates how intra- and
+intervalley coupling on a femtosecond timescale governs the optical valley response of 2D semiconductors.
+Introduction Monolayer transition metal dichalcogenides
+(TMDCs) gained much attention due to their remarkable and
+rich intra- and intervalley exciton physics.[1–7] The TMDC
+electronic bandstructure is illustrated in ﬁgure 1: The en-
+ergetically lowest optically addressable excitons are formed
+from electrons and holes located at the K and K′ points at
+the corners of the hexagonal Brillouin zone [8, 9]. These
+transitions exhibit a circular dichroism i.e. the K (K′) point
+can be excited with left handed (right handed) polarized light
+σ+ (σ−) allowing to selectively excite the opposite valleys at
+the corners of the Brillouin zone [10]. On short time scales,
+polarization (σ+, σ−) resolved pump-probe signals revealed
+an ultrafast intervalley coupling ﬁnding a sub-picosecond
+timescale for the intervalley transfer between the pumped and
+unpumped valley[11–17].
+In this Letter, we study the ultrafast intervalley transfer and
+relaxation dynamics including simultaneous intervalley ex-
+change and phonon scattering and discuss their role for exper-
+imentally observed bleaching in transient pump-probe spec-
+tra: After optical excitation of the Atransition, a signiﬁcant
+bleaching at the Btransition was observed.[18–21] Since the
+energy of the probed Bexciton is hundreds of meV larger[9]
+compared to the A exciton this type of response comes as a
+surprise. In particular the helicity resolved data in WS 2 show
+that the bleaching of the B transition occurs not only in the un-
+pumped valley but also within the pumped valley which, with-
+out considering further interactions, can only be attributed to
+an ultrafast spin ﬂip of the electron[21] or to a mixture of A
+and B exciton states[22]. Interestingly, it was found that the
+bleaching of the Bexciton in the unpumped valley rises faster
+compared to the pumped valley after optical excitation of the
+Atransition [19–21].
+There are several mechanisms which might explain these
+results: (a) A spin ﬂip within the pumped valley[25, 26] would
+lead to a population of the opposite-spin conduction band,
+visible as a B transition bleaching in the same valley[21].
+(b) Dexter-like intervalley exciton coupling due to electronic
+wavefunction overlap in k-space where an A exciton in the
+FIG. 1. Schematic illustration of the optical selection rules in
+MoSe2 A pronounced spin-orbit coupling lifts the degeneracy of the
+electronic bands where the energetic ordering of the different spin
+bands (blue, red) is reversed between the K to the K′ point [9, 24].
+The spin splitting of the conduction band is on the order of few tens
+of meV and the splitting of the valence band is on the order of few
+hundreds of meV . This results in two distinct optical transitions at the
+K (K′) point where the energetically lower (higher) is called the A
+(B) transition [9].
+pumped valley couples directly to the B exciton in the un-
+pumped valley, whereas the B exciton in the pumped valley
+is driven through intervalley exchange coupling between B
+excitons[19, 20]. However, so far, only rough estimates for
+the coupling strength are avilable[19, 20]. (c) Beyond inter-
+valley coupling also intravalley exchange coupling leads to an
+exciton-state mixing between Aand Bexcitons but no polar-
+ization selective study of this effect is known yet[22]. The
+processes (b) and (c) are strongly off-resonant and a careful
+evaluation of the actual coupling strength via ab initio meth-
+ods is required. Another possible explanation for the observed
+B transition bleaching is, (d) that the B exciton population
+is driven through stimulated exciton-exciton scattering[23].
+This process is strongly excitation dependent, and therefore
+contributes only beyond a strict χ(3) limit.
+All proposed mechanisms (a)-(d) may explain speciﬁc fea-
+tures of the polarization resolved ultrafast experiments but so
+far none of them has explained all related features. There-
+fore, in this Letter we introduce a combined mechanism (e),
+exhibiting several aspects of the mechanisms (a)-(d), at the
+arXiv:1908.10080v1  [cond-mat.mes-hall]  27 Aug 2019
+===PAGE 2===
+2
+FIG. 2. Schematic illustration of the intervalley exchange in
+MoSe2 (a-d) and the pump-probe experiment (e-f)(a) Excitation
+resonantly to the A transition with left handed polarized light σ+
+(b) Exciton phonon scattering mediates the thermalization of exci-
+tons: exciton densities in (K ↑,K ↑) states with non-vanishing
+center of mass momenta are created. (c) Excitons in (K ↑,K ↑)
+and (K′ ↓,K′ ↓) states are coupled through intervalley exchange
+coupling. (d) Exciton phonon scattering between excitonic ↓ states
+occurs, which also leads to the population of (K′ ↓,K ↓) states. (e)
+Exemplary for the bleaching of theBtransition with σ+ probe pulse,
+we ﬁnd contributions from electron of the (K′ ↓,K ↓) exciton. (f)
+For the bleaching of the Atransition with σ+ probe pulse, we ﬁnd
+contributions from electron and hole of the (K ↑,K ↑) exciton and
+from the hole of the (K ↑,K′ ↑) exciton.
+same time explaining three very speciﬁc signatures, seen in
+all related experiments:
+(i) the ultrafast intervalley transfer between the Aexcitons,
+(ii) the bleaching of the B transition after excitation of the
+A exciton as well as
+(iii) the temporal ordering of the rise times of the different
+signals and their temperature dependence.
+Here, we put these observations on a joint consistent the-
+oretical footing: As the dominating mechanism we identify
+the combined action of the intervalley exchange coupling be-
+tween the Aexcitons in both valleys [13, 27–31] and phonon
+mediated scattering to exciton states consisting of electron and
+hole at opposite K points in the 1. Brillouin zone[6, 32] sat-
+urating the Bexciton transition. Figure 2 schematically illus-
+trates the proposed mechanism:
+First, ﬁgure 2 (a), an A exciton is excited in the K val-
+ley with σ+ light. Second, ﬁgure 2 (b), exciton scattering
+with phonons creates excitons at non-vanishing center of mass
+momenta, including excitons with electron and hole being lo-
+cated at the same and different high symmetry point. Third,
+ﬁgure 2 (c), these excitons, having non-vanishing center of
+mass momenta initialize the intervalley exchange coupling to
+the unpumped valley. Finally, ﬁgure 2 (d), the excitons in the
+unpumped valley scatter to intervalley exciton states. We pro-
+pose, that this relaxation dynamics is experimentally visible
+as a bleaching of the B transition on both valleys ( σ+, σ−),
+cf. ﬁgure 2 (e), after optical excitation of the Atransition in a
+single valley (σ+).
+The bleaching results from Pauli blocking due to the co-
+bosonic nature of excitons[33]. In particular, for the probe of
+the Btransition, we identify signatures from indirect excitons,
+where the electron of momentum space indirect excitons oc-
+cupies the conduction band referring to the Btransition lead-
+ing to a bleaching of the latter in the pump-probe signal, cf.
+ﬁgure 2 (e). In contrast, for the probe of the Atransition we
+identify contributions from the hole of the momentum indi-
+rect excitons and from electron and hole of direct excitons, cf.
+ﬁgure 2 (f). Interestingly, we ﬁnd that the response at the B
+transition in the pumped valley (σ+) rises slower compared to
+the unpumped valley ( σ−), which results from the step wise
+process, cf. ﬁgure 2 (a-d), which is required for the formation
+of the Bexciton σ+ response. This result is in full agreement
+with recent experiments[13, 18, 20, 21]. We present detailed
+numerical calculations for the exemplary material MoSe2, but
+ﬁnd that our results are also applicable to other TMDC mate-
+rials.
+Theoretical Model We introduce exciton operators Pξhξe
+Q
+where ξe/h = ( ie/h,se/h) denotes a compound index
+consisting of valley and spin of the electron/hole and the
+excitonic center of mass momentum Q and an excitonic
+Hamiltonian[33, 34] to derive the corresponding equations of
+motion in the Heisenberg picture for expectation values of the
+excitonic transition ⟨Pξhξe
+Q ⟩and the incoherent exciton den-
+sity Nξhξe
+Q = δ⟨P†ξhξe
+Q Pξhξe
+Q ⟩, cf. the supplementary material
+I. The equation of motion for the pumpedAexciton transition
+⟨Pξhξe
+Q=0⟩in the K valley (in the incoherent χ(3) limit [35])
+reads:
+iℏ∂tPAσ+
+0 = iℏ∂tPK↑K↑
+0 =
+(
+EK↑K↑
+0 −iγK↑K↑
+0
+)
+PK↑K↑
+0
++ dK↑·Epump×
+×
+(
+1 −
+∑
+Kie
+ΞK↑,(K↑ie↑)
+K NK↑ie↑
+K −ΞK↑,(K↑K↑)
+0 |PK↑K↑
+0 |2
+)
++
+∑
+K,ξh,ξe
+WK↑,(ξh,ξe)
+K
+(
+|Pξh,ξe
+K |2 + Nξh,ξe
+K
+)
+PK↑K↑
+0 . (1)
+For the B transition in the K valley, tested by the probe
+pulse, the equation of motion reads:
+===PAGE 3===
+3
+iℏ∂tPBσ+
+0 = iℏ∂tPK↓K↓
+0 =
+(
+EK↓K↓
+0 −iγK↓K↓
+0
+)
+PK↓K↓
+0
++ dK↓·Eprobe
+(
+1 −
+∑
+K
+ΞK↓,(K′↓K↓)
+K NK′↓K↓
+K
+)
++
+∑
+K,ξh,ξe
+WK↓,(ξh,ξe)
+K
+(
+|Pξh,ξe
+K |2 + Nξhξe
+K
+)
+PK↓K↓
+0 . (2)
+The equations of motion for the A/Btransition in the K′val-
+ley can be obtained by exchanging the high symmetry points
+K ↔K′and spins ↑↔↓. In both equations, the ﬁrst line ac-
+counts for the excitonic dispersion with the excitonic energy
+Eξhξe
+Q and the dephasing, whereγξξ
+0 is determined by radiative
+decay and exciton phonon coupling [6, 36, 37]. The second
+line accounts for the optical excitation by the ﬁeld E via the
+dipole moment dK(,)↑(↓) and for the excitonically modiﬁed
+Pauli blocking of the constituent carriers forming the excitons.
+The appearing form factors Ξξ,(ξhξe)
+K are a consequence of the
+co-bosonic commutation relation of excitons[33], equation
+S5. Evaluating the appearing sum over the excitonic valley in
+equation 1 we identify that the bleaching of theAexciton tran-
+sition results from intravalley(K,K) exciton and the holes of
+intervalley (K,K′) exciton, cf. ﬁgure 2 (f), whereas for the
+bleaching of the B transition we ﬁnd contributions from the
+electrons of intervalley (K,K′) excitons only, cf. ﬁgure 2 (e).
+The third line in the equations 1 and 2 schematically describe
+the energy renormalization due to exciton-exciton interaction
+with the coupling element Wξ,(ξhξe)
+K , equation S6. Note, that
+we do not calculate the energy renormalization and further
+many body effects due to Coulomb interaction, which is also
+required for the interpretation of pump-probe experiments, as
+shown in [18], but focus on the bleaching. The equations 1
+and 2 together with the equation of motion of the exciton den-
+sity, equation S13, could be solved iteratively in orders of the
+exciting optical ﬁeld to obtain an analytic expression for the
+third order susceptibility.
+Results To clarify the temporal pathways of the ex-
+citons after optical exciation, we numerically evaluate
+the coupled dynamics of the excitonic coherence PK↑K↑
+Q ,
+the exciton densities Nξhξe
+Q and the intervalley coherence
+δ⟨P†K↑K↑
+Q P†K′↓K′↓
+Q ⟩Eqs. S10, S13 and S14. As it is dis-
+cussed in the supplementary, all parameters are determined by
+microscopic coupling elements. For our numerical evaluation
+we explicitly include excitons (ihs,ies) for both spin bands
+s =↑,↓but identical spin for electron and hole forming the
+excitons (optically spin allowed) with electron and hole in the
+same and in different valleys ih ̸= ie. For the hole valleys we
+include ih = K,K′and for the electronic valleys we include
+ie = K,K′,Λ (half way between Kand Γ, also referred to as
+Qor Σ[7, 9]),Λ′. This way, exploiting equations 1 and 2 we
+have access to the exciton bleaching
+Bξ =
+∑
+K,ξh,ξe
+Ξξ,(ξh,ξe)
+K Nξh,ξe
+K . (3)
+Figure 3 depicts the polarization (σ+, σ−) resolved bleaching
+of the B/Aexcitons seen by a probe pulse (pink wavy line) as
+a function of time after optical pump with a 20 fsσ+ pulse res-
+onant to the Atransition at an exemplary temperature of 77 K
+in MoSe2. On top ﬁgure 3 additionally illustrates the different
+bleaching contributions of different intervalley (K,K′) and
+intravalley (K,K) excitons. For all different contributions to
+the bleaching of A and B excitons we ﬁnd an ultrafast rise,
+faster than 1 ps:
+Figure 3 (a) depicts the temporal evolution of the bleaching
+of the B transition in the pumped valley. As the only con-
+tribution we ﬁnd bleaching from (K′ ↓,K ↓) excitons. The
+signal rises relatively slow within approximately 700 fs, since
+the formation of these excitons requires a stepwise process
+as depicted in ﬁgure 2 (a-d): ﬁrst excitons from the pumped
+(K ↑,K ↑) states have to couple to (K′ ↓,K′ ↓) exci-
+ton states through intravalley phonon scattering (or generate
+Q ̸= 0) and intervalley exchange, cf. ﬁgure 2 (c), and a sub-
+sequent phonon scattering to intervalley (K′ ↓,K ↓) states,
+cf. ﬁgure 2 (d). Such a dynamics is observed as a block-
+ing of the probe pulse and contribute similar to the proposed
+exciton-upconversion or spin-ﬂips[21, 23].
+Figure 3 (b) shows the temporal evolution of the bleaching
+of the B transition in the unpumped valley. The only con-
+tribution is the bleaching from (K ↑,K′ ↑) excitons. The
+signal rises faster compared to the signal in the pumped val-
+ley with a time constant of 120 fs, cf. ﬁgure 3 (a), since
+here the contributing (K ↑,K′ ↑) excitons can be directly
+formed through intervalley phonon scattering from the opti-
+cally pumped (K ↑,K ↑) excitons, cf. ﬁgure 2 (b).
+Figure 3 (c) depicts the temporal evolution of the bleaching
+of the A transition in the pumped valley, where beyond the
+incoherent excitons Nξhξe
+Q , also coherent excitons |PK↑K↑
+Q |2
+contribute for the resonant probe. As the dominating contribu-
+tion we identify bleaching from (K ↑,K ↑) excitons and an
+additional small contribution from (K ↑,K′↑) excitons. The
+signal rises with the pump pulse, since the (K ↑,K ↑) exci-
+tons are optically pumped. The additional small contribution
+from intervalley (K ↑,K′↑) excitons is due to phonon medi-
+ated thermalization of excitons. Since in MoSe 2 these states
+are located energetically above the bright state by some few
+meV , their contribution is small at cryogenic temperatures.
+Finally ﬁgure 3 (d) depicts the temporal evolution of the
+bleaching of the A transition in the unpumped valley. We
+ﬁnd dominating contributions from (K′ ↓,K′ ↓) excitons
+and a small contribution from (K′ ↓,K ↓) excitons. The
+signal rises relatively fast with a time constant of 200 fs,
+since the (K′↓,K′↓) excitons are formed from the pumped
+(K ↑,K ↑) excitons through intravalley phonon scattering
+and intervalley exchange coupling. The small contribution
+from (K′ ↓,K ↓) excitons is due to the phonon mediated
+thermalization, as for the pumped valley the (K′↓,K ↓) ex-
+citon states are located energetically above the (K′ ↓,K′ ↓)
+excitons, explaining their small contribution to the signal.
+All in all, the temporal sequence of the signatures at both
+B transitions was also observed experimentally recently in
+WS2[20, 21].
+===PAGE 4===
+4
+FIG. 3. Bleaching of the pump-probe signal at 77 K in MoSe2. Contributions from exciton states with spin ↑ are denoted in blue, spin ↓
+contributions are denoted in red, as in ﬁgure 2. In the upper panel, we illustrate the excitons leading to the bleaching of the excitonic transition,
+which is depicted in the lower panel. Contributions from intravalley excitons are illustrated with solid lines, contributions from intervalley
+excitons are denoted with dashed lines. (a,b) Pump-probe signal at the Btransition, compare equation 2, in the pumped (a) and unpumped (b)
+valley after excitation of the Atransition. (c,d) Pump-probe signal at the Atransition, compare equation 1, in the pumped (c) and unpumped
+(d) valley after excitation of the Atransition. Additionally we depict the additional bleaching contribution of the optically injected coherence
+|P|2. The pump pulse with a HWHM of 20 fs centered at t=0 ps is depicted in ﬁgure (c) in pink.
+FIG. 4. Extracted density rise times in MoSe2. (a) shows the rise
+time of the direct exciton densities as a function of temperature and
+(b) shows the indirect exciton densities.
+Due to the large energetic separation of 150 meV from the
+A exciton in MoSe 2[9], we ﬁnd that excitons involving the
+electronic Λ valley have neglectible occupations and a van-
+ishing inﬂuence. For the same reason (180 meV detuning) we
+neglected the lower split off valence band.
+To get a more quantitative analysis with respect to
+experiments[13, 18–21], we extract the rise times of the
+wavenumber integrated exciton occupations, c.f. ﬁgure 4, by
+ﬁtting their initial temporal evolution exponentially. For the
+(K ↑,K ↑) exciton density, cf. ﬁgure 4 (a), we ﬁnd decreas-
+ing rise times as a function of temperature (about 50 fs at 50 K
+and about 10 fs at room temperature). This can be understood
+from the fact, that the (K ↑,K ↑) exciton density is directly
+formed and the optically pumped excitonic coherence fastly
+converted through intravalley phonon scattering to incoher-
+ent excitons[6, 32]. For the (K′ ↓,K′ ↓) density we ﬁnd
+an increase from about 160 fs at 50 K to about 330 fs at room
+temperature. Here, several counteracting effects contribute:
+At elevated temperatures, since the intervalley exchange cou-
+pling increases with exciton momentum, a hotter exciton dis-
+tribution leads to a faster intervalley transfer. Counteracting
+however is the intervalley coherence damping, equation S8,
+due to phonon scattering at elevated temperatures. Further
+at elevated temperatures more excitons occupy the indirect
+(K ↑,K′ ↑) states, effectively slowing down the intervalley
+transfer.
+In ﬁgure 4 (b) the risetimes of the intervalley exciton occu-
+pation is depicted. We ﬁnd the rise time of the (K ↑,K′ ↑)
+states decreasing from 90 fs at 50 K to about 40 fs at room tem-
+perature, being consistent with the direct formation through
+phonon scattering from the optically induced exciton coher-
+ence. The slowest risetime we ﬁnd for the (K′ ↓,K ↓) ex-
+citons, ranging from about 680 fs at 50 K to about 460 fs at
+room temperature. The reason for this comparably slow rise
+time is that for the formation of these excitons ﬁrst IEC from
+the (K ↑,K ↑) states to (K′ ↓,K′ ↓) states and after that
+a phonon mediated scattering from the latter to (K′ ↓,K ↓)
+states is required. Our calculated time scale is in good agree-
+ment with the experimentally measured rise times of the B
+signal of about 200 fs at 77 K in WS 2[21]. We are aware
+that in other TMDCs the excitonic landscape deviates from
+the situation in MoSe2[32], and therefore a different tempera-
+ture dependence can occur. However, we expect, that at least
+the qualitative behavior including the temporal ordering of the
+different signals as well as the order of magnitude of the rise
+times are similar in other materials. Additional to the dis-
+cussed mechanism also spin-ﬂip processes have been found
+to contribute to the bleaching of the B transition[21]. In our
+analysis we do not observe any excitation power dependence
+of the rise times, since we restricted our analysis to the low
+density limit to keep the already high numerical complexity
+===PAGE 5===
+5
+on a moderate level.
+Conclusion The microscopic relaxation dynamics includ-
+ing simultaneous intervalley exchange and intervalley phonon
+scattering signiﬁcantly contributes to the theoretical under-
+standing of recent experimental ﬁndings, in particular to unin-
+tuitive experimental results in helicity-resolved ultrafast pump
+(A excitons) probe ( B excitons) experiments. All presented
+calculations are consistent with recent experimental observa-
+tion: (i) the fast transfer between the A excitons due to in-
+tervalley Coulomb exchange [13], (ii) The bleaching at the B
+transition after optically exciting the Atransition [18, 20] and
+(iii) the faster response at the B transition in the unpumped
+valley compared to the pumped valley[21]. However, it does
+not explain the photoluminescence emission from the B exci-
+ton under A exciton excitation[23], since no B excitons (in-
+volving a hole in the lower valence band) are created.
+Acknowledgements We acknowledge fruitful discussions
+with Dominik Christiansen (TU Berlin). This work was
+funded by the Deutsche Forschungsgemeinschaft (DFG) -
+Projektnummer 182087777 - SFB 951 (project B12, M.S.,
+A.K.). This project has also received funding from the Eu-
+ropean Unions Horizon 2020 research and innovation pro-
+gram under Grant Agreement No. 734690 (SONAR, F.K.,
+A.K.). E.M. acknowledges ﬁnancial support from the Euro-
+pean Unions Horizon 2020 research and innovative program
+under grant agreement No. 696656 (Graphene Flagship) as
+well as from the Swedish Research Council (VR).
+[1] Berkelbach, T. C., Hybertsen, M. S. & Reichman, D. R. Theory
+of neutral and charged excitons in monolayer transition metal
+dichalcogenides. Phys. Rev. B88, 045318 (2013).
+[2] Li, Y . et al. Measurement of the optical dielectric function
+of monolayer transition-metal dichalcogenides: MoS2, MoSe2,
+WS2, and WSe2. Phys. Rev. B90, 205422 (2014).
+[3] Arora, A., Nogajewski, K., Molas, M., Koperski, M. & Potem-
+ski, M. Exciton band structure in layeredMoSe2: from a mono-
+layer to the bulk limit. Nanoscale 7, 20769–20775 (2015).
+[4] Qiu, D. Y ., Cao, T. & Louie, S. G. Nonanalyticity, valley quan-
+tum phases, and lightlike exciton dispersion in monolayer tran-
+sition metal dichalcogenides: Theory and ﬁrst-principles calcu-
+lations. Phys. Rev. Lett.115, 176801 (2015).
+[5] Wu, F., Qu, F. & MacDonald, A. H. Exciton band structure of
+monolayer mos2. Phys. Rev. B91, 075310 (2015).
+[6] Selig, M. et al. Excitonic linewidth and coherence lifetime in
+monolayer transition metal dichalcogenides. Nature Communi-
+cations 7, 13279 (2016).
+[7] Steinhoff, A. et al. Exciton ﬁssion in monolayer transition
+metal dichalcogenide semiconductors. Nature Communications
+8, 1166 (2017).
+[8] Steinhoff, A., R ¨osner, M., Jahnke, F., Wehling, T. O. & Gies,
+C. Inﬂuence of excited carriers on the optical and electronic
+properties of mos2. Nano Letters14, 3743–3748 (2014).
+[9] Kormanyos, A. et al.k p theory for two-dimensional transition
+metal dichalcogenide semiconductors. 2D Materials2, 022001
+(2015).
+[10] Cao, T. et al. Valley-selective circular dichroism of monolayer
+molybdenum disulphide. Nat Commun3, 887 (2012).
+[11] Wang, Q. et al. Valley carrier dynamics in monolayer molyb-
+denum disulﬁde from helicity-resolved ultrafast pump-probe
+spectroscopy. ACS Nano7, 11087–11093 (2013).
+[12] Dal Conte, S. et al. Ultrafast valley relaxation dynamics in
+monolayer mos2 probed by nonequilibrium optical techniques.
+Phys. Rev. B92, 235425 (2015).
+[13] Schmidt, R. et al. Ultrafast coulomb-induced intervalley cou-
+pling in atomically thin ws2. Nano Letters 16, 2945–2950
+(2016).
+[14] Moody, G., Schaibley, J. & Xu, X. Exciton dynamics in mono-
+layer transition metal dichalcogenides. J. Opt. Soc. Am. B33,
+C39–C49 (2016).
+[15] Smole ´nski, T.et al.Tuning valley polarization in awse2 mono-
+layer with a tiny magnetic ﬁeld. Phys. Rev. X6, 021024 (2016).
+[16] Plechinger, Gerd et al. Trion ﬁne structure and coupled spin–
+valley dynamics in monolayer tungsten disulﬁde. Nature Com-
+munications 7, 12715 (2016).
+[17] Tornatzky, H., Kaulitz, A.-M. & Maultzsch, J. Resonance pro-
+ﬁles of valley polarization in single-layer mos2 and mose2.
+Phys. Rev. Lett.121, 167401 (2018).
+[18] Pogna, E. A. A. et al. Photo-induced bandgap renormalization
+governs the ultrafast response of single-layer mos2. ACS Nano
+10, 1182–1188 (2016). PMID: 26691058.
+[19] Bernal-Villamil, I. et al. Exciton broadening and band renor-
+malization due to dexter-like intervalley coupling. 2D Materi-
+als 5, 025011 (2018).
+[20] Bergh ¨auser Gunnar et al. Inverted valley polarization in opti-
+cally excited transition metal dichalcogenides. Nature Commu-
+nications 9, 971 (2018).
+[21] Wang, Z. et al. Intravalley spinﬂip relaxation dynamics in
+single-layer ws2. Nano Letters18, 6882–6891 (2018).
+[22] Guo Liang et al. Exchange-driven intravalley mixing of ex-
+citons in monolayer transition metal dichalcogenides. Nature
+Physics 1745–2481 (2018).
+[23] Manca M. et al. Enabling valley selective exciton scattering in
+monolayer WSe2 through upconversion. Nature Communica-
+tions 8, 14927 (2017).
+[24] Xiao, D., Liu, G.-B., Feng, W., Xu, X. & Yao, W. Coupled spin
+and valley physics in monolayers of mos2 and other group-vi
+dichalcogenides. Phys. Rev. Lett.108, 196802 (2012).
+[25] Wang, L. & Wu, M. Intrinsic electron spin relaxation due to
+the d’yakonov-perel mechanism in monolayer mos2. Physics
+Letters A378, 1336 – 1340 (2014).
+[26] Wang, L. & Wu, M. W. Electron spin relaxation due to
+d’yakonov-perel’ and elliot-yafet mechanisms in monolayer
+mos2: Role of intravalley and intervalley processes. Phys. Rev.
+B 89, 115302 (2014).
+[27] Maialle, M. Z., de Andrada e Silva, E. A. & Sham, L. J. Exciton
+spin dynamics in quantum wells.Phys. Rev. B47, 15776–15788
+(1993).
+[28] Vinattieri, A. et al.Exciton dynamics in gaas quantum wells un-
+der resonant excitation. Phys. Rev. B50, 10868–10879 (1994).
+[29] Glazov, M. M. et al. Exciton ﬁne structure and spin decoher-
+ence in monolayers of transition metal dichalcogenides. Phys.
+Rev. B89, 201302 (2014).
+[30] Yu, T. & Wu, M. W. Valley depolarization due to intervalley
+and intravalley electron-hole exchange interactions in mono-
+layer mos2. Phys. Rev. B89, 205303 (2014).
+[31] Dery, H. & Song, Y . Polarization analysis of excitons in mono-
+layer and bilayer transition-metal dichalcogenides. Phys. Rev.
+B 92, 125431 (2015).
+[32] Selig, M. et al. Dark and bright exciton formation, thermal-
+ization, and photoluminescence in monolayer transition metal
+dichalcogenides. 2D Materials5, 035017 (2018).
+===PAGE 6===
+6
+[33] Katsch, F., Selig, M., Carmele, A. & Knorr, A. Theory
+of exciton-exciton interactions in monolayer transition metal
+dichalcogenides. physica status solidi (b)255, 1800185 (2018).
+[34] Ivanov, A. L. & Haug, H. Self-consistent theory of the biexciton
+optical nonlinearity. Phys. Rev. B48, 1490–1504 (1993).
+[35] Haug, H. & Koch, S. W. Quantum Theory of the Optical and
+Electronic Properties of Semiconductors(5th ed. (World Scien-
+tiﬁc Publishing Co. Pre. Ltd., Singapore, 2004).).
+[36] Christiansen, D. et al. Phonon sidebands in monolayer tran-
+sition metal dichalcogenides. Phys. Rev. Lett. 119, 187402
+(2017).
+[37] Raja, A. et al.Enhancement of exciton-phonon scattering from
+monolayer to bilayer ws2. Nano Letters18, 6135–6143 (2018).

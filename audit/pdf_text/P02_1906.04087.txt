@@ -1,0 +1,414 @@
+===PAGE 1===
+Large-scale Landmark Retrieval/Recognition under a Noisy and Diverse Dataset
+Kohei Ozaki∗
+Recruit Technologies
+eowner@gmail.com
+Shuhei Yokoo∗
+University of Tsukuba
+yokoo@cvlab.cs.tsukuba.ac.jp
+Abstract
+The Google-Landmarks-v2 dataset is the biggest world-
+wide landmarks dataset characterized by a large magnitude
+of noisiness and diversity. We present a novel landmark
+retrieval/recognition system, robust to a noisy and diverse
+dataset, by our team, smlyaka. Our approach is based on
+deep convolutional neural networks with metric learning,
+trained by cosine-softmax based losses. Deep metric learn-
+ing methods are usually sensitive to noise, and it could hin-
+der to learn a reliable metric. To address this issue, we
+develop an automated data cleaning system. Besides, we
+devise a discriminative re-ranking method to address the
+diversity of the dataset for landmark retrieval. Using our
+methods, we achieved 1st place in the Google Landmark
+Retrieval 2019 challenge and 3rd place in the Google Land-
+mark Recognition 2019 challenge on Kaggle.
+1. Introduction
+This paper presents details of our 1st place solution to
+the Google Landmark Retrieval 2019 challenge 1 and 3rd
+place solution to the Google Landmark Recognition 2019
+challenge 2. These two competitions are run parallelly on a
+large-scale landmarks dataset provided by Google. The goal
+of the retrieval challenge is to retrieve all database images
+which depict the same landmark as a query image, while the
+goal of the recognition challenge is to recognize a landmark
+presented in a query image.
+The task of retrieval challenge can be viewed as an
+instance-level image retrieval problem, and the task of
+recognition challenge can be viewed as an instance-level vi-
+sual recognition problem. Both are essential and fundamen-
+tal problems for academic research and industrial applica-
+tions. Recently, deep convolutional neural network based
+approaches [7, 19, 14] have shown astonishing results in
+these problems. In our solution, we leverage modern con-
+volutional neural network architectures following this trend.
+∗equal contribution
+1https://www.kaggle.com/c/landmark-retrieval-2019/
+2https://www.kaggle.com/c/landmark-recognition-2019/
+Besides, cosine-softmax based losses [4, 21], which were
+initially introduced in face recognition problems, were em-
+ployed to learn image representations.
+The main difﬁculty of the competitions is that the dataset
+is quite noisy. To tackle this challenge, we introduce an au-
+tomated data cleaning by utilizing a local feature matching
+method. In addition, we devise a discriminative re-ranking
+method leveraging the train set to address the diversity of
+the dataset for landmark retrieval.
+2. Dataset
+The Google-Landmarks-v2 3 dataset used for the Google
+Landmark Retrieval 2019 challenge and the Recognition
+2019 challenge is the largest worldwide landmark recog-
+nition dataset available at the time. This dataset includes
+over 5M images of more than 200k different landmarks. It
+is divided into three sets: train, test, and index. Only sam-
+ples from the train set are labeled. The retrieval track asks
+us to ﬁnd an image of the same instance (landmark) from
+the index set, while the recognition track asks us to an-
+swer the corresponding label deﬁned in the train set. We
+also used the ﬁrst version of Google-Landmarks dataset,
+Google-Landmarks-v1 [14]. The v1 dataset was released
+after an automated data cleaning step, while the v2 dataset
+is the raw data. Since the v2 dataset was constructed by
+mining web landmark images without any cleaning step,
+each category may contain quite diverse samples: for ex-
+ample, images from a museum may contain outdoor images
+showing the building and indoor images depicting a statue
+located in the museum.
+2.1. Automated Data Cleaning
+To build a clean train set, we apply spatial veriﬁca-
+tion [17] to ﬁltered images by k nearest neighbor search.
+Speciﬁcally, cleaning the train set consists of a three-step
+process. First, for each image representation xi in the train
+set, we get its k nearest neighbors from the train set. This
+image representation is learned from the v1 dataset. Sec-
+ond, spatial veriﬁcation is performed on up to the 100 near-
+3https://github.com/cvdfoundation/google-landmark
+1
+arXiv:1906.04087v2  [cs.CV]  11 Jun 2019
+===PAGE 2===
+Dataset # Samples # Labels
+Google-Landmarks-v1 1,225,029 14,951
+Google-Landmarks-v2 4,132,914 203,094
+Our clean train set 1,920,676 104,912
+Table 1: Dataset statistics used in our experiments. The
+index and test images are not included.
+est neighbors assigned to the same label with xi. This step
+is necessary to reduce the computational cost. Finally, if
+the count of veriﬁed images in the second step is greater
+than the threshold ( tfrequency), xi is added to the cleaned
+dataset. In spatial veriﬁcation, we use RANSAC [5] with
+afﬁne transformation and the deep local attentive features
+(DELF) [14], where the threshold of inlier-count is set to
+30. We set tfrequency = 2, k = 1000in our experiment.
+Table 1 summarizes the statistics of the dataset used in
+our experiments. We show the effectiveness of using our
+cleaned dataset through our experiments in the following
+sections.
+3. Modeling
+To obtain landmark image representation, convolutional
+neural networks are employed through our pipeline both
+in the recognition track and the retrieval track. We use
+FishNet-150 [20], ResNet-101 [8] and SE-ResNeXt-101 [9]
+as backbones trained with cosine-softmax based losses.
+These backbone models are pretrained on ImageNet [3]
+and v1 dataset [14] ﬁrst, and then trained on our cleaned
+dataset. On top of that, cosine-softmax based losses were
+used. Cosine-softmax based losses have achieved impres-
+sive results in face recognition. In this work, we use Arc-
+Face [4] and CosFace [21] with a margin of 0.3.
+We use generalized mean-pooling (GeM) [19] for
+pooling method since it has superior performance than
+other pooling methods, such as regional max-pooling (R-
+MAC) [12] and Compact Bilinear Pooling [6] on our exper-
+imental results. p of GeM is set to 3.0 and ﬁxed during the
+training.
+Reduction of a descriptor dimension is crucial since it
+dramatically affects the computational budget and allevi-
+ates risk of over-ﬁtting. We reduce the dimension to 512 by
+adding a fully-connected layer after a pooling layer. Addi-
+tionally, one-dimensional Batch Normalization [10] follows
+the fully-connected layer to enhance generalization ability.
+Training settings. Our implementation is based on Py-
+Torch [15], and four NVIDIA Tesla-V100 GPUs are used
+for training. Model training is done by using the stochas-
+tic gradient descent with momentum, where initial learning
+rate, momentum, weight decay, and batch size are set to
+0.001, 0.9, 0.00001, and 32, respectively. For learning rate
+scheduler, cosine annealing [13] is used.
+We employ two different training strategy, one is 5
+epochs of training with “soft” data augmentation, and the
+other is 7 epochs of training with “hard” data augmentation.
+“Soft” data augmentation includes random cropping and
+scaling. “Hard” data augmentation includes random bright-
+ness shift, random sheer translation, random cropping, and
+scaling.
+When constructing the mini-batches for training, gath-
+ered images are resized to the same size to feed into net-
+works simultaneously for efﬁciency. This mini-batch con-
+struction might cause distortions to the input images, de-
+grading the accuracy of the network. To avoid this, we
+choose mini-batch samples so that they have similar aspect
+ratios, and resize them to a particular size. The size is deter-
+mined by selecting width and height from [352, 384, 448,
+512] depending on their aspect ratio. On the ﬁnal epoch
+of training, the scale of the input images is enlarged and
+all batch normalization layers are freezed. Speciﬁcally, the
+width and height for resizing are chosen from [544, 608,
+704, 800] instead of [352, 384, 448, 512]. This approach is
+beneﬁcial for the network because it enables to exploit more
+detailed spatial information during training.
+Ensemble. In our pipeline, an ensemble is done by con-
+catenating descriptors from different models. We have six
+models in total, and each outputs a descriptor with 512 di-
+mensions; Therefore the concatenated descriptor becomes a
+dimension of 3072. At the inference time, multi-scale rep-
+resentation is used [19]. We resize the input image at three
+scale factors of [0.75, 1.0, 1.25], then feed them to the net-
+work, and ﬁnally average their descriptors.
+4. Retrieval Track
+In this section, we present our pipeline for the Land-
+mark Retrieval Challenge. Following the conventional ap-
+proaches based on deep convolutional neural network [7,
+19], similarity search is conducted by a brute-force eu-
+clidean search with L2-normalized descriptors learned by
+networks. Besides, to improve retrieval results further, we
+propose a discriminative re-ranking method which lever-
+ages the train set.
+4.1. Discriminative Re-ranking
+As described in Section 2, each landmark category in the
+dataset may contain diverse samples, such as outdoor and
+indoor images. These images are extremely hard to identify
+as the same landmark without any context. Thus, these can-
+not be retrieved as positive samples by a euclidean search
+only, because they are visually dissimilar and distant in de-
+scriptor space. To solve this, we devise a discriminative re-
+ranking method exploiting the label information from the
+train set.
+===PAGE 3===
+LB (mAP@100) ROxford (mAP) RParis (mAP)
+Backbone Loss DA Public Private Medium Hard Medium Hard
+FishNet-150 [20] ArcFace [4] soft 28.66 30.76 80.20 65.70 89.56 78.58
+FishNet-150 ArcFace hard 29.17 31.26 80.97 64.37 89.43 78.84
+FishNet-150 CosFace [21] soft 29.04 31.56 82.82 64.82 89.64 79.07
+ResNet-101 [8] ArcFace hard 28.57 31.07 81.18 62.62 88.56 77.63
+SE-ResNeXt-101 [9] ArcFace hard 29.60 31.52 80.11 61.82 90.22 79.57
+SE-ResNeXt-101 CosFace hard 29.42 31.80 81.11 63.14 89.07 76.97
+Ensemble 30.95 33.01 83.42 66.95 91.80 82.98
+Table 2: Performance (mAP [%]) of our models on the leader-board (LB) of Retrieval track (Public/Private), ROxford and
+ROxford using Medium and Hard evaluation protocols [18]. “DA” represents the data augmentation strategy (described in
+Section 3).
+As a ﬁrst step, we predict a landmark-id of each sample
+from the test set and index set following the same procedure
+as in the recognition track (Section 5) before re-ranking. We
+treat the index set samples that are predicted the same land-
+mark of each test set sample as “positive samples”. Like-
+wise, we treat the index set samples that are predicted the
+different landmark of each test sample as “negative sam-
+ples”. Figure 1 illustrates a procedure of our re-ranking
+method performed on actual examples from the dataset.
+Figure 1a shows a query from the test set (in blue) and re-
+trieved samples from the index set by similarity search (in
+green for positive samples and red for negative samples).
+Here, we consider images to the left to be more relevant
+than the ones to the right. Therefore, the right-most pos-
+itive sample is considered less irrelevant than the negative
+sample on its left due to several factors (e.g., occlusion).
+It is desirable to ignore such trivial conditions for retrieval
+landmarks. In Figure 1b, positive samples are moved to the
+left of the negative samples in the ranking. This re-ranking
+step can make results more reliable, becoming less depen-
+dent on those trivial conditions. Finally, we append positive
+samples from the entire index set, which are not retrieved
+by the similarity search, after the re-ranked positive sam-
+ples (Figure 1c). This step enables to retrieve visually dis-
+similar samples to a query by utilizing the label information
+of the train set.
+Our re-ranking system is related to Discriminative Query
+Expansion [1], but our system doesn’t require to train dis-
+criminative models.
+4.2. Results
+We evaluate our models on two landmark retrieval
+benchmarks, ROxford5k and RParis6k [18]. Also, we
+evaluate them on the Google Landmark Retrieval 2019
+challenge. Results are presented in Table 2. We use the
+FAISS library [11], an efﬁcient implementation of euclidean
+search, for all experiments.
+・・・
+(a) A query from the test set (left-most) and original retrieved sam-
+ples from the index set. Samples to the left are considered more
+relevant to the query.
+・・・
+(b) More positive samples are moved to the left of negative sam-
+ples.
+・・・
+(c) Positive samples from the entire index set that were not re-
+trieved by the similarity search are appended after the re-ranked
+positive samples.
+Figure 1: Our re-ranking procedure. “Positive samples”
+represents the samples which predicted same landmark as
+a predicted landmark of a test sample. “Negative samples”
+represents the samples which predicted different landmark
+from a predicted landmark of a test sample. Query images
+are in blue, positive samples are in green and negative sam-
+ples are in red.
+On the Google Landmark Retrieval 2019 challenge,
+training on the clean train set signiﬁcantly boosts our score
+compared to only training on the train set from the v1
+dataset. Without training on the clean train set (only train-
+ing on the train set from the v1 dataset), our best single
+model scores 19.05/20.99 on the public/private set respec-
+===PAGE 4===
+Method Public Private
+Single best model 29.42 31.80
++ Ensemble 6 models 30.95 33.01
++ DBA, QE 31.41 32.81
++ Our Re-ranking 35.69 37.23
+Table 3: Performance of our pipeline on the public set
+and the private set from the retrieval track leader-board.
+mAP@100 [%] is used for evaluation.
+tively. We also tried database-aside feature augmentation
+(DBA) [1], alpha-Query expansion (QE) [19], Yang’s dif-
+fusion [22] and Graph traversal [2], but their performance
+improvement were limited.
+Table 3 shows the performance improvement by our en-
+semble model and re-ranking method. Without any re-
+ranking method, such as our discriminative re-ranking, the
+performance of our ensemble model is equivalent to 3rd
+place on the Landmark Retrieval 2019 challenge.
+5. Recognition Track
+In this section, we present our pipeline for the Landmark
+Recognition Challenge. Our pipeline consists of three steps:
+euclidean search of image representation, soft-voting, and
+post-processing.
+The ﬁrst step is to ﬁnd the top- k neighborhoods in the
+train set by a brute-force euclidean search. Secondly, the
+label of the given query is estimated by the majority vote of
+soft-voting based on the sum of cosine similarity between
+the neighboring training image and the query. The sum of
+cosine similarity is used as a conﬁdence score. Finally, we
+suppress the inﬂuence of distractors by a heuristic approach.
+5.1. Soft-voting with spatial veriﬁcation
+To make the score of similarity more robust, we used
+RANSAC and inlier-based methods for scoring conﬁdence.
+They are widely used in retrieval methods as a post-
+processing step to reduce false positives.
+Let us have a set of q’s neighbors in image representa-
+tion Nl(q), where its members are assigned to the label l.
+Let R(xi, xj) be the inlier-count between two image repre-
+sentation xi and xj in RANSAC. For a given image repre-
+sentation of query q, we estimate its label y(q) as follows:
+y(q) = argmax
+l
+sl,
+sl =
+∑
+i∈Nl(q)
+(1 −||xi −q||2) + min(t, R(xi, q))/t,
+where t is the threshold parameter to verify the matching.
+We set t = 70in our experiment. We used 3 nearest neigh-
+bors in descriptor space for soft-voting.
+Method Public Private
+Signle best model 0.1872 0.2079
++ Spatial veriﬁcation [17] 0.2911 0.3373
++ Ensemble 6 models 0.2966 0.3513
++ Post-processing 0.3066 0.3630
+Table 4: Performance of our pipeline on the public set and
+the private set from the recognition track leader-board. GAP
+is used for evaluation.
+5.2. Post-processing for distractor
+The metric of the recognition track, Global Average Pre-
+cision (GAP) [16], penalizes if non-landmark images (dis-
+tractors) are predicted with higher conﬁdence score than
+landmark images. Hence, it is essential to suppress the pre-
+diction conﬁdence score of these distractors.
+We observed that categories frequently predicted in the
+test set are likely non-landmark (e.g., ﬂowers, portraits, and
+airplanes). From this observation, we treat categories that
+appear more frequently than 30 times in the test set as non-
+landmark categories. Each conﬁdence score of these cate-
+gories is replaced with multiplying their frequency by -1 to
+suppress them.
+5.3. Results
+We show the results of our pipeline in Table 4. Both
+cases with and without spatial veriﬁcation were evaluated.
+The GAP score is signiﬁcantly improved by the ensemble
+and spatial veriﬁcation. Our post-processing step also helps
+to improve the evaluation score. In Landmark Recognition
+2019 challenge, our pipeline won the 3rd place 4.
+6. Conclusion
+In this paper, we presented a large-scale landmark re-
+trieval and recognition system by team smlyaka. Our ex-
+perimental results show that our automated data cleaning
+and discriminative re-ranking play an important role in the
+noisy and diverse dataset.
+Acknowledgements
+Computational resource of AI Bridging Cloud Infras-
+tructure (ABCI) provided by National Institute of Advanced
+Industrial Science and Technology (AIST) was used. We
+would like to thank Erica Kido Shimomoto for reviewing of
+our paper.
+4The best score described in Table 4 is equivalent to 2nd place in Land-
+mark Recognition 2019 challenge. Our ﬁnal submission added DBA step
+and it degraded our best score.
+===PAGE 5===
+References
+[1] R. Arandjelovic and A. Zisserman. Three things everyone
+should know to improve object retrieval. In CVPR, pages
+2911–2918, 2012. 3
+[2] C. Chang, G. Yu, C. Liu, and M. V olkovs. Explore-exploit
+graph traversal for image retrieval. In CVPR, 2019. 4
+[3] J. Deng, W. Dong, R. Socher, L.-J. Li, K. Li, and L. Fei-
+Fei. Imagenet: A large-scale hierarchical image database. In
+CVPR, pages 248–255, 2009. 2
+[4] J. Deng, J. Guo, and S. Zafeiriou. Arcface: Additive angular
+margin loss for deep face recognition. arXiv:1801.07698,
+2018. 1, 2, 3
+[5] M. A. Fischler and R. C. Bolles. Random sample consen-
+sus: A paradigm for model ﬁtting with applications to im-
+age analysis and automated cartography. Commun. ACM,
+24(6):381–395, June 1981. 2
+[6] Y . Gao, O. Beijbom, N. Zhang, and T. Darrell. Compact
+bilinear pooling. In CVPR, pages 317–326, 2016. 2
+[7] A. Gordo, J. Almaz ´an, J. Revaud, and D. Larlus. End-to-end
+learning of deep visual representations for image retrieval.
+IJCV, 124(2):237–254, 2017. 1, 2
+[8] K. He, X. Zhang, S. Ren, and J. Sun. Deep residual learning
+for image recognition. In CVPR, pages 770–778, 2016. 2, 3
+[9] J. Hu, L. Shen, and G. Sun. Squeeze-and-excitation net-
+works. In CVPR, pages 7132–7141, 2018. 2, 3
+[10] S. Ioffe and C. Szegedy. Batch normalization: Accelerating
+deep network training by reducing internal covariate shift. In
+ICML, pages 448–456, 2015. 2
+[11] J. Johnson, M. Douze, and H. J ´egou. Billion-scale similarity
+search with gpus. arXiv preprint arXiv:1702.08734, 2017. 3
+[12] Z. Lin, Z. Yang, F. Huang, and J. Chen. Regional maximum
+activations of convolutions with attention for cross-domain
+beauty and personal care product retrieval. In ACMMM,
+pages 2073–2077, 2018. 2
+[13] I. Loshchilov and F. Hutter. SGDR: stochastic gradient de-
+scent with warm restarts. In ICLR, 2017. 2
+[14] H. Noh, A. Araujo, J. Sim, T. Weyand, and B. Han. Large-
+scale image retrieval with attentive deep local features. In
+ICCV, pages 3476–3485, 2017. 1, 2
+[15] A. Paszke, S. Gross, and A. Lerer. Automatic differentiation
+in pytorch. In NIPS Autodiff Workshop, 2017. 2
+[16] F. Perronnin, Y . Liu, and J.-M. Renders. A family of contex-
+tual measures of similarity between distributions with appli-
+cation to image retrieval. In CVPR, 2009. 4
+[17] J. Philbin, O. Chum, M. Isard, J. Sivic, and A. Zisser-
+man. Object retrieval with large vocabularies and fast spatial
+matching. In CVPR, 2007. 1, 4
+[18] F. Radenovi ´c, A. Iscen, G. Tolias, Y . Avrithis, and O. Chum.
+Revisiting oxford and paris: Large-scale image retrieval
+benchmarking. In CVPR, 2018. 3
+[19] F. Radenovic, G. Tolias, and O. Chum. Fine-tuning cnn im-
+age retrieval with no human annotation. TPAMI, 2018. 1, 2,
+3
+[20] S. Sun, J. Pang, J. Shi, S. Yi, and W. Ouyang. Fishnet: A ver-
+satile backbone for image, region, and pixel level prediction.
+In NeurIPS, pages 762–772, 2018. 2, 3
+[21] H. Wang, Y . Wang, Z. Zhou, X. Ji, D. Gong, J. Zhou, Z. Li,
+and W. Liu. Cosface: Large margin cosine loss for deep face
+recognition. In CVPR, pages 5265–5274, 2018. 1, 2, 3
+[22] F. Yang, R. Hinami, Y . Matsui, S. Ly, and S. Satoh. Efﬁcient
+image retrieval via decoupling diffusion into online and of-
+ﬂine processing. In AAAI, 2019. 4

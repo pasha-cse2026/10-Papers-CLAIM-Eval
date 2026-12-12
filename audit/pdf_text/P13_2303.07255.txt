@@ -1,0 +1,2828 @@
+===PAGE 1===
+Isogeometric C1 mortar method
+A. Benvenuti
+Dipartimento di Matematica “F. Casorati”,Universit` a di Pavia, Via A. Ferrata 1
+Pavia, 27100, Italy
+bnvndr@gmail.com
+G. Loli
+Dipartimento di Matematica “F. Casorati”,Universit` a di Pavia, Via A. Ferrata 1
+Pavia, 27100, Italy
+gabriele.loli@unipv.it
+G. Sangalli
+Dipartimento di Matematica “F. Casorati”,Universit` a di Pavia, Via A. Ferrata 1
+Pavia, 27100, Italy
+giancarlo.sangalli@unipv.it
+T. Takacs
+Johann Radon Institute for Computational and Applied Mathematics, Austrian Academy of
+Sciences, Altenberger Str. 69
+Linz, 4040, Austria
+thomas.takacs@ricam.oeaw.ac.at
+We present an isogeometric mortar method for the discretization of the biharmonic
+equation posed on multi-patch domains. We assume only C0-conformity at interfaces
+and employ a mortar approach to weakly enforce C1-continuity across patch interfaces.
+Discrete inf-sup stability is ensured by selecting a Lagrange multiplier space consisting of
+splines of degree reduced by two compared to the primal space, with increased smooth-
+ness or merged elements near vertices. We prove optimal a priori error estimates and
+confirm the theoretical findings with a series of numerical experiments.
+Keywords: Isogeometric analysis; splines; multi-patch; mortar method; fourth-order
+PDEs; biharmonic equation.
+1. Introduction
+Isogeometric Analysis (IgA) is a computational framework for the discretization of
+Partial Differential Equations (PDEs), introduced in Ref. [20], that aims to unify
+Finite Element Analysis (FEA) and Computer-Aided Design (CAD). In IgA, the
+same functions, such as B-splines and Non-Uniform Rational B-Splines (NURBS),
+are employed for both the geometric representation of the computational domain
+and the numerical approximation of PDE solutions. The use of smooth splines for
+1
+arXiv:2303.07255v4  [math.NA]  6 Sep 2026
+===PAGE 2===
+2 A. Benvenuti, G. Loli, G. Sangalli, T. Takacs
+PDE discretization offers several advantages: high-continuity splines can deliver
+greater accuracy per degree of freedom compared to C0 piecewise polynomials,
+see Refs. [12,26,50], and they enable the direct approximation of higher-order PDEs,
+such as the Kirchhoff–Love plate and shell models, cf. Refs. [6, 7, 42, 43, 45, 49],
+the Cahn–Hilliard equation, cf. Ref. [29], the Navier–Stokes–Korteweg equation,
+cf. Ref. [30], and the approximation of the Optimal Transport solution, cf. Ref. [47].
+In practical applications, complex geometries are typically described by multiple
+patches rather than a single global parametrization. While high-order continuity is
+naturally achieved within each patch, enforcing strong coupling across patch in-
+terfaces in a multi-patch setting requires careful treatment, see Refs. [17, 27, 28,
+32, 33, 38, 40, 41, 58]. Recently, approximation error bounds for strongly coupled
+discretizations over so called analysis-suitable G1 multi-patch parameterizations
+from Ref. [17] were developed in Ref. [34]. Alternatives to strong coupling include
+non-conforming discretizations or the use of Nitsche’s method to address disconti-
+nuities of normal derivatives across interfaces, as in Refs. [4,57,58], though these
+approaches require appropriate regularization parameters. Alternatively, one can
+employ discretizations where normal discontinuities are minimized by construction,
+as in Refs. [52,54]. A widely adopted technique for coupling subdomains is the mor-
+tar method, cf. Refs. [8–10], which weakly enforces continuity constraints across
+interfaces via Lagrange multipliers. The choice of the multiplier space is crucial, as
+it must provide sufficient approximation properties and satisfy the inf-sup stability
+condition. In the isogeometric context, mortar methods have been extensively in-
+vestigated; see, e.g., Refs. [1,3,13,15,18,19,22–25,35,36,48,55]. Related concepts
+are hybrid formulations, as in Ref. [37], and the IETI method for patch coupling,
+as in Ref. [39].
+In particular, the weak imposition of C0-continuity along multi-patch interfaces
+within the isogeometric mortar framework is studied in Ref. [13]. For a primal
+isogeometric space of degree p, several choices for the multiplier space, of degrees
+p, p ´1, and p ´2, are considered. The p{p ´1 pairing is found to be numerically
+unstable, while the p{p pairing, though stable, requires special boundary modifi-
+cations (such as degree reduction near vertices) to avoid instabilities. In contrast,
+the p{p ´2 pairing is theoretically proven to be stable. Although this pairing is
+expected to yield suboptimal convergence rates, numerical experiments for certain
+parametrizations indicate improved convergence behavior beyond the theoretical
+predictions.
+Alternative choices for the multiplier space, analytically proven to satisfy the
+inf-sup condition, are explored in Ref. [24]. Additionally, an isogeometric mortar
+coupling method designed to ensure tangential continuity in the discretization of
+the Maxwell eigenvalue problem is analyzed in Ref. [14], where theoretical stabil-
+ity is established for multiplier spaces of degree p ´1 and numerical stability is
+demonstrated for degrees p ´k with odd k.
+While previous works have primarily addressed the enforcement of weak C0-
+continuity, this paper focuses on the imposition of weak C1-continuity constraints
+===PAGE 3===
+Isogeometric C1 mortar method 3
+across patch interfaces in C0-conforming multi-patch domains. As a model problem,
+we consider the two-dimensional biharmonic equation. We adopt thep{p´2 pairing
+for the primal and Lagrange multiplier spaces, following Ref. [13]. While the the-
+ory in Ref. [13] yields suboptimal convergence rates for second order PDEs for this
+pairing, it is a suitable choice for fourth order PDEs, where the expected optimal
+rate in the energy norm, i.e., H2, with respect to the mesh size h is Ophp´1q, which
+balances correctly with the required approximation properties of the Lagrange mul-
+tiplier space. To ensure the correct dimension of the multiplier space and guarantee
+stability, we introduce a smoothing procedure near vertices: for splines of maximum
+smoothness, we coarsen the mesh by merging the first two and last two elements;
+otherwise, we increase the smoothness at the first and last knots by one.
+The structure of the paper is as follows. Section 2 introduces the model problem
+and its variational mortar formulation. Section 3 recalls basic notions of B-splines
+and isogeometric spaces, particularly those used for discretizing the model problem.
+Sections 4 and 5 present approximation results for the global unconstrained space
+and the weakly C1 space (the mortar kernel), respectively. Section 6 provides an
+a priori error estimate, based on the assumption that a discrete inf-sup condition
+holds. This central question is addressed in Section 7, where we introduce a suitable
+multiplier space that satisfies the discrete inf-sup condition. Section 8 presents nu-
+merical results that assess the effectiveness of the proposed method and demonstrate
+its optimal approximation properties. Finally, Section 9 draws the main conclusions
+and provides an outlook towards possible extensions of the theory.
+2. Model problem and mortar formulation
+In the following we introduce the model problem that we consider throughout the
+paper and present the multi-patch setting over which we will then define the mortar
+formulation of the model problem.
+2.1. Model problem
+Let Ω ĂR2 be a bounded connected domain with a piecewise polynomial boundary.
+We consider the following fourth-order elliptic problem with homogeneous boundary
+conditions:
+$
+’&
+’%
+∆2u “f in Ω,
+u “0 on BΩ,
+Bnu “0 on BΩ,
+(2.1)
+where f PH´2pΩq. Here Bn denotes the normal derivative.
+Remark 2.1. This homogeneous framework can directly account for non-
+homogeneous boundary data via a standard lifting technique. Let ˆu be the solution
+===PAGE 4===
+4 A. Benvenuti, G. Loli, G. Sangalli, T. Takacs
+to the non-homogeneous problem:
+$
+’&
+’%
+∆2ˆu “ ˆf in Ω,
+ˆu “g0 on BΩ,
+Bnˆu “g1 on BΩ,
+where ˆf P H´2pΩq, and g0, g1 are given boundary data. Assuming there exists
+a lifting function ¯u P H2pΩq that satisfies the boundary conditions ¯ u “ g0 and
+Bn¯u “g1 on BΩ, we can define the homogeneous variable as u :“ˆu ´¯u.
+By linearity, u satisfies the reference problem (2.1) with the modified source
+term f “ ˆf ´∆2¯u PH´2pΩq.
+A possible variational formulation of (2.1) is: Find u PH2
+0 pΩqsuch that
+ż
+Ω
+∇p∇uq: ∇p∇vqdx “xf, vyH´1ˆH1
+0
+, @v PH2
+0 pΩq, (2.2)
+where ∇p∇p¨qqdenotes the Hessian and H2
+0 pΩqdenotes the Sobolev space of func-
+tions in L2pΩqwith second derivatives in L2pΩqand null traces and normal deriva-
+tives on the boundary BΩ. In (2.2), we assume the datum f is more regular than
+what is necessary, that is we assume f PH´1pΩq“p H1
+0 pΩqq1. The bilinear form in
+(2.2) results from integration by parts and from the equivalence
+ż
+Ω
+pBxBxwqpByByvqdx “
+ż
+Ω
+pBxBywqpBxByvqdx
+which holds for anyw, vPH2
+0 pΩq. Here Bx and By denote the derivatives in directions
+x and y, respectively, where x “px, yq.
+2.2. Multi-patch segmentation
+The mortar method applies to a decomposition of the domain Ω into non-
+overlapping subdomains, which are commonly referred to as patches in the context
+of isogeometric analysis. Thus, we consider a family of open sets tΩkukPIΩ, edges
+(open line segments) tΓℓuℓPIΓ, and vertices tViuiPIV
+, such that
+Ω “
+ď
+kPIΩ
+Ωk Y
+ď
+ℓPIΓ
+Γℓ Y
+ď
+iPIV
+Vi,
+where IΩ, IΓ, and IV denote finite sets of patch, edge, and vertex indices, respec-
+tively.
+Assumption 2.1. We assume that
+Ωk XΩk1 “H, @k, k1 PIΩ, k‰k1,
+and the patch segmentation has no hanging nodes; thus, for k ‰k1, the set Ωk XΩk1
+is either empty, a vertex, or exactly one edge and two vertices.
+===PAGE 5===
+Isogeometric C1 mortar method 5
+Let IΣ ĂIΓ denote the index set of all interior edges, i.e., ℓ PIΣ if and only
+if Γℓ ĂΩ. The skeleton Σ, representing the union of all interior edges, is defined as
+Σ :“
+ď
+ℓPIΣ
+Γℓ,
+where
+Σ “
+ď
+kPIΩ
+BΩkzBΩ.
+For each interface Γℓ, with ℓ PIΣ, there exists a pair of indices k, k1 PIΩ such that
+Γℓ “BΩk XBΩk1.
+Moreover, we assign arbitrarily an ordering to the patch indices with tk, k1u “
+tppℓq, spℓqu, referring to Ω ppℓq as the primary patch of Γℓ and to Ω spℓq as the sec-
+ondary patch. Analogous to the normal at the domain boundary, we denote by n
+the outward unit normal vector to Γℓ from the primary side, and by Bnp¨q:“n¨∇p¨q
+the outer normal derivative on Γ ℓ along n.
+2.3. Mortar formulation
+We define the continuous mortar formulation for a space that is globally only H1,
+patch-wise H2 and where all normal jumps vanish at all vertices. Thus, the space
+is formally defined as
+X :“
+$
+’’&
+’’%
+v PH1pΩq
+ˇˇˇˇˇˇˇˇ
+v|Ωk PH2pΩkq, @k PIΩ,
+v “Bnv “0, on BΩ,
+JBnvKΓℓ PH
+1{2
+00 pΓℓq, @ℓ PIΣ
+,
+//.
+//-
+,
+where J¨KΓℓ denotes the jump, defined as the trace from the secondary side spℓq
+minus the trace from the primary side ppℓq. The space X is equipped with the
+norm
+∥v∥2
+X :“
+ÿ
+kPIΩ
+∥v∥2
+H2pΩkq`
+ÿ
+ℓPIΣ
+∥JBnvKΓℓ∥2
+H
+1{2
+00 pΓℓq
+. (2.3)
+The continuous Lagrange multiplier space is defined as
+M :“
+ź
+ℓPIΣ
+H
+´1{2
+pΓℓq.
+We introduce the continuous bilinear form on X ˆX
+apu, vq:“
+ÿ
+kPIΩ
+ż
+Ωk
+∇p∇uq: ∇p∇vqdx,
+and the continuous bilinear form on X ˆM
+bpv, µq:“
+ÿ
+ℓPIΣ
+ż
+Γℓ
+µJBnvKΓℓ dσ,
+===PAGE 6===
+6 A. Benvenuti, G. Loli, G. Sangalli, T. Takacs
+which induces the linear continuous operator B : X ÑM1, defined as
+xBv, µyM1ˆM “bpv, µq, @v PX, @µ PM.
+The following characterization holds:
+H2
+0 pΩq“t v PX : bpv, µq“ 0, @µ PM u“ kerB. (2.4)
+Lemma 2.1. The seminorm |v|H2pΩq “ ∥∇p∇vq∥L2pΩq is a norm on H2
+0 pΩq. In
+particular, there exists a constant C ą0 such that for all v PH2
+0 pΩq we have
+∥v∥H2pΩq ďC|v|H2pΩq.
+Proof. For the proof we refer to Ref. [44], Chapitre III, Lemme 11.1.
+We can now introduce the mortar variational formulation, that is the saddle
+point problem: Find pu, λqP X ˆM such that
+#
+apu, vq` bpv, λq“x f, vyH´1ˆH1
+0
+@v PX
+bpu, µq“ 0 @µ PM.
+(2.5)
+The well posedness of (2.5) is guaranteed by Ref. [11], Theorem 4.2.1 and
+Lemma 2.1. Furthermore, if pu, λqP X ˆM is the solution of problem (2.5), then
+u PH2
+0 pΩqthanks to (2.4) and then is the solution of problem (2.2).
+3. Preliminaries
+In this paper, we denote by C a positive constant which may vary with each occur-
+rence but remains independent of the mesh size h.
+3.1. B-splines
+In the following, we provide an overview of B-splines, introducing the necessary
+notation and fundamental concepts. For a comprehensive exposition, we refer the
+reader to Refs. [5,20,51].
+Given a positive integer p, a p-open knot vector Ξ is defined as a non-decreasing
+sequence of real numbers:
+0 “ξ1 “. . .“ξp`1 ăξp`2 ď. . .ďξn ăξn`1 “. . .“ξn`p`1 “1,
+The breakpoint vector associated to Ξ, defined as
+Z “pζ1, . . . , ζnZq, with 0 “ζ1 ă¨¨¨ă ζnZ “1,
+collects the knots without repetition. For any breakpoint ζj P Z, we denote by
+mj its multiplicity in Ξ. The B-spline basis functions of degree p on Ξ are defined
+===PAGE 7===
+Isogeometric C1 mortar method 7
+recursively using the Cox–de Boor formula . For 1 ďi ďn, the basis functions are
+given by:
+Bi,0ppxq“
+#
+1 if ξi ďpx ăξi`1,
+0 otherwise,
+Bi,pppxq“ px ´ξi
+ξi`p ´ξi
+Bi,p´1ppxq` ξi`p`1 ´px
+ξi`p`1 ´ξi`1
+Bi`1,p´1ppxq, p ě1,
+where any division by zero is defined to yield a coefficient of zero. These func-
+tions span the space of piecewise polynomials of degree p, with p ´mj continuous
+derivatives at the breakpoints ζj:
+SppΞq:“spantBi,pun
+i“1.
+Assumption 3.1. We assume that the spline space SppΞq is globally at least C1-
+continuous. Specifically, we require p ě2 and mj ďp ´1 for j “2, . . . , nZ ´1.
+Given a bi-degree p “pp, pqand two open knot vectors Ξ 1 and Ξ2, the tensor-
+product B-spline basis is defined as
+BppΞq:“t pBi,pppxq“ pBi1,pppx1qpBi2,pppx2q, px Pp0, 1q2u,
+where the corresponding spline space they span is given by
+Sp “SppΞ1, Ξ2q:“SppΞ1qb SppΞ2q“ spanpBppΞqq.
+While it is possible to define spline spaces of different degree in different directions,
+this straight-forward extension would further complicate the presentation of our
+results. Thus we restrict ourselves to the case of equal degrees in all directions and
+at all patches. The breakpoints pZ1, Z2qassociated with the knot vectors pΞ1, Ξ2q
+define a meshQh on pΩ, which partitions the parametric domain into two-dimensional
+elements:
+Qh “QhpZ1, Z2q:“tQ “pζ1
+i , ζ1
+i`1qˆp ζ2
+j , ζ2
+j`1q: 1 ďi ănZ1, 1 ďj ănZ2u. (3.1)
+The global mesh size h is defined as
+h :“ max
+1ďdď2
+1ďiănZd
+hd
+i ,
+where hd
+i :“ζd
+i`1 ´ζd
+i and ζd
+i represents the i-th breakpoint in Zd.
+Assumption 3.2. We assume that the knot vectors are quasi-uniform. Specifically,
+there exists a constant α ą0, independent of h, such that
+αh ďhd
+i , for 1 ďi ănZd and d “1, 2.
+===PAGE 8===
+8 A. Benvenuti, G. Loli, G. Sangalli, T. Takacs
+3.2. Multi-patch isogeometric discretization
+We consider a standard C0-conforming isogeometric multi-patch discretization.
+Each subdomain Ω k is defined as the image of the parametric domain pΩ “p0, 1q2
+under a spline geometry mapping Fk : pΩ ÑΩk.
+Assumption 3.3. We assume that Fk P Sp
+k ˆSp
+k , satisfies the uniform regularity
+condition: there exists a constant γ ą0 such that
+det p∇Fkppxqqě γ, @px PpΩ.
+Here, Sp
+k “ SppΞk
+1, Ξk
+2q is a spline space of fixed degree p, with (potentially
+distinct) quasi-uniform knot vectors in each parametric direction.
+The isogeometric discretization of the patch-local primal space on Ω k is defined as
+Xk,h :“
+␣
+v PH2pΩkq: v ˝Fk PSp
+k and v “Bnv “0 on BΩ XBΩk
+(
+. (3.2)
+To simplify the notation, we assume that the spline degree p is the same in every
+direction and across all patches. To construct a global space, we assume that the
+spaces are C0-conforming, as outlined below:
+Assumption 3.4. We assume that, for all ℓ PIΣ, the trace spaces on Γ ℓ are equal,
+i.e., Xppℓq,h|Γℓ “Xspℓq,h|Γℓ.
+This assumption implies that the knot vectors along the interface for the spline
+spaces of the two adjacent patches must be matching. We denote by IV,k the set
+of indices corresponding to the four vertices of the patch Ω k. The vertices in the
+parametric domain pΩ are denoted by pVi,k :“F´1
+k pViq, or simply pVi “ pVi,k when k
+is fixed.
+On the global domain Ω, we define the space of globally C0-continuous isogeometric
+functions that are C2-continuous at the vertices of the decomposition as
+Xh :“
+␣
+v PH1pΩq: v|Ωk PXk,h, @k PIΩ, and v PC2pViq, @i PIV
+(
+. (3.3)
+Proposition 3.1. The inclusion Xh ĂX holds.
+Proof. Let v PXh. By Assumption 3.1, we have JBnvKΓℓ PC0pΓℓq. Additionally,
+since v PC2pViqfor all i PIV, it follows that JBnvKΓℓ vanishes at the endpoints of
+Γℓ. Consequently, JBnvKΓℓ PH1{2
+00 pΓℓq, which implies v PX.
+Let Mh :“ś
+ℓPIΣ
+Mℓ denote a finite-dimensional subspace of M supported on
+Γℓ, that will be specified in Section 7. We define the mortar kernel as
+Vh :“t vh PXh : bpvh, µhq“ 0, @µh PMh u. (3.4)
+Here, Vh represents the isogeometric space with weak C1-continuity, which depends
+on Mh. With this framework, we can formulate the weak form of the model prob-
+lem as a saddle-point problem incorporating C1-mortar constraints along Σ: Find
+===PAGE 9===
+Isogeometric C1 mortar method 9
+puh, λhqP Xh ˆMh such that
+#
+apuh, vhq` bpvh, λhq“x f, vhyH´1ˆH1
+0
+, @vh PXh,
+bpuh, µhq“ 0, @µh PMh.
+(3.5)
+4. Approximation properties of Xh
+In this section we provide approximation error bounds for the globally C0 multi-
+patch isogeometric space Xh. We first define patchwise projectors on the parametric
+and physical domain and show their approximation properties, which then yield the
+approximation properties of the multi-patch projector.
+4.1. Approximation properties on the parametric domain
+For s ą3, the following Sobolev compact embedding holds (see Ref. [2], Theorem
+6.2):
+HsppΩqĂ C2
+´
+pΩ
+¯
+.
+Given an integer s ě 0, the bent Sobolev space of order s, denoted by HsppΩq,
+consists of functions that belong to HspQq for every element Q in the mesh Qh
+introduced in (3.1), and exhibit matching traces at interelement interfaces, up to
+mintp ´m, s´1u-order derivatives, where m represents the multiplicity of the
+knot separating two neighboring elements. The seminorms and norms of HsppΩqare
+defined as follows:
+|v|2
+HippΩq :“
+ÿ
+QPQh
+|v|2
+HipQq, 0 ďi ďs,
+∥v∥2
+HsppΩq :“
+sÿ
+i“0
+|v|2
+HippΩq.
+Bent Sobolev spaces on parts of the parameter domain pΩ as well as on the physical
+domain Ω are constructed analogously. For further details, see Ref. [5].
+Proposition 4.1. Let BppΞkq“t pBi,p, p1, 1qď i ďpn1, n2qube the tensor-product
+B-spline basis of the spline space Sp
+k . Then there exists a dual basis tΛi, p1, 1qď i ď
+pn1, n2qu, which satisfies
+|Λpi1,i2qppvq| ďCh´1∥pv∥L2pS1
+i1ˆS2
+i2q, p2, 2qďp i1, i2qďp n1, n2q´p 1, 1q,
+|Λpi1,1qppvq| ďCh´1{2
+∥pv∥L2pS1
+i1ˆt0uq, 2 ďi1 ďn1 ´1,
+|Λpi1,n2qppvq| ďCh´1{2
+∥pv∥L2pS1
+i1ˆt1uq, 2 ďi1 ďn1 ´1, (4.1)
+|Λp1,i2qppvq| ďCh´1{2
+∥pv∥L2pt0uˆS2
+i2q, 2 ďi2 ďn2 ´1,
+|Λpn1,i2qppvq| ďCh´1{2
+∥pv∥L2pt1uˆS2
+i2q, 2 ďi2 ďn2 ´1,
+===PAGE 10===
+10 A. Benvenuti, G. Loli, G. Sangalli, T. Takacs
+and
+|Λp1,1qppvq| “|pvp0, 0q|, |Λp1,n2qppvq| “|pvp0, 1q|,
+|Λpn1,1qppvq| “|pvp1, 0q|, |Λpn1,n2qppvq| “|pvp1, 1q|,
+where Sδ
+i “supp pBδ
+i,p are the supports of the univariate B-splines in direction δ P
+t1, 2u.
+Proof. We define a dual basis tΛδ
+i u1ďiďnδ for the univariate B-splines in direction
+δ, where Λ δ
+1ppvq“ pvp0q, Λδ
+nδ ppvq“ pvp1qand Λδ
+i ppvqfor 2 ďi ďnδ ´1 are defined as
+in Ref. [51], Theorem 4.41, which states
+|Λδ
+i pfq| ďCh´1{2
+∥f∥L2pSδ
+i q.
+By defining Λpi1,i2q “Λ1
+i1 bΛ2
+i2, the bounds follow directly from Ref. [51], Theorem
+4.41, and the fact that |Λδ
+1pfq| “|fp0q| and |Λδ
+nδ pfq| “|fp1q|. This completes the
+proof.
+See Figure 1 for a visualization of the dual basis defined in Proposition 4.1. To
+p1, 1q
+p1, n2q
+pn1, 1q
+pn1, n2q
+(a) Index sets for Λ pi1,i2q
+p1, 1q
+p1, n2q
+pn1, 1q
+pn1, n2q
+(b) Index sets for rΛpi1,i2q
+Figure 1: The dual functionals Λ pi1,i2q appearing in Proposition 4.1 and rΛpi1,i2q ap-
+pearing in the proof of Proposition 4.2 have a different support depending on i1, i2.
+For the indices in black and red, the supports are those of the corresponding basis
+functions. For the blue indices the supports are proper intervals of the boundary
+edges BpΩ. For the indices depicted in green and cyan, the supports of the dual func-
+tionals are the corresponding vertices, where values (green) and up to second order
+derivatives (cyan), respectively, are interpolated.
+prove error bounds we require suitable trace estimates.
+===PAGE 11===
+Isogeometric C1 mortar method 11
+Lemma 4.1. Let B ĂR2 be a box with dimensions that are Ophq. We then have
+for all edges Γ ĂBB and for all f PH1pBq
+∥f∥L2pΓq ďC
+´
+h´1{2
+∥f∥L2pBq`h
+1{2
+|f|H1pBq
+¯
+. (4.2)
+Moreover, for all vertices x of B and for all f PH2pBqwe have
+|fpxq| ďC
+`
+h´1∥f∥L2pBq`|f|H1pBq`h|f|H2pBq
+˘
+. (4.3)
+Proof. Let us consider a linear parametrization T : r0, 1s2 Ñ B of B, i.e.
+Tpr0, 1s2q“ B. Thanks to a scaling argument, we have
+∥f∥L2pΓq ďCh
+1{2
+∥f ˝T∥L2pT´1pΓqq ďCh
+1{2
+∥f ˝T∥H1pr0,1s2q
+“Ch
+1{2
+`
+∥f ˝T∥L2pr0,1s2q`|f ˝T|H1pr0,1s2q
+˘
+ďCh
+1{2
+`
+h´1∥f∥L2pBq`|f|H1pBq
+˘
+“C
+´
+h´1{2
+∥f∥L2pBq`h
+1{2
+|f|H1pBq
+¯
+and, for x “TpˆxqPB Γ,
+|fpxq| “|fpTpˆxqq| ďC
+`
+∥f ˝T∥L2pT´1pΓqq`|f ˝T|H1pT´1pΓqq
+˘
+ďC
+`
+∥f ˝T∥L2pT´1pBqq`|f ˝T|H1pT´1pBqq`|f ˝T|H2pT´1pBqq
+˘
+ďC
+`
+h´1∥f∥L2pBq`|f|H1pBq`h|f|H2pBq
+˘
+.
+This completes the proof.
+We can now define a projector onto the tensor-product spline space which in-
+terpolates up to second order derivatives at all vertices and satisfies suitable local
+approximation error bounds.
+Proposition 4.2. Let m and t be integers such that 0 ď t ď m ď p `1. There
+exists an operator pΠk,h : H4ppΩqÑ Sp
+k such that
+pΠk,hpvh “pvh, @pvh PSp
+k ,
+and for all ι PIV,k we have
+ppΠk,hpvqp pVιq“ pvp pVιq,
+∇ppΠk,hpvqp pVιq“ ∇pvp pVιq,
+∇p∇ppΠk,hpvqqp pVιq“ ∇p∇pvqp pVιq,
+(4.4)
+for all pv PH4ppΩq. Furthermore, for s “maxp4, mqand for all pv PHsppΩq, we have
+pv ´pΠk,hpv
+
+HtppΩq
+ďC hm´t∥pv∥HsppΩq. (4.5)
+Proof. The operator pΠk,h is defined as
+pΠk,hpv “
+n1ÿ
+i1“1
+n2ÿ
+i2“1
+rΛippvqpBi,p, (4.6)
+===PAGE 12===
+12 A. Benvenuti, G. Loli, G. Sangalli, T. Takacs
+using a modified version rΛi of the dual basis Λ i introduced in Proposition 4.1. Let
+Iv :“tp 1, 1q, pn1, 1q, p1, n2q, pn1, n2qu and let
+IC :“t i “pi1, i2qP I : |ι1 ´i1| `|ι2 ´i2| ď2, for some pι1, ι2qP Iv u.
+This index set corresponds to exactly those functions where at least one of the up
+to second order derivatives at the corners is non-zero. For all i PIzIC, we define
+rΛi as
+rΛi :“Λi.
+For all i PIC, the functionals rΛi are defined to fit the following constraints
+pΠk,hpvp pVιq“ pvp pVιq, BpxBpx pΠk,hpvp pVιq“B pxBpxpvp pVιq
+Bpx pΠk,hpvp pVιq“B pxpvp pVιq B pxBpy pΠk,hpvp pVιq“B pxBpypvp pVιq (4.7)
+Bpy pΠk,hpvp pVιq“B pypvp pVιq B pyBpy pΠk,hpvp pVιq“B pyBpypvp pVιq,
+for all ι PIV,k.
+It is easy to see that (4.7) is a well-posed interpolation problem that determines
+rΛi for all i PIC. In particular, for pVι “p0, 0qand
+␣rΛi
+(
+i1`i2ď4, we obtain
+»
+———————————–
+1 0 0 0 0 0
+´1 1 0 0 0 0
+´1 0 1 0 0 0
+c1 ´1 ´c1 0 1 0 0
+1 ´1 ´1 0 1 0
+c2 0 ´1 ´c2 0 0 1
+fi
+ffiffiffiffiffiffiffiffiffiffiffifl
+»
+———————————–
+rΛp1,1q
+rΛp2,1q
+rΛp1,2q
+rΛp3,1q
+rΛp2,2q
+rΛp1,3q
+fi
+ffiffiffiffiffiffiffiffiffiffiffifl
+“
+»
+———————————–
+pvp0, 0q
+h1,1
+p1
+Bpxpvp0, 0q
+h2,1
+p2
+Bpypvp0, 0q
+ph1,1q2c1
+p1pp1´1qBpxBpxpvp0, 0q
+h1,1h2,1
+p1p2
+BpxBpypvp0, 0q
+ph2,1q2c2
+p2pp2´1qBpyBpypvp0, 0q
+fi
+ffiffiffiffiffiffiffiffiffiffiffifl
+, (4.8)
+with ck :“ hk,1`hk,2
+hk,1
+if the first knot in direction k is a single knot, otherwise ck :“1.
+In the above system the matrix is non-singular, since it is lower-triangular. Thanks
+to Assumption 3.2, if pv PH4ppΩq, we obtain
+ÿ
+i1`i2ď4
+|rΛipv| ďC
+`
+|pvp0, 0q| `h∥∇pvp0, 0q∥ `h2∥∇p∇pvqp0, 0q∥
+˘
+, (4.9)
+where ∥¨∥ denotes the vector or matrix norm. A similar bound holds for all other
+rΛi with i PIC. Assume now that Q PQh satisfies Q ĎŤ
+i1`i2ď4 S1
+i1 ˆS2
+i2, then we
+have
+∥pΠk,hppvq∥L2pQq ď
+ÿ
+pi1,i2q: QĎS1
+i1ˆS2
+i2
+|rΛipv|∥ pBi,p∥L2pQq
+ďC
+ÿ
+pi1,i2q: QĎS1
+i1ˆS2
+i2
+i1`i2ą4
+h|rΛipv| `C
+ÿ
+i1`i2ď4
+h|rΛipv|. (4.10)
+===PAGE 13===
+Isogeometric C1 mortar method 13
+Then, from (4.1), (4.9) and (4.10), we conclude that
+∥pΠk,hpv∥L2pQq ďC
+´
+∥pv∥L2prQq`h
+1{2
+∥pv∥L2pBrQXBpΩq
+`h|pvp0, 0q| `h2∥∇pvp0, 0q∥ `h3∥∇p∇pvqp0, 0q∥
+˘
+“C9pv9 rQ,
+(4.11)
+where rQ is the support extension of Q, that is the union of the supports of basis
+functions whose support intersects Q, and 9¨9 rQ is a short notation for the sum of
+norms appearing on the right-hand-side of (4.11). The estimate (4.2) immediately
+implies
+∥pv∥L2pBrQXBpΩqďC
+´
+h´1{2
+∥f∥L2prQq`h
+1{2
+|f|H1prQq
+¯
+.
+Moreover, (4.3) applied to pv, or components of ∇pv and ∇p∇pvqimplies
+|pvp0, 0q| ďC
+´
+h´1∥pv∥L2prQq`|pv|H1prQq`h|pv|H2prQq
+¯
+,
+|∇pvp0, 0q| ďC
+´
+h´1|pv|H1prQq`|pv|H2prQq`h|pv|H3prQq
+¯
+and
+|∇p∇pvqp0, 0q| ďC
+´
+h´1|pv|H2prQq`|pv|H3prQq`h|pv|H4prQq
+¯
+.
+In summary, we obtain
+9pv9 rQ ďC
+´
+∥pv∥L2prQq`h∥pv∥H1prQq`h2∥pv∥H2prQq`h3∥pv∥H3prQq`h4∥pv∥H4prQq
+¯
+.
+Using the same proving strategy as in Ref. [5], Lemma 3.1, based on a scaling
+argument, and replacing the Sobolev seminorm on the left by a sum of correctly
+scaled norms, we can prove that for any pv PHsprQq, there exists a spline pw PSp
+k
+such that
+9pv ´ pw9 rQ `ht|pv ´ pw|HtprQq ďC hm∥pv∥HsprQq.
+Combining the previous results and a standard inverse inequality, when Q Ď
+Yi1`i2ď4S1
+i1 ˆS2
+i2
+|pv ´pΠk,hpv|HtpQq “|pv ´ pw ´pΠk,hppv ´ pwq|HtpQq
+ď|pv ´ pw|HtpQq`C h´t∥pΠk,hppv ´ pwq∥L2pQq
+ď|pv ´ pw|HtpQq`C h´t9pv ´ pw9 rQ
+ďC hm´t∥pv∥HsprQq.
+(4.12)
+We remark that the same construction can be repeated for all pVι, with ι PIV,k,
+and (4.12) holds for Q Ę Yi1`i2ď4S1
+i1 ˆS2
+i2, as proved in Ref. [5]. Finally (4.5)
+follows by summation over all mesh elements.
+We moreover have the following error bound for all traces.
+===PAGE 14===
+14 A. Benvenuti, G. Loli, G. Sangalli, T. Takacs
+Proposition 4.3. Let m be an integer such that 0 ďm ďp `1, let pΠk,h be the
+operator from Proposition 4.2 and consider an edgepΓ ĂB pΩ. Then for s “maxp4, mq
+and for all pv PHsppΩq, we have
+∥∇ppv ´pΠk,hpvq∥L2ppΓq`h |∇ppv ´pΠk,hpvq|H1ppΓq ďC hm´3{2
+∥pv∥HsppΩq.
+Proof. We proceed similar to the proof of Proposition 4.2. Given a mesh elementQ
+adjacent to the boundary BpΩ, let E be one edge of BQ on BpΩ. Setting η :“pv´pΠk,hpv
+and using (4.2) and (4.12), we obtain for j Pt0, 1u
+|∇η|HjpEq ďC
+´
+h´1{2
+|∇η|HjpQq`h
+1{2
+|∇η|Hj`1pQq
+¯
+ďC
+´
+h´1{2
+|η|Hj`1pQq`h
+1{2
+|η|Hj`2pQq
+¯
+ďChm´5{2
+∥pv∥HsprQq.
+Then the result follows follows.
+Note that ∇pv´∇pΠk,hpv PH1
+0 ppΓqfor each edge pΓ of BpΩ. Indeed ∇pv is interpolated
+at the vertices, that is ∇pv ´∇pΠk,hpv vanishes at the endpoints of pΓ.
+With homogeneous boundary conditions, we have a result similar to Proposi-
+tion 4.3 under weaker regularity conditions, as stated below.
+Proposition 4.4. Let Γ be an edge of Ωk and pΓ its pre-image (an edge of pΩ).
+There exists an operator
+pΠ0
+k,h :
+!
+pv PH2ppΩqX H1
+0 ppΩq: ∇pv|pΓ “0
+)
+Ñ
+!
+pv PSppΞqX H1
+0 ppΩq: ∇pv|pΓ “0
+)
+such that
+∥∇ppv ´pΠ0
+k,hpvq∥L2ppΓq`h |∇ppv ´pΠ0
+k,hpvq|H1ppΓq ďC h
+1{2
+∥pv∥H2ppΩq.
+Here SppΞqis the trace space of Sp
+k corresponding to the edge pΓ.
+Proof. The operator pΠ0
+k,h is as pΠk,h in Proposition 4.2 where only interior dual
+basis functions are active, see Figure 1. This is analogous to Ref. [5], Lemma 3.6.
+4.2. Approximation properties on the physical domain
+We now define an isogeometric projector on a single patch, which inherits the ap-
+proximation properties from the spline projector on pΩ defined in Proposition 4.2.
+Proposition 4.5. Let m and t be integers such that 0 ď t ď m ď p `1. Then,
+there exists an operator Πk,h :
+␣
+v PH4pΩkq: v “Bnv “0, on BΩ XBΩk
+(
+Ñ Xk,h
+such that
+Πk,hv “v, @v PXk,h,
+===PAGE 15===
+Isogeometric C1 mortar method 15
+with
+pΠk,hvqpVιq“ vpVιq
+∇pΠk,hvqpVιq“ ∇vpVιq
+∇p∇pΠk,hvqqpVιq“ ∇p∇vqpVιq,
+(4.13)
+for all ι PIV,k, and, for s “maxp4, mq,
+∥v ´Πk,hv∥HtpΩkq ďC hm´t∥v∥HspΩkq. (4.14)
+For each edge Γ of BΩkzBΩ, the following inequality holds:
+∥∇pv ´Πk,hvq∥L2pΓq`h |∇pv ´Πk,hvq|H1pΓq ďC hm´3{2
+∥v∥HspΩkq. (4.15)
+Additionally, for every boundary edge Γ ĂBΩ, we have
+Πk,hv|Γ “BnΠk,hv|Γ “0.
+Proof. Let Π k,h :
+␣
+v PH4pΩkq: v “Bnv “0, on BΩ XBΩk
+(
+Ñ Xk,h such that
+Πk,hv :“ppΠk,hpv ˝Fkqq˝F´1
+k , where pΠk,h is defined as in Proposition 4.2, where for
+each edge Γ ĂBΩ the dual basis functions that correspond to inner basis functions
+that have non-vanishing gradient at the global boundary are removed. In Figure 1
+those are the indices marked in red. If, e.g., the bottom edge is a boundary edge,
+the corresponding indices are pi, 2q, with i Pt3, . . . , n1 ´2u. For Vι PB Ω, the in-
+terpolation problem (4.7) is well-posed by construction, since (4.8). Then, (4.13)
+follows from (4.7) and the chain rule. Similarly, (4.14)-(4.15) also follow from the
+chain rule, see Ref. [5], Section 3 for further details.
+We can now define a projector onto Xh by a patchwise construction.
+Proposition 4.6. Let m be an integer such that 0 ď m ď p `1, there exists a
+multi-patch operator Πh : H4pΩqX H2
+0 pΩqÑ Xh such that for s “maxp4, mq
+∥v ´Πhv∥X ďC hm´2 ∥v∥HspΩq.
+Proof. Let v be in H4pΩqX H2
+0 pΩq. We define Πh as
+pΠhvq|Ωk “Πk,hpv|Ωk q, @k PIΩ.
+The norm ∥¨∥X consists of patchwise H2-norm contributions and norms of jumps of
+normal derivatives across all interfaces. The bounds for the H2-norms follow from
+Proposition 4.5 with t “2. What remains is to prove that, for all ℓ PIΣ,
+∥JBnv ´BnΠhvK∥H1{2pΓℓq ďC hm´2 ∥v∥HspΩppℓqYΩspℓqq.
+From (4.15), it holds
+∥p∇v ´∇Πhvq|Ωspℓq∥L2pΓℓq ďC hm´3{2
+∥v∥HspΩspℓqq,
+∥p∇v ´∇Πhvq|Ωspℓq∥H1pΓℓq ďC hm´5{2
+∥v∥HspΩspℓqq.
+===PAGE 16===
+16 A. Benvenuti, G. Loli, G. Sangalli, T. Takacs
+Interpolating between L2pΓℓqand H1pΓℓq, we get
+∥p∇v ´∇Πhvq|Ωspℓq∥H1{2pΓℓq ďC hm´2|v|HspΩspℓqq.
+Similarly, we also obtain
+∥p∇v ´∇Πhvq|Ωppℓq∥H1{2pΓℓq ďC hm´2|v|HspΩppℓqq.
+Finally, it holds
+∥JBnv ´BnΠhvK∥H1{2pΓℓq ď∥p∇v ´∇Πhvq|Ωspℓq∥H1{2pΓℓq
+`∥p∇v ´∇Πhvq|Ωppℓq∥H1{2pΓℓq
+ďC hm´2 ∥v∥HspΩppℓqYΩspℓqq,
+which concludes the proof.
+5. Approximation properties of Vh
+The goal of this section is to establish the estimate
+inf
+vhPVh
+∥u ´vh∥X ďChp´1∥u∥HspΩq,
+where s “ maxp4, p`1q. We introduce the discrete trace derivative space Wh,
+defined as Wh :“ś
+ℓPIΣ Wℓ, where each component Wℓ is given by
+Wℓ :“
+#
+wh PL2pΓℓq: wh “Bnφh|Γℓ, with
+φh PXspℓq,h XH1
+0
+`
+Ωspℓq
+˘
+,
+Bnφh|BΩspℓqzΓℓ “0
++
+. (5.1)
+Functions in Wℓ and their derivatives vanish at the endpoints of the interface Γ ℓ.
+Furthermore, the degrees of freedom (control points) associated with Wℓ are inde-
+pendent of those associated withWℓ1 for ℓ1 ‰ℓ. Figure 1b illustrates this distinction:
+degrees of freedom corresponding to the C2 constraints at the vertices are marked
+in light blue, those related to the C0 constraints along the interfaces are marked
+in dark blue, and the degrees of freedom of φh spanning Wℓ, including Bnφh, are
+marked in red. All remaining degrees of freedom are marked in black.
+We emphasize that the definition and properties of Vh depend on the choice of
+the multiplier space Mh. The construction of Mh “ ś
+ℓPIΣ
+Mℓ must ensure that
+the following general assumptions are satisfied, which are essential for the well-
+posedness and approximation properties of the method.
+Assumption 5.1. For every ℓ PIΣ and any τ PHp´3{2pΓℓq, the space Mℓ satisfies
+inf
+µhPMℓ
+∥τ ´µh∥L2pΓℓq ďChp´3{2
+∥τ∥Hp´3{2pΓℓq.
+Assumption 5.2. For every ℓ P IΣ, the discrete trace space Wℓ and the discrete
+multiplier space Mℓ have the same dimension, i.e., dim pWℓq“ dimpMℓq. Moreover,
+there exists a constant βℓ ą0, independent of h, such that
+sup
+whPWℓ
+ş
+Γℓ
+wh µh dσ
+∥wh∥L2pΓℓq
+ěβℓ∥µh∥L2pΓℓq, @µh PMℓ.
+===PAGE 17===
+Isogeometric C1 mortar method 17
+Proposition 5.1. For each w PH
+1{2
+00 pΓℓq, the following inequality holds:
+inf
+whPWℓ
+∥w ´wh∥L2pΓℓq ďC h
+1{2
+∥w∥H1{2pΓℓq.
+Proof. Let w PH
+1{2
+00 pΓℓq. Consider the solution v to the boundary value problem
+$
+’’’’&
+’’’’%
+∆2v “0 in Ω spℓq,
+v “0 on BΩspℓq,
+Bnv “w on Γℓ,
+Bnv “0 on BΩspℓqzΓℓ.
+Here, Bn denotes the derivative in the direction of the inward unit normal vector to
+BΩspℓq. According to Ref. [31], this problem has a unique solution v PH2pΩspℓqqX
+H1
+0 pΩspℓqq, and the following estimate holds:
+∥v∥H2pΩspℓqq ďC∥w∥H
+1{2
+00 pΓℓq.
+Using Proposition 4.4, we can define a projector
+Π0
+spℓq,h :
+!
+vh PH2pΩspℓqqX H1
+0 pΩspℓqq|B nvh|BΩspℓqz˚Γℓ
+“0
+)
+Ñ
+!
+vh PXspℓq,h XH1
+0 pΩspℓqq|B nvh|BΩspℓqz˚Γℓ
+“0
+)
+,
+such that
+∥∇pv ´Π0
+spℓq,hvq∥L2pΓℓq ďCh
+1{2
+∥v∥H2pΩspℓqq.
+Next, we define the projector Ph,ℓ : H
+1{2
+00 pΓℓqÑ Wℓ by
+Ph,ℓpwq:“pBnΠ0
+spℓq,hvq|Γℓ.
+Finally, we estimate the error between w and Ph,ℓw:
+∥w ´Ph,ℓw∥L2pΓℓq ď∥∇pv ´Π0
+spℓq,hvq∥L2pΓℓq
+ďCh
+1{2
+∥v∥H2pΩspℓqq
+ďCh
+1{2
+∥w∥H1{2pΓℓq,
+which completes the proof of the desired inequality.
+We define the mortar projection Mh by
+pMhvq|Γℓ :“Mℓpv|Γℓq, @v PL2pΣq,
+where, for each ℓ PIΣ, the local projection Mℓ : L2pΓℓqÑ Wℓ is defined as
+ż
+Γℓ
+Mℓv µdσ “
+ż
+Γℓ
+v µdσ, @µ PMℓ.
+===PAGE 18===
+18 A. Benvenuti, G. Loli, G. Sangalli, T. Takacs
+Proposition 5.2. Given Assumption 5.2, for every ℓ PIΣ, it holds
+sup
+µhPMℓ
+ş
+Γℓ
+wh µh dσ
+∥µh∥L2pΓℓq
+ěβℓ∥wh∥L2pΓℓq, @wh PWℓ,
+Proof. It follows from Ref. [11], Proposition 3.4.3.
+Proposition 5.3. For every ℓ PIΣ, the mortar projection Mℓ : L2pΓℓq ÑWℓ is
+well-defined and L2-stable:
+∥Mℓw∥L2pΓℓq ďC∥w∥L2pΓℓq, @w PL2pΓℓq.
+Proof. From Assumptions 5.2 and Ref. [11], Proposition 3.4.3, the matrix associ-
+ated with the scalar productpw, µqL2 on WℓˆMℓ is square and invertible. Therefore,
+Mℓ is well-defined. Furthermore, from Ref. [11], Theorem 4.2.3, it follows that Mℓ
+is L2-stable.
+Lemma 5.1. For every ℓ PIΣ the following inequalities hold:
+∥w ´Mℓ w∥L2pΓℓq ďC h
+1{2
+∥w∥H1{2pΓℓq, @w PH
+1{2
+00 pΓℓq
+and
+∥Mℓw∥H1{2pΓℓq ďC∥w∥H1{2pΓℓq, @w PH
+1{2
+00 pΓℓq.
+Proof. Let w PH1
+00pΓℓqand let Ph,ℓ be the spline approximation operator defined
+in the proof of Proposition 5.1. It follows that
+∥w ´Mℓw∥L2pΓℓq “∥w ´Ph,ℓw ´Mℓpw ´Ph,ℓwq∥L2pΓℓq
+ďC∥w ´Ph,ℓw∥L2pΓℓq
+ďCh1{2∥w∥H1{2pΓℓq.
+(5.2)
+Using the inverse inequality for splines and (5.2) we obtain
+∥Mℓw∥H1{2pΓℓq ď∥Mℓpw ´Ph,ℓwq∥H1{2pΓℓq`∥Ph,ℓw∥H1{2pΓℓq
+ďCh´1{2∥Mℓpw ´Ph,ℓwq∥L2pΓℓq`∥w∥H1{2pΓℓq
+ďC∥w∥H1{2pΓℓq.
+In addition to the local projector Mℓ for each ℓ PIΣ, we define the dual operator
+M˚
+ℓ : L2pΓℓqÑ Mℓ by the following condition:
+ż
+Γℓ
+M˚
+ℓ µ vdσ “
+ż
+Γℓ
+µ vdσ, @v PWℓ. (5.3)
+Lemma 5.2. For every ℓ PIΣ, the dual operator M˚
+ℓ : L2pΓℓqÑ Mℓ is well-defined
+and L2-stable:
+∥M˚
+ℓ µ∥L2pΓℓq ďC∥µ∥L2pΓℓq, @µ PL2pΓℓq.
+===PAGE 19===
+Isogeometric C1 mortar method 19
+Furthermore, for all µ PHp´3{2pΓℓq, the following inequality holds:
+∥µ ´M˚
+ℓ µ∥L2pΓℓq ďC hp´3{2
+∥µ∥Hp´3{2pΓℓq.
+Proof. As in the proof of Proposition 5.3, Assumption 5.2 guarantees that M˚
+ℓ
+is well-defined. By combining Assumption 5.2 with (5.3), we obtain the following
+estimate:
+∥M˚
+ℓ µ∥L2pΓℓq ď 1
+βℓ
+sup
+whPWℓ
+ş
+Γℓ
+M˚
+ℓ µ wh dσ
+∥wh∥L2pΓℓq
+“ 1
+βℓ
+sup
+whPWℓ
+ş
+Γℓ
+µ wh dσ
+∥wh∥L2pΓℓq
+ď 1
+βℓ
+sup
+whPWℓ
+∥µ∥L2pΓℓq∥wh∥L2pΓℓq
+∥wh∥L2pΓℓq
+“ 1
+βℓ
+∥µ∥L2pΓℓq.
+The approximation property of M˚
+ℓ follows from Assumption 5.1. Indeed, for µ P
+Hp´3{2pΓℓq, let µh PMℓ be such that
+∥µ ´µh∥L2pΓℓq ďChp´3{2
+∥µ∥Hp´3{2pΓℓq,
+then, we have the following estimate:
+∥µ ´M˚
+ℓ µ∥L2pΓℓq “∥µ ´µh ´M˚
+ℓ pµ ´µhq∥L2pΓℓq
+ďC1∥µ ´µh∥L2pΓℓq
+ďChp´3{2
+∥µ∥Hp´3{2pΓℓq.
+This completes the proof.
+We now proceed with the study of the properties of Vh.
+Lemma 5.3. For every vh PVh, the following inequality holds:
+ÿ
+kPIΩ
+∥vh∥2
+H2pΩkq ďC
+ÿ
+kPIΩ
+|vh|2
+H2pΩkq.
+Proof. The proof follows the approach outlined in Ref. [46], Theorem 1. We first
+show that for all vh PVh, it holds:
+ÿ
+kPIΩ
+∥Bxvh∥2
+L2pΩkq ďC
+ÿ
+kPIΩ
+|vh|2
+H2pΩkq. (5.4)
+Let x “px, yqP Ω be an arbitrary point. Consider the endpoints pa, yqand pb, yqP
+BΩ of a segment containing px, yq, and define the set
+Ira, xs:“tt Pra, xs|p t, yqP Γu,
+===PAGE 20===
+20 A. Benvenuti, G. Loli, G. Sangalli, T. Takacs
+where NI “|Ira, bs|. Then, we have
+Bxvhpx, yq“
+żx
+a
+BxBxvhpt, yqdt `
+ÿ
+tℓPIra,xs
+JBxvhKΓℓptℓ, yq. (5.5)
+The first term on the right-hand side of (5.5) can be bounded as follows:
+ˇˇˇˇ
+żx
+a
+BxBxvhpt, yqdt
+ˇˇˇˇ ď
+żb
+a
+|BxBxvhpt, yq|dt ďM
+1
+2
+˜żb
+a
+|BxBxvhpt, yq|2 dt
+¸1
+2
+,
+where M “diampΩq. The second term is bounded by
+ˇˇˇˇˇˇ
+ÿ
+tℓPIra,xs
+JBxvhKΓℓptℓ, yq
+ˇˇˇˇˇˇ
+ď
+ÿ
+tℓPIra,bs
+|JBxvhKΓℓptℓ, yq|
+ďpNIq
+1
+2
+¨
+˝ ÿ
+tℓPIra,bs
+|JBxvhKptℓ, yq|2
+˛
+‚
+1
+2
+.
+Therefore, we obtain the following estimate:
+|Bxvhpx, yq|2 ďC
+żb
+a
+|BxBxvhpt, yq|2 dt `C
+ÿ
+tℓPIra,bs
+|JBxvhKΓℓptℓ, yq|2 . (5.6)
+Without loss of generality, assume that Ω Ăr0, Ms2, and extend |BxBxvhpt, yq|2 to
+zero outside of Ω. Integrating the first term on the right-hand side of (5.6) over Ω,
+we get
+ż
+Ω
+˜żb
+a
+|BxBxvhpt, yq|2 dt
+¸
+dx ď
+żM
+0
+żM
+0
+żM
+0
+|BxBxvhpt, yq|2 dt dx dy
+“M
+żM
+0
+żM
+0
+|BxBxvhpt, yq|2 dt dy
+“M
+ż
+Ω
+|BxBxvhpt, yq|2 dx.
+Similarly, integrating the second term of (5.6) over Ω, we obtain
+ż
+Ω
+ÿ
+tℓPIra,bs
+|JBxvhKΓℓptℓ, yq|2 dx ďC
+ÿ
+ℓPIΣ
+ż
+Γℓ
+|JBnvhKΓℓ|2 dσ.
+Therefore, we have the following inequality:ż
+Ω
+|Bxvhpx, yq|2 dx ďC
+ż
+Ω
+|BxBxvh|2 dx `C
+ÿ
+ℓPIΣ
+ż
+Γℓ
+|JBnvhKΓℓ|2 dσ.
+To estimate the last integral, note that by the mortar condition (3.4), the average
+value of JBnvhKΓℓ over Γℓ is zero. Applying the standard trace theorem and the
+Poincar´ e inequality, we obtainż
+Γℓ
+|JBnvhKΓℓ|2 dσ ďCppℓq|vh|2
+H2pΩppℓqq`Cspℓq|vh|2
+H2pΩspℓqq.
+===PAGE 21===
+Isogeometric C1 mortar method 21
+Summing over all interfaces, we obtain (5.4).
+Using similar arguments for the y-derivative, we can find a constant C ą 0 such
+that for every vh PVh, the following inequality holds:
+ÿ
+kPIΩ
+|vh|2
+H1pΩkq ďC
+ÿ
+kPIΩ
+|vh|2
+H2pΩkq. (5.7)
+Moreover, since Vh ĂH1
+0 pΩq, applying the standard Poincar´ e inequality yields
+ÿ
+kPIΩ
+∥vh∥2
+L2pΩkq ďC
+ÿ
+kPIΩ
+|vh|2
+H1pΩkq. (5.8)
+Finally, the thesis follows by combining (5.7) and (5.8).
+Lemma 5.4. Let s “maxp4, p`1q. For all v PHspΩq,
+inf
+vhPVh
+}v ´vh}X ďChp´1∥v∥HspΩq.
+Proof. We define the extension operator Hh,ℓ : Wℓ Ñ Xspℓq,h as follows. Given
+wh PWℓ, let φh PXspℓq,h XH1
+0 pΩspℓqqbe as in (5.1). We then set
+Hh,ℓwh :“φh `ψh,
+where ψh PXspℓq,h XH2
+0 pΩspℓqqis the unique function satisfying
+ż
+Ωspℓq
+∆pψh `φhq∆zh dx “0 @zh PXspℓq,h XH2
+0 pΩspℓqq.
+It follows that BnHh,ℓwh|Γℓ “wh, BnHh,ℓwh|BΩspℓqzΓℓ “0, and
+}Hh,ℓwh}H2pΩspℓqq ďC∥wh∥H1{2pBΩspℓqq ďC∥wh∥H1{2pΓℓq.
+We further extend Hh,ℓwh to be zero outside Ω spℓq.
+Now, let v PHp`1pΩq, and let Πhv PXh be the global spline projection of v in Xh,
+as defined in Proposition 4.6. We define an element vh PVh by
+vh :“Πhv ´
+ÿ
+ℓPIΣ
+Hh,ℓMℓJBnΠhvKΓℓ.
+From the definition of Mℓ, we have that for all τh PMh,
+ż
+Γℓ
+JBnvhKΓℓ τh dσ “
+ż
+Γℓ
+pJBnΠhvKΓℓ ´MℓJBnΠhvKqτh dσ “0.
+Thus, vh PVh. Consequently, we can write
+}v ´vh}X ď}v ´Πhv}X `
+›››››
+ÿ
+ℓPIΣ
+Hh,ℓMℓJBnΠhvKΓℓ
+›››››
+X
+.
+===PAGE 22===
+22 A. Benvenuti, G. Loli, G. Sangalli, T. Takacs
+The first term is estimated in Proposition 4.6.
+On the other hand, using the definition of Hh,ℓ, we obtain the following estimate:
+›››››
+ÿ
+ℓPIΣ
+Hh,ℓMℓJBnΠhvKΓℓ
+›››››
+2
+X
+ď
+ÿ
+ℓPIΣ
+}Hh,ℓMℓJBnΠhvKΓℓ}2
+H2pΩspℓqq
+`
+ÿ
+ℓPIΣ
+}MℓJBnΠhvKΓℓ}2
+H1{2pΓℓq
+ďC
+ÿ
+ℓPIΣ
+}MℓJBnΠhvKΓℓ}2
+H1{2pΓℓq.
+The H1{2
+00 -stability of the mortar projector Mℓ, stated in Lemma 5.1, and Proposi-
+tion 4.6 yield
+}MℓJBnΠhvKΓℓ}2
+H1{2pΓℓq ď}JBnΠhvKΓℓ}2
+H1{2pΓℓq
+ďCh2pp´1q
+´
+∥v∥2
+HspΩppℓqq`∥v∥2
+HspΩspℓqq
+¯
+.
+Finally, by Assumption 3.2, summing over the interfaces, we obtain the desired
+result.
+6. Error analysis for the model problem
+Since Vh ĘH2pΩq(as the space Vh is only weakly C1), we must employ Strang’s
+lemma to bound the numerical error in our formulation.
+Lemma 6.1. Let u be the solution of Problem (2.5), and uh the solution of the
+discrete Problem (3.5). It holds
+∥u ´uh∥X ďC
+˜
+inf
+vhPVh
+∥u ´vh∥X ` sup
+vhPVh
+ş
+Σ BnBnuJBnvhKdσ
+
+∥vh∥X
+¸
+. (6.1)
+Proof. From Lemma 5.3, the bilinear form ap¨, ¨qis coercive on Vh with respect to
+the broken norm ř
+kPIΩ∥¨∥2
+H2pΩkq. Our goal is to establish coercivity with respect
+to ∥¨∥X.
+We recall the inverse inequality:
+∥JBnvhKΓℓ∥2
+H1{2pΓℓq ďCh´1∥JBnvhKΓℓ∥2
+L2pΓℓq,
+where this equality follows from the fact that the jump JBnvhKΓℓ is orthogonal to
+Mℓ for all vh PVh and for every ℓ PIΣ. Using the approximation properties of M˚
+ℓ
+===PAGE 23===
+Isogeometric C1 mortar method 23
+stated in Lemma 5.2, we derive:
+∥JBnvhKΓℓ∥2
+H1{2pΓℓq ďCh´1∥JBnvhKΓℓ∥2
+L2pΓℓq ďCh´1∥pI ´M˚
+ℓ qJBnvhKΓℓ∥2
+L2pΓℓq
+ďCh´1
+´
+∥pI ´M˚
+ℓ qBnvh|Ωppℓq∥2
+L2pΓℓq
+`∥pI ´M˚
+ℓ qBnvh|Ωspℓq∥2
+L2pΓℓq
+¯
+ďCh´1
+´
+h∥Bnvh|Ωppℓq∥2
+H1{2pΓℓq`h∥Bnvh|Ωspℓq∥2
+H1{2pΓℓq
+¯
+ďC
+´
+∥vh∥2
+H2pΩppℓqq`∥vh∥2
+H2pΩspℓqq
+¯
+.
+Thus, ap¨, ¨qis coercive with respect to ∥¨∥X, allowing us to apply the second Strang
+Lemma (see, e.g., [16, Theorem 4.2.2]), which gives (6.1).
+The first term in (6.1) represents the best approximation error in Vh, which was
+analyzed in Lemma 5.4. The second term corresponds to the consistency error. The
+following result establishes an optimal estimate for the consistency error.
+Lemma 6.2. The following inequality holds
+sup
+vhPVh
+ş
+Σ BnBnuJBnvhKdσ
+
+∥vh∥X
+ďC
+ÿ
+kPIΩ
+hp´1∥u∥Hp`1pΩkq.
+Proof. Let vh PVh. By applying Lemma 5.2, we have
+ż
+Σ
+BnBnuJBnvhKdσ “
+ż
+Σ
+pBnBnu ´M˚
+ℓ BnBnuqJBnvhKdσ
+ď
+ÿ
+ℓPIΣ
+∥BnBnu ´M˚
+ℓ BnBnu∥L2pΓℓq∥JBnvhKΓℓ∥L2pΓℓq
+ďChp´3{2
+ÿ
+ℓPIΣ
+∥BnBnu∥Hp´3{2pΓℓq∥JBnvhKΓℓ∥L2pΓℓq.
+By Lemma 5.1, we further obtain
+∥JBnvhKΓℓ∥L2pΓℓq ď∥pI ´MℓqJBnvhKΓℓ∥L2pΓℓq
+ďCh
+1{2
+∥JBnvhKΓℓ∥H1{2pΓℓq ďCh
+1{2
+∥vh∥X.
+Using the standard trace theorem, we deduce that
+∥BnBnu∥Hp´3{2pΓℓq ďC∥u∥Hp`1{2pΓℓq ďC∥u∥Hp`1pΩspℓqq.
+Consequently, we arrive at the following bound:
+ż
+Σ
+BnuJBnvhKdσ ďChp´1 ÿ
+kPIΩ
+∥u∥Hp`1pΩkq∥vh∥X.
+This completes the proof.
+We combine the results from Lemmas 5.4, 6.1, and 6.2 to derive the optimal a
+priori error estimate.
+===PAGE 24===
+24 A. Benvenuti, G. Loli, G. Sangalli, T. Takacs
+Theorem 6.1. Let s “ maxp4, p`1q. For u P HspΩq, the following inequality
+holds:
+}u ´uh}X ďC hp´1}u}HspΩq.
+7. Discrete inf-sup condition
+This section focuses on defining the discrete multiplier spaces Mℓ, for ℓ P IΣ,
+that satisfy Assumption 5.2. For each interface, we construct a spline space of
+degree reduced by two, with increased smoothness near the vertices. We begin by
+considering a single interface Γ and denote the knot vector on the reference interface
+pΓ :“p0, 1qas Ξ, where
+Ξ “pξ1, ξ2, . . . , ξn`p`1q,
+with ξ1 “¨¨¨“ ξp`1 “0 and ξn`1 “¨¨¨“ ξn`p`1 “1.
+The key step is to establish the inf-sup condition on the parameter domain pΓ. On
+this domain, the trace space of the normal derivative is denoted by Sp
+0,B, which
+consists of splines of degree p with vanishing value and derivative at the interface
+boundaries. We define the corresponding Lagrange multiplier space as Sp´2
+m , that
+is the spline space of degree p ´2 with increased smoothness between the first two
+and last two elements, respectively (see (7.1) below).
+As a reminder, SppΞqis the spline space on pΓ generated by the knot vector Ξ.
+We introduce the modified knot vector
+Ξp
+m “pξ1, . . . , ξp`1, ξp`3, . . . , ξn´1, ξn`1, . . . , ξn`p`1q
+by removing the first and last inner knots, ξp`2 and ξn, respectively. We define
+the degree-reduced knot vectors Ξ p´1 and Ξp´2, where the boundary knots have
+multiplicity p and p ´1, respectively, instead of p `1. Similarly, we define the knot
+vectors Ξp´1
+m and Ξp´2
+m . If the first and last inner knots have multiplicity 1, then
+SppΞp
+mqis the spline space of degree p on pΓ with the first two and last two elements
+merged, see Figure 2 for an example of Sp
+0 and the corresponding multiplier space
+Sp´2
+m .
+We introduce the notation BpΓ :“t0, 1uto indicate the endpoints of pΓ. In this
+section we make use of the following spline spaces:
+Sp
+0,B :“
+!
+v PSppΞq: v “v1 “0 on BpΓ
+)
+Sp´1
+0,
+ş :“
+"
+v PSp´1pΞp´1q: v “0 on BpΓ and
+ż
+pΓ
+v dσ “0
+*
+Sp´1
+m,
+ş :“
+"
+v PSp´1pΞp´1
+m q:
+ż
+pΓ
+v dσ “0
+*
+Sp´2
+m :“Sp´2pΞp´2
+m q.
+(7.1)
+Note that the derivative operator is a bijection between Sp
+0,B and Sp´1
+0,
+ş and between
+Sp´1
+m,
+ş and Sp´2
+m .
+===PAGE 25===
+Isogeometric C1 mortar method 25
+0 h 2h 3h 4h 5h 6h 7h 1
+0.2
+0.4
+0.6
+0 2h 3h 4h 5h 6h 1
+0.5
+1
+Figure 2: Top: basis functions of the space S3
+0,B on the knot vector Ξ “
+t0, 0, h, . . . ,7h, 1, 1u. Bottom: basis functions of the space S1
+m on the knot vector
+Ξm “t0, 0, 2h, . . . ,6h, 1, 1u
+As previously stated in Section 4, C is a positive, dimensionless constant that
+may vary with each occurrence but remains independent of h and the choice of
+function within the involved spaces.
+Proposition 7.1. For any v PH1
+0 ppΓq, the following inequality holds:
+∥v∥L2ppΓq ďC∥v1∥H1ppΓq1,
+where H1ppΓq1 denotes the dual space of H1ppΓq.
+Proof. For all w P L2ppΓq, there exists a function ¯ w P H1ş ppΓq such that ¯w1 “ w.
+Here, the space H1ş ppΓqis defined as
+H1ş ppΓq:“
+"
+¯w PH1ppΓq:
+ż
+pΓ
+¯w dσ “0
+*
+.
+Now, for any v PH1
+0 ppΓq, we have
+∥v∥L2ppΓq “ sup
+wPL2ppΓq
+ş
+pΓ v wdσ
+∥w∥L2ppΓq
+“ sup
+¯wPH1ş ppΓq
+ş
+pΓ v ¯w1dσ
+| ¯w|H1ppΓq
+ď
+?
+2 sup
+¯wPH1ş ppΓq
+ş
+pΓ ¯w v1dσ
+∥ ¯w∥H1ppΓq
+ď
+?
+2∥v1∥H1ppΓq1,
+where the Poincar´ e inequality,∥ ¯w∥L2ppΓq ď| ¯w|H1ppΓq for all ¯w PH1ş ppΓq, is used in the
+last step.
+The proof of Proposition 7.2 relies on the following technical assumption.
+Assumption 7.1. Let 2 ď p ď 14 and 1 ď r ď p ´1, Z be the break points
+corresponding to the knot vector Ξ. Then the first as well as the last r p`1
+p´r s inner
+break points of Z are equidistant and have multiplicity p ´r.
+===PAGE 26===
+26 A. Benvenuti, G. Loli, G. Sangalli, T. Takacs
+Remark 7.1. The upper bound p ď14 in Assumption 7.1 arises from our specific
+proof strategy rather than a fundamental limitation of the inf-sup condition. As
+detailed in the proof of Proposition 7.2, our verification relies on the positivity of
+the minimum generalized eigenvalue µmin in (7.5). For polynomial degrees p ě15,
+this eigenvalue becomes negative for certain choices of the regularity r, rendering
+our localized algebraic approach inconclusive for verifying the estimate (7.4).
+For, e.g., p “5 and r “3 the knot vector looks like
+p0, 0, 0, 0, 0, 0, h0, h0, 2h0, 2h0, 3h0, 3h0, ξ13, . . .q,
+with ξ13 ą3h0. Any knot vector that is obtained from a non-uniform knot vector
+by sufficiently many uniform refinements (always introducing equally spaced knots
+of fixed multiplicity m) satisfies this assumption.
+Proposition 7.2. For any ϕ PSp´1
+0 we have
+sup
+τPSp´1
+m
+ş
+pΓ ϕτ dσ
+∥τ∥L2ppΓq
+ěC∥ϕ∥L2ppΓq.
+Proof. For all knot vectors Ξ satisfying Assumption 7.1, with |Ξ|large enough, we
+provide a constructive proof of the statement. We prove that, for every ϕ PSp´1
+0 ,
+there exists a τϕ PSp´1
+m such that
+∥τϕ∥L2ppΓq ďC1∥ϕ∥L2ppΓq, (7.2a)
+∥ϕ∥2
+L2ppΓq ďC2
+ż
+pΓ
+ϕ τϕ dσ. (7.2b)
+This implies the desired result, since
+sup
+τPSp´1
+m
+ş
+pΓ ϕτ dσ
+∥τ∥L2ppΓq
+ě
+ş
+pΓ ϕτϕ dσ
+∥τϕ∥L2ppΓq
+ě
+ş
+pΓ ϕτϕ dσ
+C1∥ϕ∥L2ppΓq
+ě 1
+C1C2
+∥ϕ∥L2ppΓq.
+Definition of τϕ: Let tpBiun
+i“1 and trBiun
+i“1 be the B-spline basis functions
+for Sp´1
+0 and Sp´1
+m , respectively. We denote by pIi and rIi the supports of pBi and
+rBi, respectively, and by |pIi| and |rIi| their respective lengths. Note that the set
+trBiun´1
+i“2 , forms a basis for Sp´1
+0 ppΓqX Sp´1
+m ppΓq. Consequently, trBiun´1
+i“2 YtbL, bRu,
+with bL :“ pB1`p´r and bR :“ pBn´p`r, forms a basis for Sp´1
+0 ppΓq.
+Any ϕ PSp´1
+0 ppΓqcan thus be expressed as
+ϕ “αLbL `
+n´1ÿ
+i“2
+ci rBi `αRbR
+and we define τϕ PSp´1
+m ppΓqas
+τϕ “αLΠL `
+n´1ÿ
+i“2
+ci rBi `αRΠR,
+===PAGE 27===
+Isogeometric C1 mortar method 27
+where ΠL and ΠR are the L2-projections of bL and bR onto the spaces spanned by
+trBiu2p´r
+i“1 and trBiun
+i“n´2p`r`1, respectively. Let n0 be the smallest integer such that
+suppprB2p´rqX suppprBn0´2p`r`1q “ H. Thus, for all n ěn0, the supports of Π L
+and ΠR are disjoint.
+Proof of (7.2a): Let I Ăp0, 1qbe an element of the mesh. Assume first that
+I ĎsupppΠLq. We then have the estimate
+∥τϕ∥2
+L2pIq ď
+ż
+I
+¨
+˝αLΠL `
+ÿ
+i:IĂrIi
+ci rBi
+˛
+‚
+2
+dσ
+ď
+ż
+I
+¨
+˝α2
+L `
+ÿ
+i:IĂrIi
+c2
+i
+˛
+‚
+¨
+˝Π2
+L `
+ÿ
+i:IĂrIi
+rB2
+i
+˛
+‚dσ.
+Since each basis function trBiun
+i“1 satisfies 0 ď rBi ď1 and the basis functions sum
+to one, we have the bound
+ÿ
+i:IĂrIi
+rB2
+i ď
+ÿ
+i:IĂrIi
+rBi ď1.
+Furthermore, since the mesh is quasi-uniform, there exists a constant C ą 0 in-
+dependent of h, such that }ΠL}2
+L2pIq ď }bL}2
+L2ppΓq ď |supppbLq| ď C|I|. Thus, we
+obtain
+∥τϕ∥2
+L2pIq ďC
+¨
+˝α2
+L `
+ÿ
+i:IĂrIi
+c2
+i
+˛
+‚|I|.
+Applying [51, Theorem 4.41] to ϕ, we obtain the bound
+∥τϕ∥2
+L2pIq ďC
+¨
+˝α2
+L `
+ÿ
+i:IĂrIi
+c2
+i
+˛
+‚|I| ďC1 ÿ
+i:IĂrIi
+∥ϕ∥2
+L2ppIiq.
+Analogously, the same bound can be shown for all I ĎsupppΠRq. For all elements
+I ĘsupppbLqYsupppbRqwe trivially have ∥τϕ∥L2pIq “∥ϕ∥L2pIq, since τϕ|I “ϕ|I in
+that case. Summing over all I Ăp0, 1q, we obtain the inequality in (7.2a).
+Proof of (7.2b): Since for all 2p ´r `1 ďi ďn ´2p `r, we have pBi “ rBi, we
+can write
+ż
+pΓ
+ϕ τϕ dσ “
+żξ3p´r`2
+0
+ϕ τϕ dσ `}ϕ}2
+L2pξ3p´r`2,ξn´2p`r`1q`
+ż1
+ξn´2p`r`1
+ϕ τϕ dσ. (7.3)
+We now prove that there exists a constant C ą0, independent of h, such that the
+first term of (7.3)satisfies
+żξ3p´r`2
+0
+ϕ τdσ ěC }ϕ}2
+L2p0,ξ3p´r`2q, (7.4)
+===PAGE 28===
+28 A. Benvenuti, G. Loli, G. Sangalli, T. Takacs
+for all ϕ PSp´1
+0 ppΓq. Let ϕ :“ pαL, c2, . . . , cn´1, αRq PRn be the vector of coeffi-
+cients. The generalized eigenvalue problem
+µmin :“ inf
+ϕ‰0
+ϕtM1ϕ
+ϕtM2ϕ, (7.5)
+where M1 and M2 are the matrices corresponding to the quadratic formsşξ3p´r`2
+0 ϕ τϕ dσ and }ϕ}2
+L2p0,ξ3p´r`2q, respectively, yields (7.4) with C “µmin.
+By Assumption 7.1, all involved functions are defined on a uniform mesh, and
+all integrals can be computed explicitly for fixed values of p, r, and mesh size
+h. A scaling argument shows that the value of µmin does not depend on h. The
+dependence of µmin on both p and r is computed numerically and presented in
+Table 1. Due to symmetry, we also have
+ż1
+ξn´2p`r`1
+ϕ τϕ dσ ěC }ϕ}2
+L2pξn´2p`r`1,1q, (7.6)
+for all ϕ PSp´1
+0 . Finally, by combining equations (7.3), (7.4), and (7.6), we obtain
+equation (7.2b).
+Proof for small n: For all n ăn0, the estimate is trivially satisfied for some
+Cpn0qą 0. Since n0 depends only on p and r, the desired result follows.
+We observe that higher regularity leads to better stability (higher values of
+µmin). Numerical experiments (not reported) also suggest that µmin remains sta-
+ble even for quasi-uniform meshes. It is important to observe that meshes initially
+generated from non-uniform knot configurations become uniform near the boundary
+after a sufficient number of uniform refinement steps. As a result, Assumption 7.1 is
+typically satisfied in practical applications. Therefore, the stability result of Propo-
+sition 7.2 extends to general meshes, provided the mesh size h is sufficiently small.
+Lemma 7.1. The operator |M˚
+h : L2ppΓqÑ Sp´1
+m defined by
+ż
+pΓ
+|M˚
+h ϕ ψdσ “
+ż
+pΓ
+ϕ ψdσ, @ψ PSp´1
+0 ,
+is well-defined, fulfills
+}|M˚
+h ϕ}L2ppΓq ďC}ϕ}L2ppΓq, @ϕ PL2ppΓq
+and is bijective from Sp´1
+0 into Sp´1
+m .
+Proof. To demonstrate that the operator is well-defined, assume there exist two
+distinct elements τ1, τ2 PSp´1
+m such that
+ż
+pΓ
+τk ψ dσ “
+ż
+pΓ
+ϕ ψdσ, @ψ PSp´1
+0 .
+By Proposition 7.2, we have
+}τ1 ´τ2}L2ppΓq ďC sup
+ψPSp´1
+0 , }ψ}L2“1
+ż
+pΓ
+pτ1 ´τ2qψ dσ “0.
+===PAGE 29===
+Isogeometric C1 mortar method 29
+r p “2 p “3 p “4 p “5 p “6 p “7 p “8 p “9 p “10 p “11 p “12 p “13 p “14
+1 0.475 0.179 0.095 0.059 0.04 0.029 0.022 0.017 0.014 0.011 0.010 0.008 0.007
+2 0.448 0.186 0.104 0.066 0.046 0.033 0.025 0.020 0.016 0.013 0.011 0.009
+3 0.427 0.189 0.104 0.066 0.045 0.032 0.024 0.018 0.014 0.011 0.009
+4 0.409 0.184 0.109 0.063 0.042 0.028 0.020 0.014 0.010 0.007
+5 0.395 0.183 0.104 0.070 0.037 0.023 0.014 0.008 0.004
+6 0.383 0.176 0.098 0.064 0.045 0.018 0.008 0.002
+7 0.372 0.176 0.102 0.057 0.039 0.028 0.002
+8 0.363 0.169 0.096 0.050 0.032 0.021
+9 0.355 0.168 0.089 0.059 0.024
+10 0.348 0.162 0.093 0.052
+11 0.341 0.162 0.087
+12 0.335 0.156
+13 0.330
+Table 1: Values of µmin obtained from (7.5) using a uniform mesh.
+This implies τ1 “τ2, confirming that the operator is well-defined. The L2-stability
+===PAGE 30===
+30 A. Benvenuti, G. Loli, G. Sangalli, T. Takacs
+follows similarly to the proof of Lemma 5.2. To establish bijectivity as an operator
+between Sp´1
+0 and Sp´1
+m , note that
+}ψ}2
+L2ppΓq “
+ż
+pΓ
+|M˚
+h ψ ψdσ ď} |M˚
+h ψ}L2ppΓq}ψ}L2ppΓq.
+Consequently, we obtain
+}ψ}L2ppΓq ď} |M˚
+h ψ}L2ppΓq, @ψ PSp´1
+0 .
+If there exist two distinct functions ψ1, ψ2 P Sp´1
+0 such that |M˚
+h ψ1 “ |M˚
+h ψ2, it
+follows that }ψ1 ´ψ2}L2ppΓq “0, implying ψ1 “ψ2. Since dimpSp´1
+0 q“ dimpSp´1
+m q,
+surjectivity also follows.
+Proposition 7.3. For any ϕ PSp´1
+0 , the following inequality holds:
+sup
+τPSp´1
+m
+ş
+pΓ ϕτ dσ
+∥τ∥H1ppΓq
+ěC∥ϕ∥H1ppΓq1. (7.7)
+Proof. From Lemma 7.1, we know that the operator |M˚
+h is L2-stable. We now ver-
+ify that it is also H1-stable. Let τ PH1ppΓq, and let rΠh : H1ppΓqÑ Sp´1
+m denote the
+quasi-interpolant operator defined using the univariate dual basis from Ref. [51],
+Theorem 4.41, cf. Proposition 4.1. Recall that for t “0, 1, it holds that
+∥τ ´rΠhτ∥HtppΓq ďCh1´t∥τ∥H1ppΓq. (7.8)
+Using the inverse inequality for splines, we derive:
+∥ |M˚
+h τ∥H1ppΓq ď∥ |M˚
+h pτ ´rΠhτq∥H1ppΓq`∥ |M˚
+h rΠhτ∥H1ppΓq
+ďCh´1∥τ ´rΠhτ∥L2ppΓq`∥rΠhτ∥H1ppΓq.
+Applying L2-stability and inequality (7.8), we have:
+∥ |M˚
+h τ∥H1ppΓq ďCh´1∥τ ´rΠhτ∥L2ppΓq`∥rΠhτ∥H1ppΓq
+ďC∥τ∥H1ppΓq.
+For any ϕ PH1ppΓq1, it holds that:
+∥ϕ∥H1ppΓq1 “ sup
+ηPH1ppΓq
+ş
+pΓ ηϕ dσ
+∥η∥H1ppΓq
+, (7.9)
+and, in particular, this holds for any ϕ PSp´1
+0 . By Lemma 7.1, for any ψ PSp´1
+m ,
+there exists η PSp´1
+0 such that ψ “ |M˚
+h η, which implies:
+ż
+pΓ
+ψϕ dσ “
+ż
+pΓ
+ηϕ dσ, @ϕ PSp´1
+0 ,
+and ∥ψ∥H1ppΓq ďC´1∥η∥H1ppΓq. Thus, for all ϕ PSp´1
+0 , there exists ψ “ |M˚
+h η PSp´1
+m
+such that: ş
+pΓ ψϕ dσ
+∥ψ∥H1ppΓq
+ěC
+ş
+pΓ ηϕ dσ
+∥η∥H1ppΓq
+.
+===PAGE 31===
+Isogeometric C1 mortar method 31
+Taking the supremum over η PH1ppΓqand applying (7.9), we establish (7.7).
+Proposition 7.4. For any τ PSp´1
+m,
+ş , the following inequality holds:
+sup
+ϕPSp´1
+0,
+ş
+ş
+pΓ ϕτ dσ
+∥ϕ∥H1ppΓq1
+ěC∥τ∥H1ppΓq.
+Proof. From Proposition 7.3, we know that for all ϕ PSp´1
+0 , there exists τ PSp´1
+m
+such that ż
+pΓ
+ϕτ dσ ěC∥ϕ∥H1ppΓq1∥τ∥H1ppΓq.
+This inequality holds in particular for all ϕ P Sp´1
+0,
+ş . Now, consider τ˚ :“ τ ´¯τ,
+where ¯τ denotes the mean value of τ on pΓ. Substituting τ˚, we have
+ż
+pΓ
+ϕτ˚dσ “
+ż
+pΓ
+ϕτ dσ ěC∥ϕ∥H1ppΓq1∥τ∥H1ppΓq.
+It is straightforward to verify that ∥τ˚∥H1ppΓq ď∥τ∥H1ppΓq. Thus, for all ϕ PSp´1
+0,
+ş ,
+we obtain
+sup
+τ˚PSp´1
+m,
+ş
+ş
+pΓ ϕτ˚dσ
+∥τ˚∥H1ppΓq
+ěC∥ϕ∥H1ppΓq1.
+Finally, as discussed in Remark 5.2, the interchange of the inf-sup spaces leads to
+the desired result.
+Theorem 7.1. For any µ PSp´2
+m , the following inequality holds:
+sup
+ψPSp
+0,B
+ş
+pΓ ψµ dσ
+∥ψ∥L2ppΓq
+ěC∥µ∥L2ppΓq. (7.10)
+Proof. We begin by recalling Proposition 7.4, which states that for any τ PSp´1
+m,
+ş ,
+the following inequality holds:
+sup
+ψPSp
+0,B
+ş
+pΓ ψ1τ
+∥ψ1∥H1ppΓq1
+ěC∥τ∥H1ppΓq, (7.11)
+where we use the bijectivity between Sp
+0,B and Sp´1
+0,
+ş via the derivative operator,
+denoting ψ1 “ϕ.
+By integration by parts and applying Proposition 7.1, the quotient in (7.11) can be
+estimated as: ş
+pΓ ψ1τ
+∥ψ1∥H1ppΓq1
+ďC
+ş
+pΓ ψτ 1
+∥ψ∥L2ppΓq
+“C
+ş
+pΓ ψµ
+∥ψ∥L2ppΓq
+,
+where we set µ “τ1. Here, µ is an arbitrary function in Sp´2
+m , and it satisfies
+∥µ∥L2ppΓq “|τ|H1ppΓq ď∥τ∥H1ppΓq.
+===PAGE 32===
+32 A. Benvenuti, G. Loli, G. Sangalli, T. Takacs
+Thus, inequality (7.10) follows directly.
+We finally introduce a specific multiplier space Mℓ through the following as-
+sumption.
+Assumption 7.2. Let Fspℓq|pΓ be the mapping of pΓ into the edge Γℓ “BΩppℓqXBΩspℓq,
+we assume
+Mℓ “
+!
+µ PL2pΓℓq: µ ˝Fspℓq|pΓ “pµ PSp´2
+m ppΓq
+)
+.
+To proceed, we require a super-approximation property for local projections
+onto the spline space Sp´2
+m ppΓq. Inspired by the approach in Ref. [13], the following
+lemma extends classical finite element approximation bounds to our isogeometric
+setting.
+Lemma 7.2. Let pπ˚: L2ppΓqÑ Sp´2
+m ppΓqbe a local projection operator with optimal
+approximation properties. Assume the weight function w is smooth in the interior
+of each mesh element and continuous across the mesh lines. Under these conditions,
+the following super-approximation estimate holds:
+∥pµw ´pπ˚ppµwq∥L2ppΓq ďC˚h∥pµ∥L2ppΓq, @pµ PSp´2
+m ppΓq.
+Proof. This result follows by adapting the classical super-approximation argu-
+ments of [56, Theorem 2.3.1] to the isogeometric setting, leveraging standard spline
+approximation theory (see, e.g., Ref. [5]).
+The discrete inf-sup stability property of the pairing Sp
+0,B{Sp´2
+m on pΓ passes to
+Wℓ{Mℓ, thanks to the following results.
+Lemma 7.3. Let µ PMℓ, and let pµ be its parametric counterpart defined on the
+reference boundary pΓ “t0uˆr 0, 1svia the mapping Fspℓq. Under Assumption 3.3,
+the continuous inf-sup condition on the physical domain satisfies the following lower
+bound in the parametric domain:
+sup
+ψPWℓ
+ş
+Γℓ
+ψ µdσ
+∥ψ∥L2pΓℓq
+ěC´1 sup
+pηPSp
+0,BppΓq
+ş
+pΓppµ αspℓqpρqpη dpy
+∥pη∥L2ppΓq
+,
+where pρppyq:“∥BpyFspℓqp0, pyq∥, and the geometric scaling coefficient is:
+αspℓqppyq:“det
+“
+BpxFspℓqp0, pyq BpyFspℓqp0, pyq
+‰´1
+.
+Proof. For any ψ PWℓ, by definition (5.1), there exists a function φ P rXspℓq,h such
+that ψ “Bnφ|Γℓ, where
+rXspℓq,h :“
+!
+φ PXspℓq,h XH1
+0 pΩspℓqq: Bnφ|BΩspℓqzΓℓ “0
+)
+.
+===PAGE 33===
+Isogeometric C1 mortar method 33
+Assume, without loss of generality, that Γ ℓ is parameterized by Fspℓqp0, pyqfor py P
+r0, 1s. We can write φ in parametric coordinates as φ “ pφ ˝F´1
+spℓq with pφ P pY , where
+pY :“
+!
+pφ PSp
+k XH1
+0 ppΩq: Bpn pφ|BpΩzpΓ “0
+)
+.
+Following the framework in Ref. [17], the normal derivative transforms using αspℓq
+and the cross-scaling coefficient βspℓq, defined as:
+βspℓqppyq:“´ BpxFspℓqp0, pyq¨B pyFspℓqp0, pyq
+pρ2 det
+“
+BpxFspℓqp0, pyq BpyFspℓqp0, pyq
+‰.
+Using these mapping components, we rewrite the continuous supremum in the para-
+metric domain pΓ:
+sup
+ψPWℓ
+ş
+Γℓ
+ψ µdσ
+∥ψ∥L2pΓℓq
+“sup
+pφPpY
+ş
+pΓ
+`
+αspℓqBpx pφ `βspℓqBpy pφ
+˘
+pµ pρ dpy
+∥
+`
+αspℓqBpx pφ `βspℓqBpy pφ
+˘a
+pρ∥L2ppΓq
+.
+Since Bpy pφ|pΓ “0 for all pφ P pY , the term with βspℓq is identically zero on the bound-
+ary. We set pη :“ Bpx pφ|pΓ P Sp
+0,BppΓq and apply the uniform mesh regularity from
+Assumption 3.3 to bound the denominator. This completes the proof.
+Theorem 7.2. Under Assumption 7.2, there exists ¯h ą0 such that for all h ď¯h
+and for each µ PMℓ,
+sup
+ψPWℓ
+ş
+Γℓ
+ψµ dσ
+}ψ}L2pΓℓq
+ěC}µ}L2pΓℓq.
+Proof. We bound the continuous supremum using Lemma 7.3:
+sup
+ψPWℓ
+ş
+Γℓ
+ψ µdσ
+∥ψ∥L2pΓℓq
+ěC´1 sup
+pηPSp
+0,BppΓq
+ş
+pΓppµ αspℓqpρqpη dpy
+∥pη∥L2ppΓq
+. (7.12)
+Let w “αspℓqpρ. The domain parametrizations are smooth inside the elements and
+have Cr´1 regularity across the element boundaries. Therefore, w satisfies the con-
+ditions of Lemma 7.2. The local projection operator pπ˚: L2ppΓqÑ Sp´2
+m ppΓqsatisfies
+the super-approximation estimate:
+∥pµαspℓqpρ ´pπ˚ppµαspℓqpρq∥L2ppΓq ďC˚h∥pµ∥L2ppΓq. (7.13)
+We add and subtract the projection pπ˚ppµαspℓqpρqin the numerator of (7.12). Then,
+we use the Cauchy–Schwarz inequality to obtain:
+ş
+pΓppµ αspℓqpρqpη dpy
+∥pη∥L2ppΓq
+ě
+ş
+pΓ pπ˚ppµ αspℓqpρqpη dpy
+∥pη∥L2ppΓq
+´∥pµ αspℓqpρ ´pπ˚ppµ αspℓqpρq∥L2ppΓq.
+Taking the supremum overpη PSp
+0,BppΓqand using the discrete inf-sup condition from
+Theorem 7.1, we get:
+sup
+pηPSp
+0,BppΓq
+ş
+pΓppµ αspℓqpρqpη dpy
+∥pη∥L2ppΓq
+ěC∥pπ˚ppµ αspℓqpρq∥L2ppΓq´∥pµ αspℓqpρ ´pπ˚ppµ αspℓqpρq∥L2ppΓq.
+===PAGE 34===
+34 A. Benvenuti, G. Loli, G. Sangalli, T. Takacs
+Using the super-approximation bound (7.13), for h ď¯h small enough, we have:
+sup
+pηPSp
+0,BppΓq
+ş
+pΓppµ αspℓqpρqpη dpy
+∥pη∥L2ppΓq
+ěC∥pµ αspℓqpρ∥L2ppΓq´pC `1q∥pµ αspℓqpρ ´pπ˚ppµ αspℓqpρq∥L2ppΓq
+ěC∥pµ∥L2ppΓq´C˚h∥pµ∥L2ppΓq
+ěC∥pµ∥L2ppΓq.
+Finally, the result follows from the standard equivalence of norms between the
+reference domain pΓ and the physical boundary Γ ℓ.
+Corollary 7.1. Under Assumption 7.2, there exist ¯h ą0 such that for all h ď¯h
+and for each µ PMh, the following inequality holds:
+sup
+ψPWh
+ş
+Σ ψµdσ
+∥ψ∥L2pΣq
+ěC∥µ∥L2pΣq.
+8. Numerical results
+In this section, we present numerical tests validating the optimal error estimate
+stated in Corollary 6.1 for the pairing Sp{Sp´2
+m , discussed in Section 7. Addition-
+ally, we demonstrate that optimal convergence is achieved for pairings not covered
+by the theoretical framework.
+All tests were conducted using Matlab R2024a and the GeoPDEs toolbox Ref. [21].
+The domains considered are depicted in Figures 3: a 12-patch square (a), a 3-
+patch quarter-circle (b), and a 10-patch airfoil (c). For all simulations, bound-
+ary conditions and source terms were chosen to produce the exact solution
+uexpx, yq“ cospxqcospyq.
+For simplicity, previous sections assumed that the domain is described by a spline
+geometrical mapping (see Assumption 3.3). However, this assumption is not critical
+to the theoretical results. Numerical experiments, such as those on the quarter-circle
+domain, indicate that stability and accuracy are preserved on NURBS-parametrized
+domains.
+For all tests, results obtained with higher-degree, refined meshes that are corrupted
+by round-off errors are excluded from the plots.
+8.1. Tests withC2-continuity at vertices
+We begin with a primal space Xh, defined as in (3.2) and (3.3), i.e., as the space of
+functions constructed from spline spaces of degree p in each patch, with C0 regu-
+larity across interfaces and strong C2-continuity enforced at the vertices.
+The multiplier space on the interfaces is constructed as described in Assumption 7.2.
+From a theoretical perspective, this pairing satisfies the discrete inf-sup stability
+condition, as demonstrated in Section 7.
+===PAGE 35===
+Isogeometric C1 mortar method 35
+0 0.5 1 1.5 2
+0
+0.2
+0.4
+0.6
+0.8
+1
+1.2
+1.4
+1.6
+1.8
+2
+(a) Square.
+0 0.5 1 1.5 2
+0
+0.2
+0.4
+0.6
+0.8
+1
+1.2
+1.4
+1.6
+1.8
+2 (b) Quarter circle.
+-15 -10 -5 0 5 10 15
+2
+4
+6
+(c) Airfoil.
+Figure 3: Physical domains.
+Figures 4, 5, and 6 illustrate the convergence plots in patch-wise H2 broken norm
+(denoted by H2), as well as in H1, L2, and L8 norms, for primal spaces of degrees
+p “2, . . . ,5, with maximal global regularity r “p ´1. Figure 7 shows results for
+spline spaces that are globally only C1-continuous, i.e. r “1.
+In all cases for p “2, the rates of convergence are suboptimal in L2, a phenomenon
+observed even in the single-patch case (see Ref. [53]). In all other cases, the com-
+puted rates of convergence are optimal.
+8.2. Tests withoutC2-continuity at the vertices
+Additionally, we tested the pairing Sp{Sp´2
+m with splines of maximal global regu-
+larity, r “p ´1, for the biharmonic problem on the quarter-circle domain, without
+imposing strong C2-continuity at the vertex. As before, Figure 8 presents the con-
+vergence plots in H2, H1, L2, and L8 norms for primal spaces with polynomial
+degrees p “2, . . . ,5. Numerical tests show that the pairing Sp{Sp´2
+m achieves the
+optimal rate of convergence even in this case. Figure 9 demonstrates that the dif-
+ference between the numerical solutions obtained with and without C2 continuity
+is localized in a neighborhood around the vertex.
+8.3. Further tests
+In the context of numerical experiments where strong C2-continuity at the vertices
+is not imposed, we have tested the bilaplacian problem for the pairingSp{Sp´2, i.e.,
+===PAGE 36===
+36 A. Benvenuti, G. Loli, G. Sangalli, T. Takacs
+10´2 10´110´14
+10´11
+10´8
+10´5
+10´2
+h
+}u´uh}H2{}u}H2
+S2{S0m Ophq
+S3{S1m Oph2q
+S4{S2m Oph3q
+S5{S3m Oph4q
+10´2 10´110´16
+10´13
+10´10
+10´7
+10´4
+10´1
+h
+}u´uh}H1{}u}H1
+S2{S0m Oph2q
+S3{S1m Oph3q
+S4{S2m Oph4q
+S5{S3m Oph5q
+10´2 10´110´18
+10´14
+10´10
+10´6
+10´2
+h
+}u´uh}L2{}u}L2
+S2{S0m Oph3q
+S3{S1m Oph4q
+S4{S2m Oph5q
+S5{S3m Oph6q
+10´2 10´110´18
+10´14
+10´10
+10´6
+10´2
+h
+}u´uh}L8{}u}L8
+S2{S0m Oph3q
+S3{S1m Oph4q
+S4{S2m Oph5q
+S5{S3m Oph6q
+Figure 4: Relative error for the square domain with C2-constraints at the vertices.
+without knot vector reduction for the Lagrange multiplier spaces. Although these
+tests extend beyond the theoretical framework, the numerical orders of convergence
+are optimal (see Figure 10). However, as shown in Figure 9, this choice leads to
+larger errors, particularly along Σ.
+===PAGE 37===
+Isogeometric C1 mortar method 37
+10´1 10010´7
+10´6
+10´5
+10´4
+10´3
+10´2
+10´1
+100
+h
+}u´uh}H2{}u}H2
+S2{S0m Ophq
+S3{S1m Oph2q
+S4{S2m Oph3q
+S5{S3m Oph4q
+10´1 10010´9
+10´8
+10´7
+10´6
+10´5
+10´4
+10´3
+10´2
+10´1
+100
+h
+}u´uh}H1{}u}H1
+S2{S0
+m Oph2q
+S3{S1
+m Oph3q
+S4{S2
+m Oph4q
+S5{S3
+m Oph5q
+10´1 100
+10´10
+10´8
+10´6
+10´4
+10´2
+100
+102
+h
+}u´uh}L2{}u}L2
+S2{S0m Oph3q
+S3{S1m Oph4q
+S4{S2m Oph5q
+S5{S3m Oph6q
+10´1 100
+10´9
+10´7
+10´5
+10´3
+10´1
+101
+h
+}u´uh}L8{}u}L8
+S2{S0m Oph3q
+S3{S1m Oph4q
+S4{S2m Oph5q
+S5{S3m Oph6q
+Figure 5: Relative error for the airfoil domain with C2-constraints at the vertices.
+===PAGE 38===
+38 A. Benvenuti, G. Loli, G. Sangalli, T. Takacs
+10´1.5 10´1 10´0.5
+10´10
+10´8
+10´6
+10´4
+10´2
+h
+}u´uh}H2{}u}H2
+S2{S0
+m Ophq
+S3{S1
+m Oph2q
+S4{S2
+m Oph3q
+S5{S3
+m Oph4q
+10´1.5 10´1 10´0.5
+10´13
+10´11
+10´9
+10´7
+10´5
+10´3
+h
+}u´uh}H1{}u}H1
+S2{S0m Oph2q
+S3{S1m Oph3q
+S4{S2m Oph4q
+S5{S3m Oph5q
+10´1.5 10´1 10´0.510´18
+10´15
+10´12
+10´9
+10´6
+10´3
+h
+}u´uh}L2{}u}L2
+S2{S0m Oph3q
+S3{S1m Oph4q
+S4{S2m Oph5q
+S5{S3m Oph6q
+10´1.5 10´1 10´0.510´17
+10´14
+10´11
+10´8
+10´5
+10´2
+h
+}u´uh}L8{}u}L8
+S2{S0m Oph3q
+S3{S1m Oph4q
+S4{S2m Oph5q
+S5{S3m Oph6q
+Figure 6: Relative error for the quarter circle domain with C2-constraints at the
+vertices.
+===PAGE 39===
+Isogeometric C1 mortar method 39
+10´1.5 10´1 10´0.5
+10´12
+10´10
+10´8
+10´6
+10´4
+10´2
+100
+h
+}u´uh}H2{}u}H2
+S2{S0m Ophq
+S3{S1m Oph2q
+S4{S2m Oph3q
+S5{S3m Oph4q
+10´1.5 10´1 10´0.5
+10´14
+10´12
+10´10
+10´8
+10´6
+10´4
+10´2
+h
+}u´uh}H1{}u}H1
+S2{S0m Oph2q
+S3{S1m Oph3q
+S4{S2m Oph4q
+S5{S3m Oph5q
+10´1.5 10´1 10´0.510´18
+10´14
+10´10
+10´6
+10´2
+h
+}u´uh}L2{}u}L2
+S2{S0m Oph3q
+S3{S1m Oph4q
+S4{S2m Oph5q
+S5{S3m Oph6q
+10´1.5 10´1 10´0.510´17
+10´13
+10´9
+10´5
+10´1
+h
+}u´uh}L8{}u}L8
+S2{S0m Oph3q
+S3{S1m Oph4q
+S4{S2m Oph5q
+S5{S3m Oph6q
+Figure 7: Relative error for the quarter circle domain with C2-constraints at the
+vertices and splines globally C1-continuous.
+===PAGE 40===
+40 A. Benvenuti, G. Loli, G. Sangalli, T. Takacs
+10´1.5 10´1 10´0.5
+10´11
+10´9
+10´7
+10´5
+10´3
+10´1
+h
+}u´uh}H2{}u}H2
+S2{S0m Ophq
+S3{S1m Oph2q
+S4{S2m Oph3q
+S5{S3m Oph4q
+10´1.5 10´1 10´0.5
+10´13
+10´11
+10´9
+10´7
+10´5
+10´3
+h
+}u´uh}H1{}u}H1
+S2{S0m Oph2q
+S3{S1m Oph3q
+S4{S2m Oph4q
+S5{S3m Oph5q
+10´1.5 10´1 10´0.510´18
+10´15
+10´12
+10´9
+10´6
+10´3
+h
+}u´uh}L2{}u}L2
+S2{S0m Oph3q
+S3{S1m Oph4q
+S4{S2m Oph5q
+S5{S3m Oph6q
+10´1.5 10´1 10´0.510´17
+10´14
+10´11
+10´8
+10´5
+10´2
+h
+}u´uh}L8{}u}L8
+S2{S0m Oph3q
+S3{S1m Oph4q
+S4{S2m Oph5q
+S5{S3m Oph6q
+Figure 8: Relative error for the quarter circle domain with C0-constraints at the
+vertices.
+===PAGE 41===
+Isogeometric C1 mortar method 41
+Figure 9: Error forh «0.155 on the quarter circle domain with:C2-continuity at the
+vertices and S3
+2 {S1
+0,m pairing (top left), C0-continuity at the vertices and S3
+2 {S1
+0,m
+pairing (top right) and C0-continuity at the vertices and S3
+2 {S1
+0 pairing (bottom).
+===PAGE 42===
+42 A. Benvenuti, G. Loli, G. Sangalli, T. Takacs
+10´1.5 10´1 10´0.510´9
+10´8
+10´7
+10´6
+10´5
+10´4
+10´3
+10´2
+10´1
+100
+h
+}u´uh}H2{}u}H2
+S2{S0 Ophq
+S3{S1 Oph2q
+S4{S2 Oph3q
+S5{S3 Oph4q
+10´1.5 10´1 10´0.5
+10´11
+10´9
+10´7
+10´5
+10´3
+10´1
+h
+}u´uh}H1{}u}H1
+S2{S0 Oph2q
+S3{S1 Oph3q
+S4{S2 Oph4q
+S5{S3 Oph5q
+10´1.5 10´1 10´0.5
+10´14
+10´12
+10´10
+10´8
+10´6
+10´4
+10´2
+h
+}u´uh}L2{}u}L2
+S2{S0 Oph3q
+S3{S1 Oph4q
+S4{S2 Oph5q
+S5{S3 Oph6q
+10´1.5 10´1 10´0.5
+10´12
+10´10
+10´8
+10´6
+10´4
+10´2
+100
+h
+}u´uh}L8{}u}L8
+S2{S0 Oph3q
+S3{S1 Oph4q
+S4{S2 Oph5q
+S5{S3 Oph6q
+Figure 10: Relative error for the quarter circle domain with C0-constraints at the
+vertices and without knot vector reduction for the Lagrange multiplier spaces.
+===PAGE 43===
+Isogeometric C1 mortar method 43
+9. Conclusions
+In this work, we propose an isogeometric method for solving the biharmonic equa-
+tion on C0-conforming multi-patch domains. The required C1-continuity across
+patch interfaces is enforced weakly through a mortar formulation. We use a spline
+space of degree p for the primal space, and a spline space of degree p ´2 for the
+Lagrange multiplier space, which is built on the same underlying mesh as the pri-
+mal space but with a reduced knot vector near the patch vertices. This approach
+ensures that the method satisfies a discrete inf-sup stability condition. As a result,
+we have established well-posedness for the method and proven optimal a priori error
+estimates in a patch-wise H2 broken norm. Numerical examples confirm these error
+estimates and demonstrate optimal-order convergence in L2, H1, and L8 norms.
+An interesting direction for future work is the extension of our mortar approach
+to fourth-order problems posed on multi-patch surfaces. This extension is expected
+to be particularly useful when the surface has only weak smoothness across patch
+interfaces, although in that case new analytical tools and a suitable generalization
+of the present theory would be required.
+Acknowledgements
+G. Loli and G. Sangalli are members of the Gruppo Nazionale per il Calcolo Sci-
+entifico - Istituto Nazionale di Alta Matematica (GNCS-INDAM). G. Sangalli ac-
+knowledges the support of the Italian Ministry of University and Research (MUR)
+through the PRIN 2022 PNRR project NOTES (No. P2022NC97R), funded by the
+European Union - NextGenerationEU. This research also received financial sup-
+port from ICSC - the Italian Research Center on High-Performance Computing,
+Big Data, and Quantum Computing, funded by the European Union - NextGen-
+erationEU. This research was funded in whole or in part by the Austrian Science
+Fund (FWF) 10.55776/P37177, a research project titled “Isogeometric Multi-Patch
+Shells and Multigrid Solvers” led by T. Takacs. These contributions are gratefully
+acknowledged.
+Bibliography
+1. N. Adam, P. Le Tallec and M. Zarroug, Multipatch isogeometric mortar methods for
+thick shells, Computer Methods in Applied Mechanics and Engineering 372 (2020)
+113403.
+2. R. A. Adams, Sobolev Spaces (Academic Press, 1975).
+3. A. Apostolatos, G. De Nayer, K. Bletzinger, M. Breuer and R. W¨ uchner, Systematic
+evaluation of the interface description for fluid–structure interaction simulations using
+the isogeometric mortar-based mapping, Journal of Fluids and Structures 86 (2019)
+368–399.
+4. A. Apostolatos, R. Schmidt, R. W¨ uchner and K. Bletzinger, A Nitsche-type formu-
+lation and comparison of the most common domain decomposition methods in iso-
+geometric analysis, International Journal for Numerical Methods in Engineering 97
+(2014) 473–504.
+===PAGE 44===
+44 A. Benvenuti, G. Loli, G. Sangalli, T. Takacs
+5. Y. Bazilevs, L. Beir˜ ao da Veiga, J. A. Cottrell, T. J. R. Hughes and G. Sangalli, Iso-
+geometric analysis: Approximation, stability and error estimates for h-refined meshes,
+Mathematical Models and Methods in Applied Sciences (2006) 1031–1090.
+6. L. Beir˜ ao da Veiga, A. Buffa, C. Lovadina, M. Martinelli and G. Sangalli, An isoge-
+ometric method for the Reissner–Mindlin plate bending problem, Comput. Methods
+Appl. Mech. Eng. 209 (2012) 45–53.
+7. D. J. Benson, Y. Bazilevs, M.-C. Hsu and T. J. R. Hughes, A large deformation,
+rotation-free, isogeometric shell, Comput. Methods Appl. Mech. Eng. 200 (13)(2011)
+1367–1378.
+8. C. Bernardi, Y. Maday and A. T. Patera, Domain decomposition by the mortar ele-
+ment method, Asymptotic and Numerical Methods for Partial Differential Equations
+with Critical Parameters (1993) 269–286.
+9. C. Bernardi, Y. Maday and A. T. Patera, A new nonconforming approach to domain
+decomposition: the mortar element method, Nonlinear Partial Differrential Equations
+and their Applications. XI (1994) 13–51.
+10. C. Bernardi, Y. Maday and F. Rapetti, Basics and some applications of the mortar
+element method, Gesellschaft f¨ ur Angewandte Mathematik und Mechanik.(2005) 97–
+123.
+11. D. Boffi, F. Brezzi and M. Fortin, Mixed Finite Element Methods and Applications
+(Springer, 2013).
+12. A. Bressan and E. Sande, Approximation in FEM, DG and IGA: a theoretical com-
+parison, Numerische Mathematik .
+13. E. Brivadis, A. Buffa, B. Wohlmuth and L. Wunderlich, Isogeometric mortar methods,
+Computer Methods in Applied Mechanics and Engineering (2015) 292–319.
+14. A. Buffa, J. Corno, C. de Falco, S. Sch¨ ops and R. V´ azquez, Isogeometric mortar
+coupling for electromagnetic problems, SIAM Journal on Scientific Computing 42
+(2020) B80–B104.
+15. M. Chasapi, W. Dornisch and S. Klinkel, Patch coupling in isogeometric analysis of
+solids in boundary representation using a mortar approach, International Journal for
+Numerical Methods in Engineering 121 (2020) 3206–3226.
+16. P. G. Ciarlet, The finite element method for elliptic problems (North-Holland Publish-
+ing Company, 1978).
+17. A. Collin, G. Sangalli and T. Takacs, Analysis-suitable G1 multi-patch parametriza-
+tions for C1 isogeometric spaces, Computer Aided Geometric Design (2016) 93–113.
+18. L. Coradello, J. Kiendl and A. Buffa, Coupling of non-conforming trimmed isogeomet-
+ric Kirchhoff–Love shells via a projected super-penalty approach, Computer Methods
+in Applied Mechanics and Engineering 387 (2021) 114187.
+19. L. Coradello, G. Loli and A. Buffa, A projected super-penalty method for the C1-
+coupling of multi-patch isogeometric Kirchhoff plates, Computational Mechanics 67
+(2021) 1133–1153.
+20. J. A. Cottrell, T. J. R. Hughes and Y. Bazilevs, Isogeometric Analysis. Towards In-
+tegration of CAD and FEA (Wiley, 2009).
+21. C. de Falco, A. Reali and R. V´ asquez, GeoPDEs: a research tool for Isogeometric
+Analysis of PDEs, Advances in Engineering Software 42 (12)(2011) 1020–1034.
+22. M. Dittmann, S. Schuß, B. Wohlmuth and C. Hesch, WeakCn coupling for multipatch
+isogeometric analysis in solid mechanics, International Journal for Numerical Methods
+in Engineering 118 (2019) 678–699.
+23. M. Dittmann, S. Schuß, B. Wohlmuth and C. Hesch, Crosspoint modification for multi-
+patch isogeometric analysis,Computer Methods in Applied Mechanics and Engineering
+360 (2020) 112768.
+===PAGE 45===
+Isogeometric C1 mortar method 45
+24. W. Dornisch and J. St¨ ockler, An isogeometric mortar method for the coupling of
+multiple NURBS domains with optimal convergence rates, Numerische Mathematik
+149 (2021) 871–931.
+25. W. Dornisch, G. Vitucci and S. Klinkel, The weak substitution method – an applica-
+tion of the mortar method for patch coupling in NURBS-based isogeometric analysis,
+International Journal for Numerical Methods in Engineering 103 (2015) 205–234.
+26. J. A. Evans, Y. Bazilevs, I. Babuˇ ska and T. J. R. Hughes, n-widths, sup-infs, and
+optimality ratios for the k-version of the isogeometic finite element method, Computer
+Methods in Applied Mechanics and Engineering 198 (2009) 1726–1741.
+27. A. Farahat, B. J¨ uttler, M. Kapl and T. Takacs, Isogeometric analysis withC1-smooth
+functions over multi-patch surfaces, Computer Methods in Applied Mechanics and
+Engineering 403 (2023) 115706.
+28. A. Farahat, H. M. Verhelst, J. Kiendl and M. Kapl, Isogeometric analysis for multi-
+patch structured Kirchhoff–Love shells, Computer Methods in Applied Mechanics and
+Engineering 411 (2023) 116060.
+29. H. G´ omez, V. M. Calo, Y. Bazilevs and T. J. R. Hughes, Isogeometric analysis of
+the Cahn–Hilliard phase-field model, Computer methods in applied mechanics and
+engineering 197 (2008) 4333–4352.
+30. H. G´ omez, T. J. R. Hughes, X. Nogueira and V. M. Calo, Isogeometric analysis of the
+isothermal Navier–Stokes–Korteweg equations, Comput. Methods Appl. Mech. Eng.
+199 (25)(2010) 1828–1840.
+31. P. Grisvard, Elliptic problems in nonsmooth domains (SIAM, 2011).
+32. J. Groˇ selj, M. Kapl, M. Knez, T. Takacs and V. Vitrih, A super-smooth C1 spline
+space over planar mixed triangle and quadrilateral meshes,Computers & Mathematics
+with Applications 80 (2020) 2623–2643.
+33. J. Groˇ selj, M. Kapl, M. Knez, T. Takacs and V. Vitrih,C1-smooth isogeometric spline
+functions of general degree over planar mixed meshes: The case of two quadratic mesh
+elements, Applied Mathematics and Computation 460 (2024) 128278.
+34. F. Hasanova, S. Takacs and T. Takacs, Robust approximation error estimates
+for analysis-suitable G1 isogeometric multi-patch discretizations, arXiv preprint
+arXiv:2605.13270 .
+35. C. Hesch and P. Betsch, Isogeometric analysis and domain decomposition methods,
+Computer Methods in Applied Mechanics and Engineering 213 (2012) 104–112.
+36. C. Hesch, U. Khristenko, R. Krause, A. Popp, A. Seitz, W. Wall and B. Wohlmuth,
+Frontiers in Mortar Methods for Isogeometric Analysis (Springer International Pub-
+lishing, Cham, 2022), pp. 405–447.
+37. T. Horger, A. Reali, B. Wohlmuth and L. Wunderlich, A hybrid isogeometric approach
+on multi-patches with applications to Kirchhoff plates and eigenvalue problems,Com-
+puter Methods in Applied Mechanics and Engineering 348 (2019) 396–408.
+38. T. J. R. Hughes, G. Sangalli, T. Takacs and D. Toshniwal, Chapter 8 - smooth multi-
+patch discretizations in isogeometric analysis, in Geometric Partial Differential Equa-
+tions - Part II , eds. A. Bonito and R. H. Nochetto (Elsevier, 2021), volume 22 of
+Handbook of Numerical Analysis, pp. 467–543.
+39. M. Kapl, A. Kosmaˇ c and V. Vitrih, An Isogeometric Tearing and Interconnecting
+(IETI) method for solving high order partial differential equations over planar multi-
+patch geometries, Computer Methods in Applied Mechanics and Engineering 452
+(2026) 118769.
+40. M. Kapl, G. Sangalli and T. Takacs, Construction of analysis-suitable G1 planar
+multi-patch parameterizations, Computer-Aided Design 97 (2018) 41–55.
+41. M. Kapl, G. Sangalli and T. Takacs, An isogeometric C1 subspace on unstructured
+===PAGE 46===
+46 A. Benvenuti, G. Loli, G. Sangalli, T. Takacs
+multi-patch planar domains, Computer Aided Geometric Design 69 (2019) 55–75.
+42. J. Kiendl, Y. Bazilevs, M.-C. Hsu, R. W¨ uchner and K.-U. Bletzinger, The bending
+strip method for isogeometric analysis of Kirchhoff–Love shell structures comprised
+of multiple patches, Computer Methods in Applied Mechanics and Engineering 199
+(2010) 2403–2416.
+43. J. Kiendl, K.-U. Bletzinger, J. Linhard and R. W¨ uchner, Isogeometric shell analysis
+with Kirchhoff–Love elements, Computer Methods in Applied Mechanics and Engi-
+neering 198 (2009) 3902–3914.
+44. O. A. Ladyzhenskaya and N. N. Ural’ceva, Equations aux d´ eriv´ ees partielles de type
+elliptique, Mono. Univ. Math. (Dunod, Paris, 1968).
+45. N. Liu and A. E. Jeffers, A geometrically exact isogeometric Kirchhoff plate: Feature-
+preserving automatic meshing and C1 rational triangular b´ ezier spline discretizations,
+International Journal for Numerical Methods in Engineering 115 (2018) 395–409.
+46. L. Marcinkowski, A mortar element method for some discretizations of a plate prob-
+lem, Numer. Math. (2002) 361–386.
+47. D. Matthes, R. J. McCann and G. Savar´ e, A family of nonlinear fourth order equations
+of gradient flow type, Communications in Partial Differential Equations 34 (2009)
+1352–1397.
+48. M. Merkel, B. Kapidani, S. Sch¨ ops and R. V´ azquez, Torque computation with the iso-
+geometric mortar method for the simulation of electric machines, IEEE Transactions
+on Magnetics 58 (2022) 1–4.
+49. J. Niiranen, J. Kiendl, A. H. Niemi and A. Reali, Isogeometric analysis for sixth-order
+boundary value problems of gradient-elastic Kirchhoff plates, Computer Methods in
+Applied Mechanics and Engineering 316 (2017) 328–348.
+50. G. Sangalli and M. Tani, Matrix-free weighted quadrature for a computationally effi-
+cient isogeometric k-method, Computer Methods in Applied Mechanics and Engineer-
+ing 338 (2018) 117 – 133.
+51. L. L. Schumaker, Spline Functions: Basic Theory. Third Edition (Cambridge Univer-
+sity Press, 2007).
+52. A. Seiler and B. J¨ uttler, Approximately C1-smooth isogeometric functions on two-
+patch domains, in Conference on Isogeometric Analysis and Applications (Springer,
+2018), pp. 157–175.
+53. G. Strang and G. J. Fix, An Analysis of the Finite Element Method , Prentice-Hall
+Series in Automatic Computation (Prentice-Hall, 1973).
+54. T. Takacs and D. Toshniwal, Almost- C1 splines: Biquadratic splines on unstructured
+quadrilateral meshes and their application to fourth order problems, Computer Meth-
+ods in Applied Mechanics and Engineering 403 (2023) 115640.
+55. Y. Tong, M. M¨ uller and G. Ostermeyer, A mortar-based cavitation formulation using
+NURBS-based isogeometric analysis, Computer Methods in Applied Mechanics and
+Engineering 398 (2022) 115263.
+56. L. Wahlbin, Superconvergence in Galerkin Finite Element Methods, Lecture Notes in
+Mathematics 1605.
+57. P. Weinm¨ uller and T. Takacs, Construction of approximateC1 bases for isogeometric
+analysis on two-patch domains, Computer Methods in Applied Mechanics and Engi-
+neering 385 (2021) 114017.
+58. P. Weinm¨ uller and T. Takacs, An approximate C1 multi-patch space for isogeomet-
+ric analysis with a comparison to Nitsche’s method, Computer Methods in Applied
+Mechanics and Engineering 401 (2022) 115592.
