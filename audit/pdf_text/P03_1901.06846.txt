@@ -1,0 +1,227 @@
+===PAGE 1===
+arXiv:1901.06846v1  [nucl-th]  21 Jan 2019
+Determination of Strength of Isoscalar Pairing Interaction by a
+Mathematical Identity in QRPA∗
+J. Terasaki
+Institute of Experimental and Applied Physics,
+Czech Technical University in Prague,
+Horsk´ a 3a/22, 128 00,
+Prague 2, Czech Republic
+Abstract
+I propose a new method to determine the strength of the isosca lar proton-neutron pairing inter-
+action by a mathematical identity derived in the quasiparti cle random-phase approximation. This
+method is applied for a few nuclei possibly having the neutri noless double- β decay. Reduced half-
+life, the theoretical quantity necessary for determining t he eﬀective neutrino mass, is calculated for
+48Ca.
+∗ Presented in Zakopane Conference on Nuclear Physics “Extreme o f the Nuclear Landscape”, August
+26−September 2, 2018, Zakopane, Poland.
+1
+===PAGE 2===
+I. INTRODUCTION
+It has been discussed that the proton-neutron pairing interactio n was important in the
+calculation of the nuclear matrix elements of the neutrinoless double -β decay by the quasipar-
+ticle random-phase approximation (QRPA), e.g., [1]. Assuming the isos pin symmetry, one
+can use the average of the proton-proton and neutron-neutro n pairing-interaction strengths
+for the isovector proton-neutron pairing-interaction strength . As for the isoscalar pairing-
+interaction strength, it has been determined indirectly by reprodu cing experimental data not
+reﬂecting the proton-neutron pairing correlations as strongly as the pairing gap, e.g., [2].
+This approach was unavoidable because the proton-neutron pairin g gap is not established
+in experimental data.
+In this paper, I propose a new method to determine the strength o f the isoscalar pairing
+interaction by calculating a transition matrix element of double-char ge-change operator.
+This method is presented in Sec. 2, and the calculated result of the r educed half-life of
+the neutrinoless double- β decay is shown for 48Ca in Sec. 3. The reduced half-life is the
+theoretical quantity necessary for determining the eﬀective neu trino mass, and the reliable
+calculation of this physical quantity is a goal of the theoretical stu dy of the neutrinoless
+double-β decay. Section 4 is summary. The detail of this method is discussed in Ref. [3].
+II. THE NEW IDEA
+Let me consider the calculation of the transition matrix element
+M(0ν) = ⟨0+
+f |T (0ν)|0+
+i ⟩, (1)
+where |0+
+i ⟩ and |0+
+f ⟩ are the ground states of even-even nuclei with diﬀerent proton n umber
+Z and neutron number N as ( Z, N ) for |0+
+i ⟩ and ( Z + 2 , N − 2) for |0+
+f ⟩. The transition
+operator is a double-charge-change operator
+T (0ν) =
+∑
+pp′nn′
+⟨pp′|V (r)|nn′⟩c†
+p′ cn′ c†
+pcn. (2)
+Symbols p, p ′ and n, n ′ denote the proton and neutron, respectively, and c†
+i and ci (i: single-
+particle state) are the creation and annihilation operators, respe ctively. V (r) is a two-body
+potential including an appropriate isospin operator.
+M(0ν) can be calculated in two ways in the QRPA. One is to use
+M(0ν) =
+∑
+pp′nn′
+⟨pp′|V (r)|nn′⟩
+∑
+bpn
+f :pnQRPA
+∑
+bpn
+i :pnQRPA
+⟨0+
+f |c†
+p′ cn′ |bpn
+f ⟩⟨bpn
+f |bpn
+i ⟩⟨bpn
+i |c†
+pcn|0+
+i ⟩, (3)
+where |bpn
+i ⟩’s and |bpn
+f ⟩’s are the states of the proton-neutron QRPA (pnQRPA), and the
+formers (latters) are obtained on the basis of the initial (ﬁnal) Har tree-Fock-Bogoliubov
+ground state. Another way is to use
+M(0ν) =
+∑
+pp′nn′
+⟨pp′|V (r)|nn′⟩
+∑
+blp
+f :lpQRPA
+∑
+blp
+i :lpQRPA
+⟨0+
+f |cncn′ |blp
+f ⟩⟨blp
+f |blp
+i ⟩⟨blp
+i |c†
+p′ c†
+p|0+
+i ⟩, (4)
+where |blp
+i ⟩’s and |blp
+f ⟩’s are the states of the like-particle QRPA (lpQRPA), respectively.
+The ground states of Eqs. (3) and (4) are those of the pnQRPA an d lpQRPA, respectively. 1
+1 For the mathematical completeness, it is necessary to consider th e product states of the lp- and pn- QRPA
+ground states; see Ref. [3] for this extension. The simpliﬁcation in t his paper does not aﬀect the new
+method.
+2
+===PAGE 3===
+For the calculation of overlap ⟨bpn
+f |bpn
+i ⟩ and ⟨blp
+f |blp
+i ⟩, see Refs. [4, 5]. The two variants of
+the QRPA do not satisfy the equality of Eqs. (3) and (4) for arbitrary interactions. It is,
+however, suﬃcient, if the interaction used for the calculation satis ﬁes the equality. Thus,
+the equality of the two equations is a constraint on the eﬀective inte ractions for the QRPA,
+and the strength of the isoscalar pairing interaction can be determ ined by these equations
+under the presumption that the other interactions are establishe d.
+III. APPLICATION TO NEUTRINOLESS DOUBLE- β DECAY
+I have so far applied the above new idea to four candidates of the ne utrinoless double- β
+decay: 48Ca-48Ti [6], 130Te-130Xe, 136Xe-136Ba, and 150Nd-150Sm [3, 7] (calculations for other
+candidates are in progress). The neutrino potential arising from t he neutrino-exchange in-
+teraction between nucleons was used for V (r), e.g., [8]. For the particle-hole interactions,
+the Skyrme (SkM ∗ [9]) was used. All the pairing interactions are of the contact volume t ype,
+and the strengths of the like-particle pairing interactions were det ermined from the exper-
+imental odd-even mass diﬀerences as usual (the three-point for mula [10]). The strengths
+of the isovector proton-neutron pairing interaction was determin ed from these strengths as
+mentioned in Sec I. It turns out that the strengths of the isoscala r pairing interaction of those
+nuclei are in the range between −50. 0 and −197. 4 MeV fm 3. Those of the like-particle pair-
+ing interactions are in the range between −176. 4 and −224. 5 MeV fm 3. Thus, the strengths
+by the new method are sometimes signiﬁcantly smaller than those of t he like-particle pairing
+interactions but not larger.
+Calculation was performed for the reduced half-life R(0ν)
+1/ 2 to the neutrinoless double- β
+decay. It is deﬁned by
+T (0ν)
+1/ 2 = R(0ν)
+1/ 2 ⟨mν ⟩−2, (5)
+where T (0ν)
+1/ 2 is the half-life to the neutrinoless double- β decay, and ⟨mν ⟩ is the eﬀective
+neutrino mass deﬁned by a transformation from the three neutrin o masses, e.g., [8]. R(0ν)
+1/ 2 is
+obtained from the nuclear matrix element calculated from the nuclea r wave functions and
+the phase-space factor arising from the emitted electrons, e.g., [ 2, 3]. If T (0ν)
+1/ 2 is obtained
+experimentally, ⟨mν ⟩ can be determined using the theoretical R(0ν)
+1/ 2 ; this determination is a
+major goal of the study of the neutrinoless double- β decay. This decay not yet observed
+occurs, if and only if the neutrino is a Majorana particle [11]. Thus, th e primary purpose
+of the experiments is to clarify this nature of the neutrino.
+Figure 1 shows the calculated R(0ν)
+1/ 2 for 48Ca including those of other groups. A discussion
+is possible assuming a value of ⟨mν ⟩, for example 10 meV. With this value and my value of
+R(0ν)
+1/ 2 a predicted T (0ν)
+1/ 2 is obtained to be 2 ×1029 years. This value can be compared to the
+age of the universe ≈ 13.8×109 years [19]. It is seen that the neutrinoless double- β decay is
+an extremely rare decay.
+IV. SUMMARY
+I have proposed a new method to determine the strength of the iso scalar pairing inter-
+action by using the two expressions of the double-charge-change transition matrix element,
+3
+===PAGE 4===
+ 0
+ 5
+ 10
+ 15
+ 20
+ 1  2  3  4  5  6  7  8  9
+R1/2
+(0v) (1012MeV 2 yr)
+Calculation
+48Ca
+FIG. 1. R(0ν)
+1/ 2 calculated for 48Ca-48Ti by diﬀerent groups using several methods indicated by
+the calculations 1 −9. The method of 1 and 2 is the QRPA, and the latter is my result. That
+of 3 −5 is the shell model, that of 6 is the interacting boson model- 2, and that of 7 −9 is the
+generator-coordinate method. The eﬀective axial-vector cu rrent coupling is not uniﬁed (that is the
+reason why R(0ν)
+1/ 2 is shown); see the references below. The references and corr esponding calculation
+numbers are as follows: [2] (1), [6] (2), [12] (3), [13] (4), [ 14] (5), [15] (6), [16] (7), [17] (8), and [18]
+(9).
+which are identical by the appropriate eﬀective interaction. This me thod is useful par-
+ticularly because the proton-neutron pairing gap is not established . The motivation for
+developing this method is to eliminate an uncertainty from the calculat ion of the reduced
+half-life of the neutrinoless double- β decay using the QRPA. The new method has been
+applied to four decay instances, and in this paper R(0ν)
+1/ 2 for 48Ca was shown, which indicates
+that the half-life to the neutrinoless double- β decay is extremely long.
+The numerical calculations of this paper were performed by the K co mputer at RIKEN
+Center for Computational Science, through the program of High P erformance Comput-
+ing Infrastructure in 2016 (hp160052) and 2017 −2018 (hp170288). Computer Coma at
+Center for Computational Sciences, University of Tsukuba was als o used through Multi-
+disciplinary Cooperative Research Program of this center in 2016 (T KBNDFT) and 2017
+(DBTHEORY). Further computer Oakforest-PACS at Joint Cente r for Advanced High Per-
+formance Computing was used through the above program of Cent er for Computational
+Sciences, University of Tsukuba in 2018 (xg18i006). This study is su pported by European
+Regional Development Fund-Project “Engineering applications of m icroworld physics” (No.
+CZ.02.1.01/0.0/0.0/16
+019/0000766).
+[1] J. Engel and J. Men´ endez, Rep. Prog. Phys.80, 046301 (2017).
+[2] F. ˇSimkovic, V. Rodin, A. Faessler, and P. Vogel, Phys. Rev. C87, 045501 (2013).
+[3] J. Terasaki, Phys. Rev. C93, 024317 (2016).
+4
+===PAGE 5===
+[4] J. Terasaki, Phys. Rev. C86, 021301(R) (2012).
+[5] J. Terasaki, Phys. Rev. C87, 024316 (2013).
+[6] J. Terasaki, Phys. Rev. C97, 034304 (2018).
+[7] J. Terasaki, Phys. Rev. C91, 034318 (2015).
+[8] M. Doi, T. Kotani and E. Takasugi, Prog. Theor. Phys. Suppl.no. 83, 1 (1985).
+[9] J. Bartel, P. Quentin, and M. Brack et al., Nucl. Phys. A386, 79 (1982).
+[10] A. Bohr and B. R. Mottelson, Nuclear Structure I: Single-Particle Motion, W. A. Benjamin,
+New York, 1969.
+[11] W. H. Furry, Phys. Rev 56, 1184 (1939).
+[12] J. Men´ endez, A. Poves, E. Caurier, and F. Nowacki, Nucl. Phys. A818, 139 (2009).
+[13] M. Horoi and A. Neacsu, Phys. Rev. C93, 024308 (2016).
+[14] Y. Iwata, N. Shimizu, T. Otsuka, Y. Utsuno, J. Men´ endez , M. Homma, and T. Abe, Phys.
+Rev. Lett.116, 112502 (2016).
+[15] J. Barea, J. Kotila, and F. Iachello, Phys. Rev. C91, 034304 (2015).
+[16] N. L. Vaquero, T. R. Rodr´ ıguez, and J. L. Egido, Phys. Rev. Lett.111, 142501 (2013).
+[17] J. M. Yao, L. S. Song, K. Hagino, P. Ring, and J. Meng, Phys. Rev. C91, 024316 (2015).
+[18] C. F. Jiao, J. Engel, and J. D. Holt, Phys. Rev. C96, 054310 (2017).
+[19] Planck Collaboration, Astronomy & Astrophys.594, A13 (2016).
+5

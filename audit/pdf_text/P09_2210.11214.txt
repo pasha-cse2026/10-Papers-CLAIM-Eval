@@ -1,0 +1,3579 @@
+===PAGE 1===
+arXiv:2210.11214v2  [math.PR]  22 Mar 2023
+EXPECT A TION OF A RANDOM SUBMANIFOLD: THE ZONOID
+SECTION
+LÉO MA THIS AND MICHELE STECCONI
+Abstract. W e develop a calculus based on zonoids – a special class of con vex bodies – for
+the expectation of functionals related to a random submanif old Z deﬁned as the zero set of a
+smooth vector valued random ﬁeld on a Riemannian manifold. W e identify a convenient set
+of hypotheses on the random ﬁeld under which we deﬁne its zonoid section , an assignment of
+a zonoid ζ (p) in the exterior algebra of the cotangent space at each point p of the manifold.
+W e prove that the ﬁrst intrinsic volume of ζ (p) is the Kac-Rice density of the expected volume
+of Z, while its center computes the expected current of integrat ion over Z. W e show that the
+intersection of random submanifolds corresponds to the wed ge product of the zonoid sections
+and that the preimage corresponds to the pull-back.
+Combining this with the recently developed zonoid algebra , it allows to give a multiplica-
+tion structure to the Kac-Rice formulas, resembling that of the cohomology ring of a manifold.
+Moreover, it establishes a connection with the theory of con vex bodies and valuations, which
+includes deep results such as the Alexandrov-F enchel inequ ality and the Brunn-Minkowsky
+inequality . W e export them to this context to prove two analo gous new inequalities for
+random submanifolds. Applying our results in the context of Finsler geometry , we prove
+some new Crofton formulas for the length of curves and the Hol mes-Thompson volumes of
+submanifolds in a Finsler manifold.
+Contents
+1. Introduction 2
+2. Notations 9
+3. Zonoids 10
+4. z-KROK hypotheses 18
+5. The zonoid section 23
+6. The Alpha formula 27
+7. Main results 31
+8. V ector bundles 37
+9. Crofton formula in Finsler manifolds 40
+10. Examples 43
+Appendix A. Comparison with other typical sets of hypothese s 47
+Appendix B. Source code for symbols 48
+References 49
+Date: 1/2/2023.
+1
+===PAGE 2===
+2 LÉO MA THIS AND MICHELE STECCONI
+1. Introduction
+1.1. Overview. Let X : M → Rk be a random smooth function on a smooth Riemannian
+manifold M . Under the hypothesis that the random subset Z := X −1 (0) is almost surely a
+submanifold, we study the following functionals:
+(1.1) A ↦→E
+{
+vol(m−k)(Z ∩ A)
+}
+, ω ↦→E
+{ ∫
+Z
+ω
+}
+,
+where A ⊂ M is any Borel subset and ω is any smooth diﬀerential ( m − k)-form with compact
+support, that is, ω ∈ Ω m−k
+c (M ). In more fancy words, the former is the measure obtained by
+taking the expectation of the random measure "( m − k)-volume of the intersection with Z ";
+while the latter, which is deﬁned whenever Z is oriented, is the current obtained by taking the
+expectation of the random current
+∫
+Z ∈ Ω m−k
+c (M )∗ . Our aim is not just to ﬁnd formulas for
+them two, but to establish a framework to understand the rela tions among them for multiple
+instances of Z .
+1.1.1. The examples that we have in mind. There is a vast literature dedicated to the study
+of nodal sets of random ﬁelds [
+A T07, A W09, MP11, BS98]. The ﬁrst example in our mind is
+Kostlan polynomials [ Kos93], studied in relation with real algebraic geometry [ SS93b, SS93a,
+SS93c], [ GW14, GW16, GW15], [ NS09, NS16a], [ LL16b, LL16a, FLL15, BLLP19, KL20, BKL18],
+[LS19b]; then, random submanifolds in homogenous spaces and integ ral geometry [ BL16,
+LM21, BFS14]; random eigenfunctions and Riemannian random waves [ Zel09, Ber77], a topic
+that in the current years is at the center of a lot of attention , see [ Wig10, MW11a, MW11b,
+KKW13, MW14, CM15, MPR W15, R W16, Maf17, CM18, SW19, NPR19, MR W20, CH20, Gas20,
+KWY21, MR V21] and the surveys [ Wig11, Wig22, CCJ19, Mar21]. The vast majority of these
+works deals with Gaussian random ﬁelds [ NS16a, LS19a, Nic16b, NS16b, Not21, BS98]. The
+methods and the results proposed in this paper are aimed to a g eneral study of random ﬁelds
+including non-Gaussian situations, see for instance [ KSW21, Ste21].
+Our results are also to be compared with the work of Akhiezer a nd Kazarnovskii [ AK18].
+Their average number of zeros , corresponds, in our case, to the average number of zeroes of
+a system of independent scalar Gaussian random ﬁelds in ﬁnit e dimensional function spaces.
+In [ Kaz20], a more general distribution than Gaussian is covered alth ough it remains in
+the setting of scalar ﬁelds in ﬁnite dimensional function sp aces. It is yet unclear for us if
+Kazarnovskii’s “B-bodies” correspond to our zonoid sectio n.
+1.2. Main results.
+1.2.1. Expected length and currents. W e propose to study the functionals in Equation ( 1.1)
+using zonoids - a special family of convex bodies (see Sectio n 3). A convex body is a zonoid if
+it can be approximated, in the Hausdorﬀ topology , by a ﬁnite M inkowski sums of segments.
+T o any regular enough random function X : M → Rk we associate a ﬁeld of convex bodies in
+the exterior algebra of the cotangent space:
+M ∋ p ↦→ζX (p) ⊂ Λ k T ∗
+p M.
+F or any p ∈ M , the convex body ζX (p) is a zonoid deﬁned as the expectation of a random
+segment, via the following formula (Deﬁnition 5.1):
+(1.2) ζX (p) := E
+{[
+0, dpX 1 ∧ · · · ∧ dpX k
+] ⏐
+⏐
+⏐X (p) = 0
+}
+ρX (p)(0),
+where ρX (p) : Rk → [0, +∞] is the density of the random vector X (p). Every convex body K
+has a well deﬁned length ℓ(K ), that is, the ﬁrst intrinsic volume (Deﬁnition
+3.9) of K , also
+called the ﬁrst Lipschitz-Killing curvature [ A T07]. Moreover, a zonoid K always has a center
+===PAGE 3===
+EXPECT A TION OF A RANDOM SUBMANIFOLD: THE ZONOID SECTION 3
+of symmetry c(K ). F or technical reasons we will have to consider the point e(K ) := 2 c(K ),
+which we named nigiro, see Deﬁnition 3.3. Finally , we identify a set of desired condition
+on the random ﬁeld X under which we can apply a Kac-Rice formula. W e call those the
+z-KROK conditions, see below after Theorem A. The ﬁrst main result of the paper is the
+following theorem.
+Theorem A. Let X : M → Rk be a z-KROK random ﬁeld and let Z := X −1 (0). Then there
+is a continuous section of zonoids ζX as in (
+1.2) such that:
+(1.3) E
+{
+vol(m−k)(Z ∩ A)
+}
+=
+∫
+A
+δZ dM, E
+{ ∫
+Z
+ω
+}
+=
+∫
+M
+eZ ∧ ω,
+where δZ (p) = ℓ(ζX (p)) ∈ R and eZ (p) = e(ζX (p)) ∈ Λ k T ∗
+p M are a continuous function and
+a continuous k-form, respectively. W e cal l ζX the zonoid section of X .
+In the main body of the paper, Theorem A is divided into Theorem 7.1 and Theorem 7.6.
+The description of the z-KROK hypotheses (Deﬁnition 4.1) is an important part of this
+work (see Section 4) in that they are the conditions that are required to employ o ur version
+of the Kac-Rice formula (Theorem 6.2), on which Theorem A is ultimately based. Roughly
+speaking, a random ﬁeld X : M → Rk is z-KROK if (Compare with [ Ste22, 2.1]):
+(1) X is almost surely of class C1.
+(2) 0 is a regular value of X , almost surely . This is to guarantee that Z = X −1 (0) is
+almost surely a submanifold.
+(3) The law of X (p) on Rk is absolutely continuous and . . .
+(4) . . . its density ρX (p)(x) is continuous in both variables at ( p, 0).
+(5) The conditional expectation E{JpX |X (p) = 0 } makes sense and it is regular enough,
+where for every f = ( f 1, . . . , f k ) ∈ C 1(M, Rk ), we write Jpf := ∥ dpf 1 ∧ · · · ∧ dpf k ∥ .
+If X is Gaussian, then it is very easy to check the z-KROK conditions (see Proposition 4.9
+and Proposition 4.10) and in this case the zonoids ζX (p) are ellipsoids.
+W e can express the length and the nigiro of the zonoid section as follows.
+(1.4)
+ℓ(ζX (p)) = E
+{
+JpX
+⏐
+⏐X (p) = 0
+}
+ρX (p)(0),
+e(ζX (p)) = E
+{
+dpX 1 ∧ · · · ∧ dpX k ⏐
+⏐X (p) = 0
+}
+ρX (p)(0),
+where X = ( X 1 , . . . , X k ) and JpX denotes the Jacobian determinant of X , that is, JpX =
+∥ dpX 1 ∧ · · · ∧ dpX k ∥ . F rom the ﬁrst equation in (
+1.4), the reader that is familiar with Kac-
+Rice formulas, can recognize that the ﬁrst identity in ( 1.3) is in fact a translation of the most
+common version of it (see [ A W09]). On the contrary , the formula obtained by combining the
+second identities in ( 1.3) and ( 1.4) is new.
+E
+{ ∫
+Z
+ω
+}
+=
+∫
+M
+(
+E
+{
+dpX 1 ∧ · · · ∧ dpX k ⏐
+⏐X (p) = 0
+}
+ρX (p)(0)
+)
+∧ ω,
+Although it is based on Kac-Rice formula, to the authors’ kno wledge such a general result for
+the expected current was not available in the literature. In particular, under our hypotheses,
+the resulting current is represented by a continuous diﬀere ntial form. Other works which
+study the expected current of a random submanifold are [
+Nic16a, NS16b, DR18, Let16].
+Remark 1.1. If X (p) and dpX are stochastically independent, then the conditioning dis ap-
+pears: ζX (p) = E
+{[
+0, dpX 1 ∧ · · · ∧ dpX k
+]}
+ρX (p)(0), see Remark 4.4.
+===PAGE 4===
+4 LÉO MA THIS AND MICHELE STECCONI
+1.2.2. The wedge and pul l-back properties. Given two independent random ﬁelds X1 , X 2 , with
+zero sets Zi := X −1
+i (0), i = 1 , 2, one can study the intersection Z0 := Z1 ∩ Z2 as the zero set
+of the random ﬁeld X0 := ( X1 , X 2 ). The idea behind this paper is to answer to the following
+questions:
+Question 1. Suppose that you are given X1 and you know that tomorrow you will have
+to compute δZ1 ∩Z2 or eZ1 ∩Z2 for some yet unknown X2 . What can you do today to start
+simplifying tomorrow’s work?
+In more formal terms, we want to identify some objects associ ated to X1 and X2 that are
+suﬃcient to determine the density δZ1 ∩Z2 and the form eZ1 ∩Z2 and a set of rules to compute
+them.
+In the case of the expected current the answer is pretty simpl e since, by linearity , we have
+eZ1 ∩Z2 = eZ1 ∧ eZ2 , so the answer to Question
+1 is that one needs to compute the form eZ1 in
+this case.
+In the volume case things are more subtle in that the couple ( δZ1 , δ Z2 ) is not a suﬃcient
+data to determine δZ1 ∩Z2 . This is where the zonoid section really comes into play as an elegant
+answer to Question 1.
+F or example, if S ⊂ M is a submanifold and the ﬁeld Y = X |S is z-KROK , then eY = eX |S ,
+but the density of expected volume δY is not determined by δX . However, the zonoid section
+of Y is determined by that of X , via pull-back.
+Theorem B (Pull-back property) . Let X : M → Rk be z-KROK. Let S be a smooth manifold
+and let ϕ : S → M be a smooth map such that ϕ −⋔ X −1 (0) almost surely. Then X ◦ ϕ : S → Rk
+is z-KROK and
+ζX ◦ϕ (q) = dq ϕ∗ (ζX (ϕ(q))) , ∀q ∈ S.
+Recently in [ BBLM22] a framework was developed by the ﬁrst author together with B rei-
+ding, Bürgisser and Lerario to build multilinear maps on zon oids from multilinear maps on
+the underlying vector spaces, see Proposition 3.13 or [ BBLM22, Theorem 4.1] In particular,
+the wedge product of two zonoids ζ1 ⊂ Λ k1 T ∗
+p M and ζ2 ⊂ Λ k2 T ∗
+p M is deﬁned and lives in
+Λ k1 +k2 T ∗
+p M .
+Theorem C (W edge property) . Let Xi : M → Rki be independent z-KROK random ﬁelds.
+Then X0 := ( X1 , X 2 ) : M → Rk1 +k2 is z-KROK and
+ζX0 = ζX1 ∧ ζX2 .
+In other words, an answer to Question 1 above is to compute the zonoid section of X1 ,
+so that tomorrow it will be suﬃcient to apply Theorem A and Theorem C to get δZ1 ∩Z2 =
+ℓ(ζX1 ∧ ζX2 ). The passage from X , a probability law on C1(M, Rk ), to ζX is a big reduction
+of data since the zonoid ζX (p) is deﬁned pointwise (Deﬁnition 5.1) and depends only on the
+law of
+(X (p), d p X 1 ∧ · · · ∧ dpX k ) random vector in Rk × Λ k T ∗
+p M,
+hence the zonoid section does not remember the whole correla tion structure of the ﬁeld X .
+This is the same spirit as that of Kac-Rice formula.
+Remark 1.2. It is important that the z-KROK hypotheses are stable enough to allow the
+operations in both Theorem
+C and Theorem B, while keeping Theorem A true.
+===PAGE 5===
+EXPECT A TION OF A RANDOM SUBMANIFOLD: THE ZONOID SECTION 5
+1.2.3. Alexandrov-F enchel and Brunn-Minkowsky. The results just discussed create a bridge
+between random ﬁelds and the very rich theory of convex bodie s. Such connection allows to
+draw on deep results such as the Alexandrov-F enchel inequal ity (Proposition 3.19 and [ Sch14,
+Theorem 7.3.1]) and the Brunn-Minkowsky inequality (Propo sition 3.20 and [ Sch14, p 372 (e)])
+to obtain relations between diﬀerent instances of δZ . The former allows to deduce Theorem D
+which, in the case M is a surface, says the following.
+Theorem D (KRAF for surfaces) . Let dim M = 2 and let Z1 , Z 2 be random curves deﬁned
+by independent z-KROK ﬁelds, then, for al l p ∈ M ,
+(1.5) δZ1 ∩Z2 (p) ≥
+√
+δZ1 ∩Z ′
+1
+(p) · δZ2 ∩Z ′
+2
+(p),
+where Z ′
+i is an independent copy of Zi.
+Similarly , from the Brunn-Minkowsky inequality we deduce T heorem E.
+Theorem E (KRBM for surfaces) . Let dim M = 2 and let Z1 , Z 2 be random curves deﬁned
+by independent z-KROK ﬁelds. F or t ∈ [0, 1], let Zt be the random curve such that Zt = Z2
+with probability t and Zt = Z1 otherwise. Then, for al l p ∈ M ,
+(1.6) δZt ∩Z ′
+t
+(p) ≥ δ(1−t)
+Z1 ∩Z ′
+1
+(p)δt
+Z2 ∩Z ′
+2
+(p)
+where Z ′
+i is an independent copy of Zi.
+This result is based on the observation that Zt is the zero set of another ﬁeld Xt that, if
+z-KROK , has for zonoid section the Minkowsky sum of the other two: ζXt = (1 − t)ζX1 + tζX2 ,
+see Proposition 5.3.
+Remark 1.3. The inequality ( 1.6) actually involves the same three terms as ( 1.5). Indeed from
+the deﬁnition of Zt it is immediate to deduce that:
+δZt ∩Z ′
+t
+= (1 − t)2δZ1 ∩Z ′
+1
++ t2δZ2 ∩Z ′
+2
++ 2 t(1 − t)δZ1 ∩Z2 .
+In the full statements of Theorem D and Theorem E (see Subsection 7.2) there is no
+assumption on the dimension of M .
+1.2.4. Comment on the proof of Theorem A. The main technical result that we need and that
+is the content of Theorem 6.2 is the following version of Kac-Rice formula expressing the
+expectation of the integral of some functional α : C1 (M, Rk ) × M → R over the submanifold
+Z = X −1 (0) deﬁned by a random ﬁeld X ⊂⊂C1(M, Rk ):
+(1.7) E
+{ ∫
+Z
+α(X, p )dZ(p)
+}
+=
+∫
+M
+E
+{
+α(X, p )Jp X
+⏐
+⏐
+⏐X (p) = 0
+}
+ρX (p)(0)dM (p).
+W e don’t consider this an original result, since this formul a is essentially known as one of the
+many variations of Kac-Rice. Nevertheless, we remark that w e couldn’t ﬁnd any reference
+in the literature for a statement equivalent to Theorem
+6.2, which is crucial for us since it
+shows the validity of ( 1.7) under the hypothesis that X is a z-KROK random ﬁeld, except
+for the case when k = dim M , that is Proposition 6.1 and for which we refer to [ Ste22] (see
+also appendix A).
+W e also remark that to obtain Theorem 6.2 we use an argument that is new in this context
+and which shows that the validity of F ormula ( 1.7) just in the case k = dim M , when Z
+is discrete, implies its validity for all cases. F or this we e xploit the properties of a class of
+Gaussian random ﬁelds on a Riemannian manifold ( M, g ), that we call normal, deﬁned as
+those for which g is the associated metric in the sense of [ A T07], see Subsection 6.1. This
+strategy reﬂects the philosophy of this paper in that it expl oits the interplay between diﬀerent
+instances of the Kac-Rice formula.
+===PAGE 6===
+6 LÉO MA THIS AND MICHELE STECCONI
+1.3. Other results.
+1.3.1. Density of intersection in terms of mixed volumes. T o a convex body K ⊂ Rd , one
+can associate d + 1 numbers V0(K ), . . . , Vd (K ) called the intrinsic volumes of K (also called
+Lipschitz-Kil ling curvatures in more general contexts [ A T07]). They are the coeﬃcients in
+Steiner’s formula [ Sch14]: vol d(K + tBd ) = ∑ d
+i=0 Vd−i(K ) vol i(tBi), where Bi ⊂ Ri is the
+unit ball. The length V1(K ) = ℓ(K ) is the one appearing in Theorem
+A. Then, the Euler
+characteristic V0(K ) = χ(K ) ∈ { 0, 1} only tells if K is empty or not and Vd(K ) = vol d (K ) is
+the usual volume.
+The role of the intrinsic volumes in our picture is clariﬁed b y the wedge product of zonoids
+[BBLM22]. In particular, if K = ζ is a zonoid, we have i!Vi (ζ ) = ℓ(ζ ∧i), see Proposition 3.17.
+Combining it with Theorem A and Theorem C, this yields Corollary 7.2:
+E {vold (Z1 ∩ · · · ∩ Zk )} = k!
+∫
+M
+Vk (ζX )dM,
+whenever Zi are i.i.d. zero sets of a scalar z-KROK random ﬁeld X : M → R. The notion
+of intrinsic volume for zonoids is related to that of mixed volume . The mixed volume of m
+convex bodies K1 , . . . , K m ⊂ Rm, denoted MV( K1 , . . . , K m), is deﬁned as the coeﬃcient of
+t1 · · · tm in the polynomial vol d (t1K1 + . . . t mKm), see [ Sch14, Theorem 5.1.7]. If Z1 , . . . , Z m
+are random level sets of m independent scalar z-KROK ﬁeld X1 , . . . , X m respectively , on a m
+dimensional manifold M , then Corollary 7.2 states also that
+E {#(Z1 ∩ · · · ∩ Zm)} = m!
+∫
+M
+MV(ζX1 , . . . , ζ Xm )dM.
+1.3.2. What does the zonoid section know? The zonoid section can be separated into two parts
+as follows, see Deﬁnition 3.3.
+ζX (p) = 1
+2 e(ζX (p)) + ζX (p)
+where ζX (p) has its center of symmetry at the origin. The length, and thus the density
+of expected volume, depends only the centered zonoid, that i s, on ζX (p). In general, the
+centered zonoid is a suﬃcient data to compute the expectatio n of all quantities of the form∫
+Z F (TpZ )dZ. More precisely , given a measurable function F : G(m − k, T M ) → R, we have
+E
+{ ∫
+Z
+F (TpZ ) dZ(p)
+}
+=
+∫
+G(m−k,T M )
+F dV ζ X ,
+where Vζ X is a measure on G(m − k, T M ) associated to the centered zonoid section ζX via
+the cosine transform , see Subsection 3.3. The function ζX ↦→Vζ X is, in fact, injective
+W e will discuss this in more details in Subsection 7.4. In particular, we will show that the
+centered zonoid section ζX depends only on the law of the random submanifold Z = X −1 (0),
+see Proposition 7.13.
+1.3.3. The zonoid section as the expectation of a random varifold. A d-V arifold in M is a
+positive Borel measure on the total space of the Grassmann bu ndle
+G(d, T M ) = {V ⊂ TpM : p ∈ M, V is a linear subspace of dimension d} .
+W e thus can think of a d-varifold V as a linear continuous functional F ↦→V (F ), deﬁned for
+every bounded continuous function F : G(d, T M ) → R and such that V (F ) ≤ sup |F |. T radi-
+tionally , varifold are introduced as a non-oriented varian t of the concept o currents. Indeed,
+any non-necessarily-oriented d dimensional compact submanifold Z ⊂ M of a Riemannian
+manifold M canonically deﬁnes a varifold VZ (F ) :=
+∫
+M F (TpZ )dM (p).
+===PAGE 7===
+EXPECT A TION OF A RANDOM SUBMANIFOLD: THE ZONOID SECTION 7
+On the other hand, a classical result in the theory of zonoids (see [ Sch14]) is that centered
+zonoids in a Euclidean space V are in 1 − 1 correspondence with even measures on the sphere
+S(V ). In our case, the zonoid ζX (p) of a z-KROK ﬁeld X : M −Ω▲ ▲
+→Rk , lives in V = Λ k T ∗
+p M
+and it is special in that the associated measure is supported on the space of simple vectors,
+which can be indentiﬁed with G(k, T ∗
+p M ) ∼
+= G(d, T p M ), where we set d = m − k. Because
+of this observation, a zonoid section ζ = {ζ (p)}p∈M , is uniquely associated to a section of
+measures {µζ (p)}p∈M and we can use this data to construct a d-varifold Vζ via the formula
+(see Equation (
+7.8))
+Vζ (F ) =
+∫
+M
+∫
+G(d,T p M )
+F (V )dµζ (p)(V )dM (p).
+W e have the following.
+Theorem
+F (Expectation of a random varifold) . Let X ⊂⊂C1(M, Rk ) be a z-KROK random
+ﬁeld, and let d = m − k be the dimension of the random submanifold Z := X −1(0). Then
+EVZ = Vζ X .
+W e will prove that (see Lemma 7.11), in the case in which ζ = ζX is the zonoid section of
+a z-KROK ﬁeld, one can recover the zonoid section ζX from the varifold Vζ X and viceversa.
+In this sense, Theorem F explains the title of the paper.
+1.3.4. Many representatives of the Euler class. All the previous results extend naturally to
+random sections of vector bundles (Theorem 8.6); if π : E → M is a smooth vector bundle of
+rank k and X : M → E is a random section that is z-KROK in any local trivialization (in this
+case we say that it is local ly z-KROK , see Deﬁnition 8.1) then the zonoid section is deﬁned
+(Deﬁnition 8.5) as a function of the form:
+M ∋ p ↦→ζX (p) ⊂ Λ k T ∗
+p M ⊗ det Ep,
+where we recall that det E := Λ k E is a real line bundle, trivial if and only if E is orientable.
+The reader who is familiar with algebraic topology will reco gnize a strong analogy between
+such extensions of Theorem C and Theorem B with the axiomatic properties of characteristic
+classes of vector bundles. Indeed, in the case in which both M and E are orientable the
+expected current e(ζX ) = E
+∫
+Z , if smooth, is in fact a closed k-form representing the De
+Rham Euler class of E:
+(1.8) [ e(ζX )] = e(E) ∈ H k
+DR (M ),
+see Theorem 8.6.(5). A more subtle version of this fact holds without any ori entability as-
+sumption, see Corollary 8.8 and Remark 8.9. Equation ( 1.8) can be regarded as a generalized
+Gauss-Bonnet-Chern theorem (see [ Spi79, Nic20]) in that on the left there is a local object
+that depends on the structure of the random ﬁeld, while on the right hand side we have a
+global topological quantity depending only on the bundle. In other words, a random section
+speciﬁes a way to distribute the Euler class of E over the manifold M . F or instance in the
+case when k = m the Euler class becomes a number: the Euler characteristic χ(E) ∈ Z and
+Equation ( 1.8) reads ∫
+M
+e(ζX ) = χ(E).
+The classical statement of Gauss-Bonnet-Chern Theorem for a vector bundle E endowed with
+a metric h and a connection ∇ can be recovered from Equation ( 1.8) by taking X to be a
+suitable Gaussian random section. This has been proved, by d irect computations, in [ Nic16a].
+===PAGE 8===
+8 LÉO MA THIS AND MICHELE STECCONI
+1.3.5. Finsler Crofton formula. In Section 9 we give an interpretation of our results in the
+context of Finsler Geometry [BCS00]. Given a scalar z-KROK random ﬁeld X ⊂
+⊂C1 (M ) on M ,
+the convex body ζ (p) := ζX (p)
+, if full dimensional, deﬁnes a norm Fp := hζ (p) : TpM → R,
+that is continuous with respect to p ∈ M . This norm is such that the convex body ζ (p) is the
+dual of the unit ball, see Deﬁnition 9.3. Such an assignment is called a Finsler structure 1. In
+our case the convex body ζ (p) always contains the origin and depends continuously on p but
+may not be full dimensional , thus hζ (p) only deﬁnes a semi norm. W e will call a semi Finsler
+structure the choice of a semi norm Fp : TpM → R that depends continuously on p ∈ M . Then
+we have that a scalar z-KROK random ﬁeld X ⊂
+⊂C 1(M, R) deﬁnes a semi Finsler structure
+F X , see Deﬁnition
+9.3.
+Given a (semi) Finsler structure F on M , the usual deﬁnition of the length of a curve as the
+integral of the norm of the velocity still makes sense, see Eq uation ( 9.1). Combining the pull-
+back property (Theorem B) with Theorem A we are able to produce a Crofton formula, that
+is, to relate the length of a curve with the expectation of the number of points of intersection
+with an hypersurface. More precisely , if X : M → R is z-KROK , Z = X −1 (0) and γ is a C 1
+curve in M almost surely transversal to Z , then we have, see Proposition 9.4:
+E#(γ ∩ Z ) = 2 ℓF X
+(γ).
+Unlike for the length, there are several notions of the volum e of a k dimensional submanifold
+S ⊂ M in Finsler geometry , see [ APT04]. One of the most common is the Holmes-Thompson
+volume, which is still deﬁned in the semi Finsler case and we denote i t as vol F
+k (S). It turns
+out that in the case in which the semi Finsler structure F X is deﬁned by a scalar z-KROK
+ﬁeld X we can also prove a Crofton formula for the Holmes-Thompson v olume (Theorem
+9.9):
+E {#(S ∩ Z1 ∩ · · · ∩ Zk )} = k!bk volF X
+k (S),
+where Zi are independent copies of Z = X −1 (0) and S ⊂ M is any k dimensional submani-
+fold almost surely transversal to Z . Constructions of Finsler structures that admit a Crofton
+formula are known for random hyperplanes in projective spac e, see [ PF08,Ber07,Sch01]. More-
+over, a more general result very similar to Proposition 9.4 can be found in [ APB10, Theorem A]
+although the z-KROK hypotheses are signiﬁcantly less restrictive and the const ruction of the
+metric F X is explicit (see Equation ( 9.2)).
+1.3.6. Examples. With Theorem 10.1 we show that any random ﬁeld Y ⊂
+⊂C∞(M, Rk ) can be
+approximated by a z-KROK random ﬁeld, with the only condition being that E{JpY } should
+be ﬁnite and continuous with respect to p ∈ M . Such operation is obtained by means of
+what can be described as a convolution with a constant ﬁeld, t hat is, a random vector λ⊂
+⊂Rk ,
+provided that the latter has a continuous, bounded and non va nishing density . In this case,
+(1.9) X := Y − λ is z-KROK .
+This result, while demonstrating the abundance of z-KROK ﬁelds, suggests that they could
+be used to study more wild random ﬁelds via perturbative tech niques. The study of the
+behavior of the results obtained in this paper when λ → 0 in (
+1.9) will be object of future
+work by the authors.
+A particular case of ( 1.9) is when Y = f is a deterministic smooth function, so that
+Z = Y −1 (λ) is a random level set of f . W e discuss this example in Subsection 10.1
+In Subsection 10.3 we discuss the case when the law of the random ﬁeld X is supported
+on a ﬁnite dimensional linear subspace F ⊂ C ∞(M, Rk ) and has a density ρX : F → [0, +∞).
+1In general the norm of a Finsler structure is also assumed to h ave some C2 regularity that we won’t assume
+here.
+===PAGE 9===
+EXPECT A TION OF A RANDOM SUBMANIFOLD: THE ZONOID SECTION 9
+This is the most typical situation in the existing literatur e (see Subsection 1.1.1). It includes
+especially the case of random eigenfunctions of elliptic op erators, Riemannian random waves
+and random band limited functions, not necessarily Gaussia n. It also naturally applies to
+random polynomials.
+W e show (see Proposition 10.4 and Proposition 10.5) that such X is always z-KROK as
+long as F is ample, meaning that for any p ∈ M the set {f (p) : f ∈ F } spans the whole Rk
+(i.e., F generates C∞(M, Rk ) as a C∞(M )-module), and if the density satisﬁes the integrability
+condition ρX (f ) = O(∥ f ∥ − dim F ) as ϕ → ∞ .
+1.4. Structure of the paper. Section 3 contains a brief survey on the theory of convex
+bodies and zonoids, with emphasis on the formulas and the not ations that are needed in the
+following sections. This section is essentially based on th e monograph [ Sch14] and on the
+recent paper [ BBLM22]. In Section 4 we deﬁne the z-KROK hypotheses in details, discussing
+alternative formulations and special cases. W e give the deﬁ nition of the zonoid section in
+Section 5 and the proof of Theorem C and Theorem B. In 6.2 we establish the Kac-Rice
+formula (Theorem 6.2) that we need to prove Theorem A. The latter is divided into two
+statements, Theorem 7.1 and Theorem 7.6, both proved in Section 7. In Subsection 7.2 we
+report the full statements of Theorem D and Theorem E, which are obtained as corollaries of
+Theorem 7.1. The subsequent sections cover the material discussed in Su bsection 1.3 above,
+in particular, the proof of Theorem F is given in Subsection 7.4.
+1.5. Aknowledgements. This work is partially supported by the grant TROPICOUNT of
+Région Pays de la Loire, and the ANR project ENUMGEOM NR-18-C E40-0009-02.
+2. Notations
+Here below, a list of the main notations used in this paper, fo r the reader’s convenience.
+• W e say that X is a random element (see [ Bil99]) of the topological space T if X is a
+measurable map X : Ω → T , deﬁned on some probability space (Ω , S, P). In this case
+we will write
+X ⊂⊂T
+and we denote by [ X ] = PX −1 the Borel probability measure on T induced by push-
+forward. W e will use the following notation:
+P{X ∈ U } := PX −1(U )
+to denote the probability that X ∈ U , for some measurable subset U ⊂ T , and
+E{f (X )} :=
+∫
+T
+f (t)d[X ](t),
+to denote the integral of a measurable vector-valued functi on f : T → Rk . W e call X
+a random variable , random vector or random map if T is the real line, a vector space
+or a space of continuous functions C(M, N ), respectively .
+• Given topological spaces M and N , we write
+X : M −Ω▲ ▲
+→N,
+to say that X is a random map, i.e., a random element of C(M, N ). The symbol winks
+at the fact that X can be seen as a function X : M × Ω → N .
+• The sentence: “ X has the property P almost surely” (abbreviated “a.s. ”) means that
+the set S = {t ∈ T |t has the property P } contains a Borel set of [ X ]-measure 1. It
+follows, in particular, that the set S is [ X ]-measurable, i.e. it belongs to the σ-algebra
+obtained from the completion of the measure space ( T , B(T ), [X ]).
+===PAGE 10===
+10 LÉO MA THIS AND MICHELE STECCONI
+• W e write #( S) for the cardinality of the set S.
+• W e use the symbol A −⋔ B to say that objects A and B are in transverse position, in
+the usual sense of diﬀerential topology (as in [ Hir94]).
+• The space of Cr functions between two manifolds M and N is denoted by Cr (M, N ).
+W e just write Cr (M ) in the case N = R. If E → M is a vector bundle, we denote the
+space of its Cr sections by Cr (M |E). In both cases, we consider it to be a topological
+space endowed with the weak Whitney’s topology (see [ Hir94]).
+• W e use Γ( Z ) for the space of continuous sections of a continuous ﬁber bu ndle Z → M .
+• Given a topological space T , we denote by M(T ) the topological vector space of ﬁnite
+signed Borel measures, endowed with the weak- ∗ topology induced by the inclusion
+M(T ) ⊂ C b (T )∗. W e write M+(T ) for the subset of positive ﬁnite measures and
+P(T ) for that of probability measures, both considered with the subspace topology ,
+if not otherwise speciﬁed.
+• If V is a vector space and x, y ∈ V , we write [ x, y ] := {(1 − t)x + ty | t ∈ [0, 1]}.
+Moreover, we abbreviate
+(2.1) x := 1
+2 [−x, x ].
+• W e use bk for the k dimensional volume of the unit ball in Rk and sk = 2k+1 π k
+k!bk
+for the
+k dimensional volume of the unit sphere in Rk+1.
+3. Zonoids
+Throughout this section ( V, ⟨· , ·⟩ ) is a (real) Euclidean space of dimension m, V ∗ its dual
+and S(V ) is the unit sphere of V .
+3.1. Basic deﬁnitions. A subset K of V is convex if for every x, y ∈ K , the segment
+[x, y ] = {(1 − t)x + ty | t ∈ [0, 1]} is contained in K . A convex body is a non empty compact
+convex subset. If K ⊂ V is a convex body , its support function is the positively homogeneous
+function hK : V ∗ → R given by
+hK (u) := sup {⟨ u, x ⟩ | x ∈ K } .
+A function h : V ∗ → R is the support function of a convex body in V if and only if it is
+sublinear, that is if h(λu) = λh(u) for all u ∈ V ∗, λ ≥ 0 and h(u + v) ≤ h(u) + h(v) for all
+u, v ∈ V ∗; see [ Sch14, Theorem 1.7.1].
+The norm on V ∗ induces a complete distance on the space of convex bodies of V called
+the Hausdorﬀ distance [Hau14]. This is equivalent to the supremum distance of the support
+functions, given for all K1, K 2 ⊂ V convex bodies by (see [ Sch14, Lemma 1.8.14]):
+(3.1) d( K1 , K 2 ) = sup {|hK1 (u) − hK2 (u)| | ∥ u∥ = 1 } .
+The Minkowski sum of two convex bodies K1 , K 2 ⊂ V is the convex body deﬁned as:
+K1 + K2 := {x1 + x2 | x1 ∈ K1, x 2 ∈ K2 } .
+Finally we deﬁne for every λ ∈ R and convex body K , the convex body λK := {λx | x ∈ K }.
+The support function satisfy some useful properties that we summarize in the next propo-
+sition. Those are direct consequences of the deﬁnition and f or this reason we omit the proof.
+Proposition 3.1. Let K, L be convex bodies in a vector space V and let hK , respectively hL
+be their support functions. W e have the fol lowing.
+(1) F or al l t, s ≥ 0 we have htK +sL = thK + shL.
+(2) If W is a vector space and T : V → W is a linear map then hT (K ) = hK ◦ T t.
+===PAGE 11===
+EXPECT A TION OF A RANDOM SUBMANIFOLD: THE ZONOID SECTION 11
+W e are interested in a particular class of convex bodies.
+Deﬁnition 3.2. A zonotope is a ﬁnite Minkowski sum of segments. A zonoid is a limit, in
+the Hausdorﬀ distance, of zonotopes.
+Segments are always centrally symmetric and we can write [ x, y ] = x − y + 1
+2 {x + y} where
+we recall the notation deﬁned in Equation ( 2.1). It follows that zonotopes, and thus zonoids
+are centrally symmetric. Moreover K is a zonotope if and only if there exist x1, . . . , x N , e ∈ V
+such that K = x1 + · · · + xN + 1
+2 {e}. This implies that for every zonoid K there is a zonoid
+K with ( −1)K = K and a vector c such that
+K = K + 1
+2 {e}.
+Deﬁnition 3.3. The point e wil l be cal led the nigiro2 of K and denoted e(K ). Moreover, for
+every zonoid K , we write K for the unique zonoid such that K = K + 1
+2 {e(K )}.
+W e write Z (V ) for the space of zonoids of V and Z0(V ) for the space of centered zonoids,
+i.e. Z0(V ) := {K ∈ Z (V ) | (−1)K = K }. By the discussion above we have
+Z (V ) = Z0(V ) ⊕ V
+In the sense of the monoid structure given by the Minkowski su m. Elements of Z0(V ) are
+called centered zonoids .
+3.2. Zonoids and random vectors. If Λ is a random zonoid in V , that is a map from some
+probability space to Z (V ), such that E|d(0, Λ) | < ∞ then we deﬁne the expected zonoid EΛ
+to be the convex body with support function given for all u ∈ V ∗ by
+hEΛ (u) := E {hΛ (u)} .
+It follows from a strong law of large number for compact sets f rom [ A V75] that if Λ 1, . . . , Λ n
+are i.i.d. copies of Λ, then the random zonoid 1
+n (Λ 1 + · · · + Λ n) converges almost surely as
+n → ∞ to EΛ. In particular the expected zonoid EΛ is indeed a zonoid.
+W e will, in the following, consider mostly two examples. Let X ⊂⊂V be a random vector
+such that E∥ X ∥ < ∞. W e say that X is integrable and we consider E[0, X ] and EX . Their
+support function is given for all u ∈ V ∗ by
+hE[0,X ] (u) = E max{0, ⟨ u, X ⟩} ; hEX (u) = 1
+2 E|⟨ u, X ⟩| .(3.2)
+Next, we show that they are translate of one another.
+Lemma 3.4. Let X ⊂⊂V be integrable. W e have
+E[0, X ] = EX
++ 1
+2 {EX } .
+With the notation introduced above, this means that e(E[0, X ]) = EX . In particular E[0, X ] =
+EX if and only if EX = 0 .
+Proof. It is enough to see that for every t ∈ R we have max {0, t } = 1
+2 (|t| + t).Then use the
+expressions in Equation ( 3.2) and the fact that h{c} = ⟨· , c ⟩ . □
+These constructions behave well under linear mappings.
+2The nigiro e(K) is symmetric to the origin with respect to the center of K. In other words, as a vector, it
+is twice the center of K.
+===PAGE 12===
+12 LÉO MA THIS AND MICHELE STECCONI
+Lemma 3.5. Let X ⊂
+⊂V be integrable, let W be a ﬁnite dimensional Euclidean space and let
+T : V → W be a linear map. Then T (X )⊂
+⊂ W is integrable and we have
+E[0, T (X )] = T E[0, X ] ET (X )
+= T EX
+Proof. By Equation ( 3.2) we have hE[0,T (X )] (u) = E max{0, ⟨ u, T (X )⟩} = hE[0,X ](T t(u)). By
+Proposition 3.1-2 this is the support function of T E[0, X ]. The other case is done similarly . □
+Example 3.6. Let x1 , . . . , x N ∈ Rm and let X ⊂
+⊂Rm be the random vector that is equal to N xi
+with probability 1 /N for i = 1 , . . . , N . Then computing the expression in Equation (
+3.2), we
+ﬁnd,
+E[0, X ] =
+N∑
+i=1
+[0, x i ]; EX =
+N∑
+i=1
+xi.
+Example 3.7. Let ξ ⊂
+⊂Rm be a standard Gaussian vector and let Bm := B(Rm). Then we have
+Eξ
+= 1√
+2π Bm.
+Indeed, since ξ is O(m)–invariant, by Lemma 3.5, Eξ must also be O(m)–invariant and thus
+is a ball. T o compute its radius, it is enough to compute the su pport function at e1 , the ﬁrst
+vector of the standard basis of Rm. Since ⟨ ξ, e 1 ⟩ ⊂
+⊂R is a standard Gaussian variable, we obtain
+hEξ
+(e1 ) = 1
+2 E|⟨ ξ, e 1 ⟩| = 1
+2
+√
+2
+π = 1√
+2π .
+Vitale in [ Vit91, Theorem 3.1] shows that every zonoid can be obtained via the above
+construction, i.e. for every K ∈ Z (V ) there is an integrable X ⊂
+⊂V and a vector e ∈ V such
+that K = EX
++ 1
+2 {e}. However, the integrable random vector X deﬁning the zonoid K := EX
+is not unique. This deﬁnes an equivalence relation on the int egrable random vectors of a vector
+space known as the zonoid equivalence , see [ MSS14]. The following is [ MSS14, Corollary 3].
+Proposition 3.8. Let X, Y ⊂
+⊂V be integrable. Then EX
+= EY if and only if for every one-
+homogeneous even measurable function f : V → R+, we have:
+E [f (X )] = E [f (Y )] .
+This shows that the following is well deﬁned.
+Deﬁnition 3.9. Let X ∈ V be an integrable random vector and let K := EX . Then the
+length of K is deﬁned to be
+ℓ(K ) := E∥ X ∥ .
+This functional is actually something very well known, see [ BBLM22, Theorem 5.2].
+Lemma 3.10. The length of a zonoid is equal to its ﬁrst intrinsic volume (s ee Equation (3.7)
+below).
+Despite this result, we will continue to use the name length and the notation ℓ to emphasize
+that we are thinking of Deﬁnition 3.9. Since the ﬁrst intrinsic volume is Minkowski linear and
+vanishes on zero dimensional bodies we also have, by Lemma 3.4,
+ℓ(E[0, X ]) = E∥ X ∥ .
+Finally , there is a simple trick to express the Minkowski sum of two zonoids in terms of
+random vectors. The proof is straightforward and thus omitt ed.
+===PAGE 13===
+EXPECT A TION OF A RANDOM SUBMANIFOLD: THE ZONOID SECTION 13
+Lemma 3.11 (Bernoulli trick) . Let X0 , X 1 ⊂
+⊂Rm be integrable and let ǫ⊂
+⊂{0, 1} be a Bernoul li
+random variable of parameter t ∈ [0, 1] independent of X0 and X1, that is ǫ = 0 with probability
+t and ǫ = 1 with probability 1 − t. Let Xt := ǫX0 + (1 − ǫ)X1 . Then we have
+E[0, X t ] = (1 − t)E[0, X 0 ] + tE[0, X 1 ]; EXt
+= (1 − t)EX0 + tEX1 .
+3.3. Zonoids and measures: the classical viewpoint. It is most common to approach
+centered zonoids with even measures on the sphere. W e recall here this point of view and
+describe how this approach relates to Vitale’s constructio n. The space of even signed measures
+on the unit sphere S(V ) is denoted by Meven (S(V )) and the cone of non negative even
+measures by M+
+even (S(V )).
+It is a classical result (see [
+Sch14, Theorem 3.5.3]) that for every centered zonoid K ∈ Z0(V )
+there is a unique µK ∈ M +
+even (S(V )) such that
+(3.3) hK (u) = 1
+2
+∫
+S(V )
+|⟨ u, x ⟩| dµK (x).
+The function hK is also called the cosine transform of µK . W e also denote by µK the measure
+on S(V ∗) deﬁned by ( 3.3) with the scalar product replaced by the duality pairing. If a centered
+zonoid is given by a random vector, it is possible to retrieve the corresponding measure on
+the sphere.
+Proposition 3.12. Let X ⊂⊂V be integrable and let K := EX
+. Then µK is the measure such
+that for every continuous function f : S(V ) → R we have
+∫
+S(V )
+f dµK := E
+{
+∥ X ∥ f
+( X
+∥ X ∥
+)
+1X ̸=0
+}
+Proof. The function x ↦→ ∥ x∥ f
+(
+x
+∥ x∥
+)
+1x̸=0 is a one homogeneous continuous function on V .
+Thus by Proposition 3.8 the term on the right only depends on K . T o see that it satis-
+ﬁes Equation ( 3.3) apply it to f = |⟨ u, ·⟩| for any u ∈ V ∗ . □
+In particular, note that we have µK (S(V )) = ℓ(K ). More generally , if f : V → R+ is
+measurable and one homogeneous, we get
+(3.4) Ef (X ) =
+∫
+S(V )
+f dµ K
+where X ⊂
+⊂V is integrable and K := EX
+.
+3.4. Zonoid calculus. In the recent paper [ BBLM22] the ﬁrst author together with P . Brei-
+ding P . Bürgisser and A. Lerario proved that multilinear map s between vector spaces give
+rise to multilinear maps on the corresponding spaces of cent ered zonoids. The following
+is [ BBLM22, Theorem 4.1].
+Proposition 3.13. Let M : V1 ×· · ·× Vk → W be a multilinear map between ﬁnite dimensional
+vector spaces. There is a unique Minkowski multilinear cont inuous map
+ˆM : Z0(V1 ) × · · · × Z0(Vk ) → Z0(V )
+such that for al l v1 ∈ V1, . . . , v k ∈ Vk we have
+ˆM
+(
+v1, . . . , v k
+)
+= M (v1 , . . . , v k ).
+===PAGE 14===
+14 LÉO MA THIS AND MICHELE STECCONI
+W e extend the map ˆM to general zonoids by setting for all K1 ∈ Z0(V1 ), . . . , Kk ∈ Z0(Vk )
+and every c1 ∈ V1 , · · · , c k ∈ Vk :
+(3.5) ˆM
+(
+K1 + 1
+2 {c1 }, . . . , K k + 1
+2 {ck }
+)
+:= ˆM (K1, . . . , K k ) + 1
+2 {M (c1 , . . . , c k )} .
+One can check that this map is still Minkowski multilinear. M oreover, it behaves well under
+the Vitale construction.
+Proposition 3.14. Let M : V1 ×· · ·× Vk → W be a multilinear map between ﬁnite dimensional
+vector spaces and let X1 ⊂
+⊂V1 , . . . , X k ⊂
+⊂Vk be integrable and independents. W e have
+ˆM
+(
+EX1
+, . . . , EXk
+)
+= EM (X1, . . . , X k ); ˆM (E[0, X 1 ], . . . , E[0, X k ]) = E[0, M (X1 , . . . , X k )].
+Proof. The ﬁrst statement about centered zonoids is [ BBLM22, Corollary 4.3]. The second
+one follows from it, Lemma 3.4 and Equation ( 3.5). □
+Consider the exterior powers Λ k V , 0 ≤ k ≤ m, where we recall that m = dim V . There
+is a collection of bilinear maps wedgek,l : Λ k V × Λ l V → Λ k+lV given for all w ∈ Λ k V ,
+w′ ∈ Λ l V by wedgek,l (w, w ′ ) := w ∧ w′. W e consider the bilinear map induced on zonoids and
+if A ∈ Z (Λ k V ), A ′ ∈ Z (Λ l V ) we write
+A ∧ A′ := ˆwedgek,l (A, A ′ ).
+W e will call this operation the wedge product of zonoids . Using Proposition 3.14 we have for
+X and Y independent integrable random vectors:
+EX ∧ EY = EX ∧ Y ; E[0, X ] ∧ E[0, Y ] = E[0, X ∧ Y ].(3.6)
+Remark 3.15. Note that the wedge product on centered zonoids is commutati ve, this follows
+from Equation (
+3.6) and the fact that x = −x.
+Finally , in the notation introduced in Deﬁnition 3.3, and using Equation ( 3.5), we get that
+for every zonoids K ∈ Z (Λ k V ), L ∈ Z (Λ l V ), we have
+K ∧ L = K ∧ L ∈ Z0(Λ k+l V ) and e(K ∧ L) = e(K ) ∧ e(L) ∈ Λ k+lV.
+3.5. Mixed volume and inequalities. A fundamental result by Minkowski [ Sch14, The-
+orem 5.1.7] states that, given convex bodies K1 , . . . , K m ⊂ Rm, the function ( t1 , . . . , t m) ↦→
+volm(t1K1 + · · · + tmKm) is a polynomial in t1 , . . . t m ≥ 0. The coeﬃcient of t1 · · · tm is called
+the mixed volume of K1, . . . , K m and will be denoted here by MV( K1 , . . . , K m). It relates to
+the wedge product of zonoids as follows.
+Proposition 3.16 ( [
+BBLM22, Theorem 5.1]) . Let K1 , . . . , K m ∈ Z (Rm). W e have the
+fol lowing.
+1
+m! ℓ(K1 ∧ · · · ∧ Km) = MV( K1 , . . . , K m).
+F rom Minkowski’s result, one can also build the intrinsic volumes of a convex body K ⊂ Rm
+which are the coeﬃcient (suitably normalized) of the Steine r polynomial t ↦→volm(K + tBm)
+where Bm ⊂ Rm is the unit ball. In our context we deﬁne the k–th intrinsic volume to be
+(3.7) Vk (K ) :=
+(m
+k
+)
+bm−k
+MV(K [k], B m [m − k])
+where K [k] denotes the convex body K repeated k times in the argument.
+F rom the previous Lemma one can deduce the following, which i s [ BBLM22, Theorem 5.2]
+and will be used later in the proof of Corollary 7.2.
+===PAGE 15===
+EXPECT A TION OF A RANDOM SUBMANIFOLD: THE ZONOID SECTION 15
+Proposition 3.17. Let K ∈ Z (Rm). W e have the fol lowing.
+1
+k! ℓ(K ∧k ) = Vk (K )
+Moreover for al l k > dim(K ), K ∧k = 0 .
+Moreover the support function on simple vectors takes the fo llowing form which will be
+used in Lemma 9.8 to link zonoid calculus to the notion of Holmes-Thompson volume .
+Lemma 3.18. Let K ∈ Z0(Rm) be a centered zonoid and let u = u1 ∧ · · · ∧ uk ∈ Λ k Rm. W e
+have
+hK ∧k (u1 ∧ · · · ∧ uk ) = ∥ u1 ∧ · · · ∧ uk ∥
+2 k! vol k (πu(K ))
+where πu : Rm → Span(u1 , . . . , u k ) denotes the orthogonal projection.
+Proof. Let X ⊂
+⊂Rm be such that K = EX
+and let X1, . . . , X k be iid copies of X . Then we have
+hK ∧k (u) = 1
+2 E|⟨ X1 ∧ · · · ∧ Xk , u 1 ∧ · · · ∧ uk ⟩|
+= ∥ u1 ∧ · · · ∧ uk ∥
+2 E∥ πu(X1 ) ∧ · · · ∧ πu(Xk )∥
+= ∥ u1 ∧ · · · ∧ uk ∥
+2 ℓ(πu(K )∧k ).
+Finally , by Proposition 3.16, we have ℓ(πu(K )∧k ) = k! vol k (πu(K )) which concludes the proof.
+□
+3.5.1. Alexandrov-F enchel and Brunn-Minkowsky inequalities. One of the most important in-
+equality of convex geometry (if not the most important) invo lves the mixed volume and is
+known as the Alexandrov–F enchel inequality (AF), see [ Sch14, Theorem 7.3.1].
+Proposition 3.19 (AF). Let K3 , . . . , K m ⊂ Rm be convex bodies and let us denote by K, the
+tuple (K3 , . . . , K m). F or al l convex bodies K, L ⊂ Rm we have
+MV(K, L, K) ≥
+√
+MV(K, K, K) MV( L, L, K).
+Another inequality bounds from below the volume of the Minko wski sum of two convex
+bodies and is known as the Brunn–Minkowski inequality (BM). It has many equivalent form
+and we chose to present here the multiplicative one, see [ Sch14, p.372 (e)].
+Proposition 3.20 (BM). Let K0, K 1 ⊂ Rm be convex bodies. F or al l t ∈ [0, 1], we have
+volm((1 − t)K0 + tK1 ) ≥ volm(K0 )1−t volm(K1 )t.
+3.6. Grassmannian zonoids. The zonoids that will appear in the construction of the zonoi d
+section below (see Deﬁnition 5.1) belong to a particular subset of Z (Λ k V ). Recall that if V is
+Euclidean then Λ k V inherits an Euclidean structure given for all v1 ∧· · ·∧ vk , w 1 ∧· · ·∧ wk ∈ Λ k V
+by
+⟨ v1 ∧ · · · ∧ vk , w 1 ∧ · · · ∧ wk ⟩ := det ( ⟨ vi , w j ⟩ )1≤i,j ≤k .
+V ectors of the form v1 ∧ · · · ∧ vk ∈ Λ k V are said to be simple.
+W e write G(k, V ) for the Grassmannian of k–dimensional subspaces of V . Recall that the
+Grassmannian embeds in the projective space of Λ k V via the Plücker embedding that sends
+E ∈ G(k, V ) to [ e1 ∧ · · · ∧ ek ] ∈ P(Λ k V ) where e1 , . . . , e k is a basis of E. In particular the set
+of simple vectors in Λ k V can be viewed as the cone over the Grassmannian and a measure o n
+G(k, V ) can be identiﬁed with an even measure on S(V ) supported on the simple vectors.
+===PAGE 16===
+16 LÉO MA THIS AND MICHELE STECCONI
+F or every E ∈ G(k, V ) we deﬁne the segment
+E := e1 ∧ · · · ∧ ek ⊂ Λ k V
+where e1, . . . , e k is an orthonormal basis of E.
+Deﬁnition 3.21. A zonoid K ∈ Z (Λ k V ) is a Grassmannian zonotope if there exists sub-
+spaces E1, . . . , E n ∈ G(k, V ) scalars λ1, . . . , λ n ≥ 0 and a simple vector c = c1 ∧ · · · ∧ ck ∈ Λ k V
+such that K = λ1E1 + · · · + λnEn + 1
+2 {c}. A Grassmannian zonoid is a limit of Grassmannian
+zonotopes. W e denote the set of Grassmannian zonoids in Λ k V by G(k, V ) ⊂ Z (Λ k V ) and
+centered Grassmannian zonoids by G0 (k, V ) := G(k, V ) ∩ Z0(Λ k V ).
+Remark 3.22. F or k ∈ { 0, 1, m − 1, m } where m := dim V , all zonoids are Grassmannian.
+The following lemma clariﬁes how to recognize Grassmannian zonoids when represented
+by random vectors or by measures. In particular, centered Gr assmannian zonoids in Λ k V
+correspond to positive measures on G(k, V ).
+Lemma 3.23. Let K ∈ Z0 (Λ k V ). The fol lowing are equivalent.
+(i) K ∈ G 0 (k, V );
+(ii) There is an integrable random vector X ∈ Λ k V that is almost surely simple, i.e. such
+that almost surely X = X1 ∧ · · · ∧ Xk (the vectors X1 , . . . , X k can be dependent), such
+that K = EX
+(iii) The support of the measure µK ∈ M +
+even (S(Λ k V )) is contained in the intersection of
+S(Λ k V ) with the set of simple vectors, i.e. µK ∈ M +(G(k, V )).
+Proof. The equivalence ( ii) ⇐ ⇒ (iii) follows from Proposition
+3.12. The equivalence
+(i) ⇐ ⇒ (iii) follows from the fact that Hausdorﬀ convergence of zonoids corresponds to
+weak– ∗ convergence of measures [ BBLM22, Theorem 2.26(5)]. □
+Remark 3.24. As it will be clear from Deﬁnition 5.1, Lemma 3.23.(ii) implies that the value at
+p ∈ M of the zonoid section ζX of a z-KROK ﬁeld X ⊂
+⊂C1 (M, Rk ) is a Grassmannian zonoids:
+ζX (p) ∈ G (k, T p M ) for all p ∈ M .
+Remark 3.25. F rom (iii) we see that G0 (k, V ) ∼
+= M+(G(k, V )).
+It is not diﬃcult, using (iii), to see that the Grassmannian z onoids are closed under the
+Minkowski sum. Similarly , one can see using (ii) that they ar e also closed under the wedge
+product.
+Lemma 3.26. The wedge product, respectively the Minkowski sum, of two Gr assmannian
+zonoids is a Grassmannian zonoid.
+The next lemma makes computations easier for Grassmannian z onoids and, for instance, it
+can be used to compute directly the constant in the proof of Th eorem
+6.2. W e will use it in
+the proof of Lemma 6.6.
+Lemma 3.27. Let C ∈ G (k, Rm ) and let Bm := BRm be the unit bal l of Rm. Then we have
+ℓ(C ) = 1
+(m − k)!bm−k
+ℓ
+(
+C ∧ B∧(m−k)
+m
+)
+where bd := vol d(Bd ).
+===PAGE 17===
+EXPECT A TION OF A RANDOM SUBMANIFOLD: THE ZONOID SECTION 17
+Proof. Since the length is translation invariant, we can assume C is centered. Let C =
+EX1 ∧ · · · ∧ Xk , let Y ⊂
+⊂Rm be a Gaussian vector of mean 0 and variance
+√2π in such a way
+that Bm = EY and let Y1, . . . , Y m−k be iid copies of Y independents of X1 ∧ · · · ∧ Xk . Then
+using the independence of the random variables and the fact t hat Y1 ∧ · · · ∧ Ym−k is orthogonal
+invariant we have
+ℓ
+(
+C ∧ B∧(d−k)
+d
+)
+= E∥ X1 ∧ · · · ∧ Xk ∧ Y1 ∧ · · · ∧ Ym−k ∥
+= E∥ X1 ∧ · · · ∧ Xk ∥ · E∥ e1 ∧ · · · ∧ ek ∧ Y1 ∧ · · · ∧ Ym−k ∥
+where e1, . . . , e m denotes the standard basis of Rm. W e obtain
+ℓ
+(
+C ∧ B∧(m−k)
+m
+)
+= ℓ(C ) · E∥ π(Y1 ) ∧ · · · ∧ π(Ym−k )∥
+where π : Rm → Rm−k is the orthogonal projection onto Span( ek+1 , . . . , e m). Then it remains
+only to see, using Proposition 3.17, that E∥ π(Y1 ) ∧ · · · ∧ π(Ym−k )∥ = ℓ
+(
+π(Bm)∧(m−k)
+)
+=
+ℓ
+(
+(Bm−k )∧(m−k)
+)
+= ( m − k)!bm−k . □
+Finally , we observe the following. Let f : G(k, V ) → R be a measurable function and
+denote also by f its (even and) homogeneous extension on the cone of simple ve ctors. Then if
+K = EX1 ∧ · · · ∧ Xk is a Grassmannian zonoid with generating measure µK ∈ M +(G(k, V )),
+we get that Equation ( 3.4) becomes:
+(3.8) Ef (X1 ∧ · · · ∧ Xk ) =
+∫
+G(k,V )
+f dµ K .
+3.7. T opology of zonoids. W e conclude this introduction to zonoids with a short commen t
+on zonoid bundles. It will be useful to keep in mind this secti on in what follows, to understand
+the continuity of the zonoid section (Deﬁnition 5.1). Let M be a manifold of dimension m
+and let π : E → M be a topological vector bundle of rank k. The structure of vector bundle
+is given by the trivialization maps χU : E|U
+∼− →U × Rk which are homeomorphisms that are
+linear isomorphism on the ﬁbers.
+W e can deﬁne the zonoid bundle Z (E) whose ﬁber at a point p ∈ M is deﬁned to be
+Z (E)p := Z (Ep) where Ep is the ﬁber of E at p, and whose bundle structure is given by
+the collection of maps ˆχU : Z (E)|U
+∼− → U × Z (Rk ) in particular the topology on Z (E) is
+the smallest topology that makes all ˆχU homeomorphisms. Recall that the space of zonoids
+Z (Rk ) is topologized by the Hausdorﬀ distance, see Equation ( 3.1). Similarly one can deﬁne
+Z0(E), G(k, E ), G0 (k, E ).
+Given a ﬁber bundle π : F → M we denote by Γ( F ) the space of continuous sections of F ,
+that is γ ∈ Γ( F ) if and only if γ : M → F is a continuous map such that for every p ∈ M ,
+π(γ(p)) = p. In particular a section ζ ∈ Γ( Z (E)) is the choice of a zonoid at each point p
+of the manifold M in the vector space Ep such that this zonoid depends continuously on the
+point p. W e will call ζ a zonoid section .
+W e observe then that a section ζ of the bundle Z (E) → M deﬁnes at each point p ∈ M a
+continuous positively homogeneous sublinear function hζ (p) : E∗
+p → R.
+Lemma 3.28. ζ is continuous if and only if the map hζ : E∗ → R, (p, u ) ↦→ hζ (p)(u) is a
+continuous function on E∗ .
+Proof. It is suﬃcient to prove the statement locally , thus we assume E = Rm × Rk . Consider
+the space C(Rk ) endowed with the compact-open topology . This has the prope rty that: h ∈
+C(Rm × Rk ) if and only if h1 ∈ C (Rm, C(Rk )), where h1 : p ↦→h(p, ·). Therefore, the statement
+translates into proving that a sequence of zonoids ζn ⊂ Rk converges to a limit ζ if and only
+===PAGE 18===
+18 LÉO MA THIS AND MICHELE STECCONI
+if the corresponding sequence of support functions hn : Rk → R converges to h := hζ in C(Rk )
+with respect to the compact-open topology . Now, we recall th at hn and h are positively
+homogeneous functions, which implies that hn → h if and only if the same convergence holds
+for the restrictions to the sphere Sk−1. The compact-open topology of C(Sk−1) coincides with
+the one induced by the supremum norm, hence we conclude by Equ ation (
+3.1). □
+Lemma 3.28 will be used in Section 5 to show the continuity of the zonoid section.
+W e conclude this section with some observations regarding t he space of zonoid sections,
+with the only scope of giving a more complete picture. In fact , it is easy to turn the latter proof
+into a proof of the following statement. Linearity is meant w ith respect to the Minkowsky
+sum on the left and follows from Proposition 3.1.
+Proposition 3.29. The assignment ζ ↦→hζ deﬁnes a linear topological embedding
+h· : Γ( Z (E))֒C (E∗ ),
+Remark 3.30. The exact image of h· is not easy to determine, but it is certainly contained in
+the subset of functions that are sublinear on ﬁbers, see Sect ion 3.
+A further observation is that, as ﬁber bundles, we have Z (E) ∼
+= Z0(E) ⊕ E and thus
+Γ( Z (E)) ∼
+= Γ( Z0(E)) ⊕ Γ( E).
+Therefore we can, as before, treat the nigiro (see Deﬁnition
+3.3) of a zonoid and the centered
+zonoid as separate continuous sections.
+4. z-KROK hypotheses
+Let ( M, g ) be a smooth Riemannian manifold of dimension m ∈ N, possibly non-compact.
+In this section we are going to describe a class of random func tions X : M −Ω▲ ▲
+→Rk for which
+Kac-Rice formula works well and it can be written in terms of a ﬁeld of zonoids as explained
+in Section 1.
+Deﬁnition 4.1 (z-KROK hypotheses). Let X : M −Ω▲ ▲
+→Rk be a random map. W e say that X
+is z-KROK if the fol lowing properties hold.
+(1) X ⊂⊂C1 (M, Rk ).
+(2) Almost surely, 0 is a regular value of X .
+(3) F or any p ∈ M the probability [X (p)] on Rk is absolutely continuous with density
+denoted as ρX (p) : Rk → [0, +∞).
+(4) The function ρX : M × R → R given by ρX (p, x ) = ρX (p)(x) is continuous at (p, 0) for
+al l p ∈ M .
+(5) There exists a regular conditional probability µ(p, x ) ∈ P(C1 (M, Rk )) of X given
+X (p) (see Subsection 4.1 below) such that the fol lowing holds. Let Jp · µ(p, x ) ∈
+M+ (C1 (M, Rk )) be the measure deﬁned by
+Jp · µ(p, x )(B) =
+∫
+B
+Jpf · d (µ(p, x )) ( f ).3
+Then we ask that Jp · µ(p, x ) is a ﬁnite measure and that the function
+JM · µ : M × Rk → M +
+(
+C1 (M, Rk )
+)
+(p, x ) ↦→Jp · µ(p, x )
+is continuous at (p, 0) for al l p ∈ M .
+3In the distributional sense, it is the multiplication of the measure µ (p, x ) with the function Jp : f ↦→Jp f .
+===PAGE 19===
+EXPECT A TION OF A RANDOM SUBMANIFOLD: THE ZONOID SECTION 19
+These hypotheses are exactly what we need to apply the Kac-Ri ce formula to express the
+expectation of quantities of the form:
+Iα (X ) :=
+∫
+X −1 (0)
+α(p, X )dM (p),
+where α : M × C1(M, Rk ) → R is a measurable function, see Theorem 6.2. They are a variation
+of the KROK hypotheses introduced in [ Ste22]: a series of hypotheses on pairs ( X, W ), where
+X : M → N is a random map and W ⊂ N is a submanifold of codimension m = dim M . If
+(X, W ) is KROK, then the measure µ(A) := E#(X −1 (W ) ∩ A) is computed by a generalized
+Kac-Rice formula, see [ Ste22, Theorem 2.2]. In this paper, we only consider the case when
+W = {0} ⊂ N = Rk but we do not impose conditions on its codimension k.
+The precise relation between the KROK hypotheses of [ Ste22] and the z-KROK hypotheses
+of Deﬁnition 4.1 is that X is z-KROK if and only if the pair ( X, {0}) satisﬁes all conditions
+KROK.(ℓ) for all ℓ ∈ { i, . . . , vii} ∖ {v} in [ Ste22, Deﬁnition 2.1]. Indeed KROK.(v) is a
+codimension assumption and it translates to our setting as t he condition: k = m, which is
+not required for X to be z-KROK . The hypothesis KROK.(vii) is equivalent to z-KROK .5 by
+point (3) of Proposition 4.6 below, that is a more precise version of [ Ste22, Prop. 2.4]. See
+also appendix A to compare with the hypotheses that appear in the more standa rd statements
+of Kac-Rice formulas, [ A T07, A W09].
+Remark 4.2. Although having a Riemannian metric g on M is useful to state z-KROK .5,
+the notion does not depend on g: If X is z-KROK on ( M, g ) then it is z-KROK on ( M, ˜g)
+for any Riemannian metric ˜ g. This is easily seen by the fact that the functions Jp and ˜Jp
+corresponding to the two metrics are related by an identity: Jp = ϕ(p) ˜Jp for some smooth
+function ϕ ∈ C ∞(M, (0, +∞)).
+Remark 4.3. The hypothesis z-KROK .2 can be veriﬁed in some cases using the generalization
+of Bulinskaya Lemma proved in [ A W09, Prop. 6.12]. This says that if X ⊂⊂C2(M, Rk ) and the
+triple ( p, X (p), d p X ) has a joint density ρ : J 1(M, Rk ) → R, where J 1 (M, Rk ) is the ﬁrst jet
+bundle, that is bounded on a compact neighborhood of each poi nt ( p, 0, A ) ∈ J 1 (M, Rk ), then
+z-KROK .2 holds.
+4.0.1. A comment about the notation. The notation KROK, introduced in [ Ste22], stands for
+Kac-Rice OK . Here, we add the letter z for two reasons: to remind that we only care about
+the zeroes and to indicate that some zonoid will appear. z-KROK is pronounced “skrok”,
+“zkrok” or “zee krok” .
+4.1. Remarks on z-KROK -
+5. Given a random element X ⊂⊂C1(M, Rk ) and a point p ∈ M ,
+a regular conditional probability 4 of X given X (p) is a function
+µ(p, ·)(·) : B(C1(M, Rk )) × Rk → [0, 1],
+(x, B ) ↦→µ(p, x )(B)
+that satisﬁes the following two properties, see [ Dud02] (The deﬁnition for any ﬁxed p as it
+depends only on the pair of random variables X and X (p)).
+a) F or every B ∈ B (C1(M, Rk )), the function µ(p, ·)(B) : N → [0, 1] is Borel and for every
+V ∈ B (Rk ), we have
+(4.1) P{X ∈ B; X (p) ∈ V } =
+∫
+V
+µ(p, x )(B)d[X (p)](x)
+where recall that [ X (p)] denotes the probability measure that is the law of the rand om
+vector X (p)⊂
+⊂ Rk .4See [ Dud02] or [ Çın11]. In the latter the same object is called a regular version of the conditional probability .
+===PAGE 20===
+20 LÉO MA THIS AND MICHELE STECCONI
+b) F or all x ∈ N , µ(p, x ) is a Borel probability measure on C1 (M, Rk ).
+The fact that the space C1 (M, Rk ) is Polish ensures that, for every p ∈ M , a regular conditional
+probability measure µ(p, ·)(·) of X given X (p) exists (see [ Dud02, Theorem 10.2.2]) and it
+is unique up to [ X (p)]-a.e. equivalence on Rk . However, strictly speaking, it is not a well
+deﬁned function of p, although the notation can mislead to think that.
+According to the above deﬁnition, there are many diﬀerent ch oices of measures µ(p, x ) ∈
+P(C1 (M, Rk )) with the property that µ(p, ·)(·) is a regular conditional probability of X given
+X (p), for all ﬁxed p ∈ M . In our case such ambiguity may be traumatic, since we will be
+interested in the value of µ(p, x ) at x = 0 which, by z-KROK -3, is negligible for the measure
+[X (p)], i.e. P{X (p) = 0 } = 0. Therefore, it is essential to choose a family of regular c onditional
+probabilities {µp}p∈M that has at least some continuity property at ( p, x ) → (p0 , 0). This is
+the motivation for the hypothesis z-KROK -5.
+4.2. Notation for conditioned random maps. W e will use the notation of random ele-
+ments, in the following sense. If X ⊂
+⊂C1 (M, Rk ) is z-KROK , then for any ( p, x ) ∈ M × Rk , we
+write
+(X |X (p) = x)⊂⊂ C1(M, Rk )
+for any random element representing the measure µ(p, x ), i.e. such that [ X |X (p) = x] =
+µ(p, x ). Hence ( X |X (p) = x) is not a well deﬁned random element but since in the sequel
+everything will only depend on the law this will not be a problem. Moreover, we will write
+P {X ∈ B|X (p) = x} := P {(X |X (p) = x) ∈ B} = µ(p, x )(B),
+for every B ⊂ C 1(M, Rk ) and
+E {α(X )|X (p) = x} := E {α((X |X (p) = x))} =
+∫
+C1 (M, Rk )
+α(f )dµ(p, x )(f ).
+for every α : C1 (M, Rk ) → R measurable, whenever the integral, called expectation in this
+context, makes sense. If X is z-KROK then the probability µ(p, 0) is unique, so the notation
+[X |X (p) = x] is not ambiguous at x = 0. More precisely , if µ(p, x ) and µ′(p, x ) are two regular
+conditional probabilities of X given X (p) satisfying z-KROK -
+5 then µ(p, 0) = µ′(p, 0). F or all
+the other x ∈ Rk , we will abuse the notation.
+The following observation is often useful in computations.
+Remark 4.4. Let X ⊂⊂C1(M, Rk ) and let p ∈ M . If dpX and X (p) are stochastically indepen-
+dent, then the law of the random vector dpX is a regular conditional probability of dpX given
+X (p), therefore we have that the two laws are equivalent:
+[dpX ] = [ dp X |X (p) = x], for [ X (p)]-almost every x ∈ Rk .
+In particular, if X is z-KROK , the continuity of µ(p, x ) at x = 0 yields
+[dp X ] = [ dpX |X (p) = 0] .
+Therefore, in this case the zonoid section at p is computed by:
+ζX (p) = E
+{
+[0, d p X 1 ∧ · · · ∧ dpX k ]
+}
+ρX (p)(0).
+===PAGE 21===
+EXPECT A TION OF A RANDOM SUBMANIFOLD: THE ZONOID SECTION 21
+4.2.1. The notation makes sense. The Lemma below has the scope to clarify some doubts
+that often arise when using the notation explained above.
+Lemma 4.5. Let X ⊂⊂C1(M, Rk ) and ﬁx p ∈ M . Let µ(p, ·)(·) be a regular conditional probabil-
+ity for X given X (p). Then µ(p, x ) is supported on {f ∈ C 1(M, Rk ) : f (p) = x} for [X (p)]-a.e.
+x ∈ Rk , that is, in the above notation,
+P
+{
+X (p) = x
+⏐
+⏐
+⏐ X (p) = x
+}
+= 1 , for [X (p)]-a.e. x ∈ Rk .
+Proof. Let us ﬁx p ∈ M . Let V ⊂ Rk be a Borel subset and deﬁne BV := {f ∈ C 1 (M, Rk )|f (p) ∈
+V }. Then, by Equation (
+4.1), we have that
+∫
+V
+d[X (p)](x) = P {X (p) ∈ V } = P {X ∈ BV } =
+∫
+Rk
+µ(p, x )(BV )d[X (p)](x).
+It follows that there is a Borel subset NV ⊂ Rk , with P{X (p) ∈ NV } = 1 such that for every
+x ∈ NV , we have
+1V (x) = µ(p, x )(BV ) = P {X (p) ∈ V |X (p) = x} .
+Let {Vn }n∈N be a countable basis of the topology of N . Let Bn = BVn ⊂ C 1 (M, Rk ) be deﬁned
+as above. Then ∩nNVn := N ′ ⊂ Rk is still a full measure set for [ X (p)]. Clearly , we have that
+every singleton x ∈ N , can be written as a countable intersection
+{x} =
+⋂
+{n∈N: x∈Vn }
+Vn.
+Moreover, for every x ∈ N ′ and every n ∈ N, we have that µ(p, x )(Bn ) = 1 Vn (x). Therefore,
+if x ∈ N ′, then we conclude by the continuity from above of the measure µ(p, x ):
+P {X (p) = x|X (p) = x} = µ(p, x )
+(
+B{x}
+)
+= inf
+{n∈N: x∈Vn }
+1Vn (x) = 1 .
+□
+4.3. Equiv alent formulations of z-KROK -5. W e derive a more technical version of the
+hypothesis z-KROK -5. See also appendix A.
+Proposition 4.6. Let X : M −Ω▲ ▲
+→Rk be a random map satisfying z-KROK-1-4 and let µ(p, ·)(·)
+=: [ X |X (p) = ·](·) be a regular conditional probability of X given X (p) (See Subsection 4.1).
+The fol lowing statements are equivalent:
+(1) ( z-KROK-5) The function JM · µ : M × Rk → M + (C1 (M, Rk )) is continuous at (p, 0)
+for al l p ∈ M .
+(2) F or any bounded continuous function α ∈ C b (C1 (M, Rk ); R) and any convergent se-
+quence (pn , x n) → (p, 0) in M × Rk we have
+E
+{
+α(X )Jpn X
+⏐
+⏐
+⏐X (pn ) = xn
+}
+→ E
+{
+α(X )Jp X
+⏐
+⏐
+⏐X (p) = 0
+}
+.
+(3) F or any bounded continuous function α ∈ C b(C1 (M, Rk ) × M ; R), the function
+M × Rk ∋ (p, x ) ↦→E
+{
+α(X, p )Jp X
+⏐
+⏐
+⏐X (p) = 0
+}
+is ﬁnite and continuous at (p, 0) for every p ∈ M .
+(4) F or any sequence of continuous functions βn → β0 ∈ C (C1 (M, Rk ); R) that converges
+in the compact-open topology and any sequence (pn, x n ) → (p0 , 0) converging in M ×Rk
+such that βn(f ) ≤ C Jpn f for some C > 0, we have that
+(4.2) E
+{
+βn(X )
+⏐
+⏐
+⏐X (pn ) = xn
+}
+→ E
+{
+β0 (X )
+⏐
+⏐
+⏐X (p0 ) = 0
+}
+.
+===PAGE 22===
+22 LÉO MA THIS AND MICHELE STECCONI
+Proof. (1) ⇐ ⇒ (2) by deﬁnition. Moreover, it is clear that (4) = ⇒ (3) = ⇒ (2), so that
+it will be suﬃcient to show that (1) = ⇒ (4). In [
+Ste22, Proposition 2.4] it was proven that
+(1) = ⇒ (3), but a slight modiﬁcation of the same argument allows to o btain the (apparently)
+stronger statement (4). W e are going to repeat it here, with s ome extra care, to prove the
+Proposition.
+Assume (1) and let βn, p n , x n → β0 , p 0, 0 as in the statement of (4). Observe that for all
+β = βn and p = pn, if Jpf = 0, then β(f ) = 0, so that
+E
+{
+β(X )
+⏐
+⏐
+⏐X (p) = x
+}
+=
+∫
+C1 (M, Rk )
+β(f )dµ(p, x )(f ) =
+=
+∫
+C1 (M, Rk )∖ {Jp =0}
+β(f ) Jp f
+Jp f dµ(p, x )(f ) +
+∫
+C1 (M, Rk )∩{Jp =0}
+β(f )dµ(p, x )(f )
+=
+∫
+C1 (M, Rk )
+β(f )
+Jpf d (Jp · µ(p, x )) ( f ).
+Notice that the last term makes sense because Jp · µ(p, x ) ( {Jp = 0 }) = 0.
+Let E(p, x ) := E {JpX |X (p) = x} be the total mass of the measure Jp ·µ(p, x ). By z-KROK -
+5, the number E(p, 0) ≥ 0 is ﬁnite, though notice that it could be zero (See Example 4.8).
+The hypothesis (1) implies that E(pn, x n) → E(p, 0). If E(p0 , 0) = 0, then the limit ( 4.2)
+holds since ⏐
+⏐
+⏐E
+{
+βn (X )
+⏐
+⏐
+⏐X (pn ) = xn
+}⏐
+⏐
+⏐≤ C E(pn, x n ) → 0 = E
+{
+β0 (X )
+⏐
+⏐
+⏐X (p0 ) = 0
+}
+.
+Assume that E(p0, 0) > 0, then we can assume that E(pn , x n) > 0 for all n ∈ N. In this case,
+the next sequence of probabilities converges:
+Pn := E(pn , x n)−1 Jpn · µ(pn, x n) → P0 := E(p0 , 0)−1 Jp0 · µ(p0, 0).
+Thus by Skorohod’s Theorem (See [
+Bil99, Par05]) there exists a sequence of random functions
+Yn, Y 0 ⊂
+⊂C1 (M, Rk ) deﬁned on a common probability space such that Yn → Y0 in C1 (M, Rk )
+almost surely . Then
+E
+{
+βn (X )
+⏐
+⏐
+⏐X (pn ) = xn
+}
+= E(pn, x n )
+∫
+C1 (M, Rk )
+βn(f )
+Jpn f dPn (f )
+= E(pn, x n )E
+{
+βn(Yn)
+Jpn f
+}
+→ E(p0 , 0)E
+{
+β0 (Y )
+Jp0 f
+}
+= E(p0 , 0)
+∫
+C1 (M, Rk )
+β0 (f )
+Jp0 f dP0 (f )
+= E
+{
+β(X )
+⏐
+⏐
+⏐X (p) = 0
+}
+.
+Here the limit holds by dominated convergence, since β n (Yn )
+Jpn f ≤ C and β n (Yn )
+Jpn f → β 0 (Y0 )
+Jp0 f almost
+surely . □
+T o show that a given random ﬁeld veriﬁes z-KROK -5, it is often convenient to check
+directly that it satisﬁes point 2 of Proposition 4.6 above, which is equivalent to z-KROK -5 by
+deﬁnition. On the other hand, the apparently stronger formu lation given in point 4 is the one
+that we will refer to in the subsequent proofs, in order to ded uce other properties of z-KROK
+ﬁelds. W e also note that z-KROK -5 is an equivalent formulation of property KROK.(vii)
+of [ Ste22, Deﬁnition 2.1], that is point 3.
+Remark 4.7. Proposition 4.6 is based on the same principle as the theorem of Banach-
+Steinhaus [ Bre10, Chapter 2].
+===PAGE 23===
+EXPECT A TION OF A RANDOM SUBMANIFOLD: THE ZONOID SECTION 23
+Example 4.8. There are examples of random maps X ⊂
+⊂C 1(M, R) that are z-KROK , thus in
+particular
+P {X (p) = 0 = ⇒ JpX > 0, ∀p ∈ M } = 1 ,
+but for which there are points p ∈ M with E {JpX |X (p) = 0 } = 0. It is possible to build such
+examples on any manifold M by generalizing the following construction.
+Let γ1 , γ 2 ∼ N (0, 1) be independent normal Gaussians. Deﬁne X ⊂
+⊂C∞(R, R) as
+X (u) := u2 γ1 + γ2.
+By Proposition
+4.10, in the next subsection, the ﬁeld X is z-KROK and the probability
+µ(u0, 0) is represented by the random ﬁeld such that ( X (u)|X (u0 ) = 0) = ( u2 − u2
+0)γ1 . Thus,
+E {J0 X |X (0) = 0 } = 0. See also Subsection
+10.2.
+4.4. The Gaussian case. Assume that the random map X : M −Ω▲ ▲
+→Rk is Gaussian, see
+[LS19a, A T07]. As it should be expected, in this case the z-KROK hypotheses are much
+simpler, in particular z-KROK .5 is automatically satisﬁed.
+Proposition 4.9. Let X be a Gaussian random ﬁeld on M with values in Rk such that
+(1) X ⊂⊂C1 (M, Rk );
+(2) Almost surely, 0 is a regular value of X ;
+(3) F or any p ∈ M the Gaussian vector X (p)⊂
+⊂ Rk is non-degenerate: det E{X (p)X (p)T } ̸= 0 ;
+Then X is z-KROK.
+Proof. In [
+Ste22, Section 9.1] the author uses [ Ste22, Lemma 9.1] to prove the validity of
+z-KROK .5, in the equivalent form reported in Proposition 4.6, point ( 3). □
+Actually , the requirement that 0 is almost surely a regular v alue is, in many cases, redun-
+dant. W e already seen that when X ∈ C 2, one can use the generalized Bulinskaya Lemma, see
+Remark 4.3. However, in the Gaussian case, if the ﬁeld is smooth 5 then by [ LS19a, Theorem
+7] we have that (3) implies (2). This can be thought as a manifestation of Sard’s theorem
+(see [ Hir94]), so that it should not be surprising that a regularity high er than C1 is required 6.
+Proposition 4.10. Let Let X be a Gaussian random ﬁeld on M with values in Rk such that
+(1) X ⊂⊂C∞(M, Rk );
+(2) F or any p ∈ M the Gaussian vector X (p)⊂
+⊂ Rk is non-degenerate: det E{X (p)X (p)T } ̸= 0 ;
+Then X is z-KROK.
+Proof. Combine Proposition
+4.9 with [ LS19a, Theorem 7] as discussed above. □
+5. The zonoid section
+W e are now ready to deﬁne the main object of this paper. W e reca ll, from Subsection 3.7
+that a zonoid section ζ ∈ Γ( Z (Λ k T ∗ M )) is the choice of a zonoid at each point p of the
+manifold M in the vector space Λ k T ∗
+p M such that this zonoid depends continuously on the
+point p.
+5The requirement that X ⊂⊂ Cr for r large enough would be suﬃcient, however, the authors do not k now
+precisely how large r should be.
+6Sard’s theorem [ Sar42] states that the set of critical values of a map f : Rm → Rk of class Cr has measure
+zero, provided that r ≥ 1 + max {0, m − k}.
+===PAGE 24===
+24 LÉO MA THIS AND MICHELE STECCONI
+Deﬁnition 5.1. Let X = ( X 1 , . . . , X k )⊂
+⊂ C1(M, Rk ) be z-KRoK. The associated zonoid section
+ζX ∈ Γ
+(
+Z (Λ k T ∗M )
+)
+is deﬁned for every p ∈ M by
+ζX (p) := E
+{[
+0, dpX 1 ∧ · · · ∧ dpX k
+] ⏐
+⏐
+⏐X (p) = 0
+}
+ρX (p)(0).
+The fact that this deﬁnition is well posed, i.e. that the sect ion ζX is indeed continuous, is a
+consequence of Proposition
+5.2 below. This deﬁnition has to be intended in the following sen se:
+let [ X |X (p) = 0] = µ(p, 0) be the probability measure implied by the z-KROK condition and
+represented by a random map ( X |X (p) = 0) ⊂
+⊂ C1(M, Rk ), as explained in Subsection
+4.2. Then
+we consider the random covector (d pX 1 ∧ · · · ∧ dpX k |X (p) = 0) =: Y ⊂
+⊂Λ k T ∗
+p M and form the
+random segment [0 , Y ] ⊂ Λ k T ∗
+p M . This is, in particular, a random zonoid and we can take
+its expectation as explained in Subsection
+3.2 (we will see that E∥ Y ∥ < +∞ in a moment),
+and build the zonoid ζX (p) ⊂ Λ k T ∗
+p M having support function hζ X (p) : Λ k TpM → R given,
+for every u ∈ Λ k TpM , by
+hζ X (p)(u) = ρX (p)(0)E max {0, ⟨ Y, u ⟩} .
+W e denote by hζ X : Λ k T M → R the function given by ( p, u ) ↦→ hζ X (p)(u). The following
+property is a useful consequence of the z-KROK hypotheses. (see equation ( 3.2) and the
+precedent discussion.)
+Proposition 5.2. hζ X : Λ k T M → R is continuous.
+Proof. Let ( pn, u n ) → (p0, u 0 ) be a converging sequence in Λ k T M . Deﬁne βn : C1 (M, Rk ) → R
+as
+βn(f ) := max
+{
+0, ⟨ dpn f 1 ∧ · · · ∧ dpn f k , u n⟩
+}
+ρX (pn )(0).
+Clearly βn is continuous and, by z-KROK -
+3, it converges: βn → β0 in the compact-open
+topology of C
+(
+C1 (M, Rk ); R
+)
+. Moreover, since un converges, there exists a constant C > 0
+such that
+βn(f ) ≤ ∥ dpn f 1 ∧ · · · ∧ dpn f k ∥∥ un ∥ ≤ C Jpn f.
+Applying Proposition 4.6, with xn = 0, we obtain
+lim
+n→+∞
+hζ X (pn )(un) = lim
+n→+∞
+E
+{
+βn(X )
+⏐
+⏐
+⏐X (pn ) = xn
+}
+= E
+{
+β0 (X )
+⏐
+⏐
+⏐X (p0 ) = 0
+}
+= hζ X (p0 )(u0 ).
+□
+By Lemma
+3.28 this ensures that the function ζX : M → Z (Λ k T ∗M ) is indeed continuous
+and that Deﬁnition 5.1 was well posed: ζX ∈ Γ
+(
+Z (Λ k T ∗M )
+)
+.
+5.1. The Pull-back property . W e now establish a simple and very useful criteria for build-
+ing z-KROK maps out of others in a seemingly functorial way . This is also reminiscent of a
+property of the characteristic classes of vector bundles.
+Theorem B. Let X ⊂
+⊂C 1(M, Rk ) be z-KROK. Let S be a smooth manifold and let ϕ : S → M
+be a smooth map such that ϕ −⋔ X −1(0) almost surely. Then X ◦ ϕ⊂
+⊂C 1(N, Rk ) is z-KROK
+and
+(5.1) ζX ◦ϕ (q) = dq ϕ∗ ζX (ϕ(q)), ∀q ∈ S.
+===PAGE 25===
+EXPECT A TION OF A RANDOM SUBMANIFOLD: THE ZONOID SECTION 25
+Proof. Assuming the ﬁrst part of the statement, the formula ( 5.1) is obvious from the deﬁnition
+of ζX . T o prove the theorem we have to show that the random map X ◦ ϕ satisﬁes all the ﬁve
+properties of Deﬁnition 4.1, with respect to any Riemannian metric on S.
+(1) X ◦ ϕ⊂
+⊂ C1(M, Rk ), by deﬁnition.
+(2) The fact that 0 is a regular value of X ◦ ϕ is completely equivalent (under the condition
+that 0 is a regular value of X ) to the hypothesis ϕ −⋔ X −1 (0).
+(3) F or q ∈ S, the probability [( X ◦ϕ)(q)] = [ X (ϕ(q))] on Rk has density ρ(X ◦ϕ )(q) (·) : Rk →
+[0, +∞], where ρ(X ◦ϕ )(q) (x) := ρX (ϕ (q)) (x).
+(4) Since ϕ is continuous and ρX is continuous at ( p, 0), it follows that ρX ◦ϕ is continuous
+at ( q, 0) for any q ∈ S.
+(5) Let µ(p, x ) := [ X |X (p) = x] ∈ P(C1 (M, Rk )) be the regular conditional probability on
+C1(M, Rk ) associated to the z-KROK random map X . By assumption, the function
+JM · µ : M × Rk → M +
+(
+C1 (M, Rk )
+)
+is continuous at ( p, 0). Let ϕ∗ : C1 (M, Rk ) → C 1(S, Rk ) be the function given by ϕ∗ (f )
+: = f ◦ϕ.
+This is continuous with respect to the C1 topologies and we deﬁne ν(q, x ) := ϕ∗
+#µ(ϕ(q), x ) to
+be the push-forward of µ(ϕ(q), x ) via ϕ∗ . So ν(q, x ) is the probability measure such that for
+every measurable function F : C1 (M, Rk ) → [0, +∞], we have
+∫
+C1 (S, Rk )
+F (g)dν(q, x )(g) = E {F (ϕ∗ (X ))|X (ϕ(p)) = x} .
+F rom this, one can see that ν(q, ·)(·) is a regular conditional probability of X ◦ϕ given ( X ◦ϕ)(q)
+(see Subsection
+4.1). Indeed, for every B ∈ B (C1(M, Rk )), by taking F : = 1 B , we see that
+ν(q, x )(B) = P {X ◦ ϕ ∈ B|X (ϕ(p)) = x}
+is Borel measurable with respect to x ∈ Rk and for any V ∈ B (Rk ), by taking F (g): =
+1B (g)1V (g(q)) we obtain
+(5.2) P{X ◦ ϕ ∈ B; ( X ◦ ϕ)(q) ∈ V } = E {1B (X ◦ ϕ)1V (X (ϕ(q)))}
+=
+∫
+Rk
+E {1B (X ◦ ϕ)1V (X (ϕ(q)))|X (ϕ(p)) = x} d[X (ϕ(p))](x) =
+=
+∫
+Rk
+ν(q, x )(B)d[(X ◦ ϕ)(p)](x),
+so that Property a) is proven. Moreover, it is obvious by the construction that ν(q, x ) is a
+Borel probability , indeed it follows by the measurability o f the function f ∗, thus Property b).
+At this point, we proved that that for any q ∈ S, we have the regular conditional probability
+ν(q, ·)(·). T o conclude the proof we have to show the continuity of Jq · ν(q, x ) at ( q, 0). Let
+α : C1(S, Rk ) → [0, 1] be continuous. Let ( qn, x n) → (q, 0) be a converging sequence in S × Rk .
+Then
+(5.3)
+∫
+C1 (S, Rk )
+α(g)(Jqn g)dν(qn , x n )(g) = E {α(X ◦ ϕ) ( Jqn (X ◦ ϕ)) |X (ϕ(qn )) = xn} = . . .
+Observe that the normal Jacobians satisfy the inequality
+Jqn (X ◦ ϕ) ≤ Jϕ (qn )X · Jqn ϕ ≤ C · Jϕ (qn )X,
+where the last inequality is due to the facts that the sequenc e qn is contained in a compact
+subset of S and that Jq ϕ is continuous in q, because ϕ ∈ C 1 .
+It follows that we can apply Proposition
+4.6 to the sequence of points ( pn, x n ): = ( ϕ(qn), x n )
+and the continuous functions βn deﬁned as
+βn(f ) := α (f ◦ ϕ) Jqn (f ◦ ϕ) → α(f ◦ ϕ)Jq (f ◦ ϕ).
+===PAGE 26===
+26 LÉO MA THIS AND MICHELE STECCONI
+The above sequence converges in the compact-open topology o f Cb(C1 (M, Rk ); R). Indeed,
+since C1 (M, Rk ) is metrizable, this is equivalent to say that whenever fn → f in C1 (M, Rk ),
+then βn(fn) → β(f ). Now, fn → f converges in C1 (M, Rk ) if and only if j1
+qn fn → j1
+q f in
+J 1(M, Rk ) for every converging sequence qn → q, thus, in particular, Jqn → Jq f , since Jq f
+depends continuously on j1
+q f . By Proposition
+4.6 we get that Equation ( 5.3) becomes
+· · · = E {βn (X )|X (pn ) = xn} → E {α(X ◦ ϕ)Jq (X ◦ ϕ)|X ◦ ϕ(q) = 0 } ,
+which proves the thesis.
+□
+5.2. Independent intersection and wedge product. If X1 ⊂
+⊂C 1(M, Rk ) and X2 ⊂
+⊂C 1(M, Rl )
+are two z-KROK ﬁelds, one can build another random ﬁeld Y = ( X1 , X 2 )⊂
+⊂C 1(M, Rk+l ) whose
+zero set is the intersection of the previous two zero sets: Y −1(0) = X −1
+1 (0) ∩ X −1
+2 (0). In the
+case where X1 and X2 are independent, we prove that the zonoid section of the new ﬁ eld is
+the wedge product of the previous zonoid sections.
+Theorem C. Let X1 ⊂
+⊂C 1(M, Rk ) and X2 ⊂⊂ C 1(M, Rl ) be independent z-KROK ﬁelds. Then
+Y := ( X1 , X 2 )⊂
+⊂ C 1(M, Rk+l ) is z-KROK and we have for al l p ∈ M
+ζY (p) = ζX1 (p) ∧ ζX2 (p).
+Proof. Conditions z-KROK
+1 to 4 are immediately satisﬁed, note that since X1 and X2 are in-
+dependent we have for all x1 ∈ Rk , x2 ∈ Rl and all p ∈ M : ρY (p)(x1, x 2 ) = ρX1 (p)(x1 )ρX2 (p)(x2 ).
+T o see that z-KROK 5 is satisﬁed it is enough to see that if µi(·, ·) is a regular conditional
+probability for Xi then µ(p, (x1 , x 2 )) := µ1(p, x 1 ) ⊗ µ2(p, x 2 ) is a regular conditional prob-
+ability of Y given Y (p). With such choice of µ, one can prove that Y satisﬁes z-KROK -5,
+by repeating the reasoning used in the proof of Theorem B. In particular, in the notation
+introduced in Subsection 4.2, we have that for all p ∈ M , the random vectors ( X1 |X1 (p) = 0)
+and ( X2 |X2 (p) = 0) are independent.
+Now it remains to observe that by deﬁnition of the ﬁeld Y , we have for all p ∈ M :
+dpY 1 ∧ · · · dpY k+l = (d pX 1
+1 ∧ · · · ∧ dpX k
+1 ) ∧ (dpX 1
+2 ∧ · · · ∧ dpX l
+2 ).
+Hence, using Equation ( 3.6), we have
+(5.4) ρY (p)(0)[0, dp Y 1 ∧ · · · dpY k+l ] =
+(
+ρX1 (p)(0)[0, dp X 1
+1 ∧ · · · ∧ dpX k
+1 ]
+)
+∧
+(
+ρX2 (p)(0)[0, dp X 1
+2 ∧ · · · ∧ dpX l
+2 ]
+)
+.
+The result then follows by taking expectations on both sides and from the independence
+observed earlier. □
+5.3. Bernoulli combination and Minkowski sum. Another simple operation on random
+ﬁelds allows to build the convex combination of the zonoid se ctions.
+Proposition 5.3. Let X0 , X 1 ⊂
+⊂C 1(M, Rk ) be z-KROK and let ǫ⊂
+⊂{0, 1} be a Bernoul li random
+variable of parameter t ∈ [0, 1] independent of X0 and X1 , that is ǫ = 0 with probability t and
+ǫ = 1 with probability 1 − t. Assume, in addition, that
+(∗) there is no point p ∈ M such that ρXi (p, 0) = 0 for both i = 0 , 1.
+Let Xt := ǫX0 + (1 − ǫ)X1 . Then Xt ⊂
+⊂C 1(M, Rk ) is z-KROK and we have for al l p ∈ M
+ζXt (p) = (1 − t)ζX0 (p) + tζX1 (p).
+===PAGE 27===
+EXPECT A TION OF A RANDOM SUBMANIFOLD: THE ZONOID SECTION 27
+Proof. The properties z-KROK 1 to 4 are satisﬁed by Xt and observe that for all p ∈ M , we
+have ρXt (p) = (1 − t)ρX0 (p) + tρX1 (p). Let µi(p, x ) be a regular conditional probability for Xi
+given Xi (p), i = 0 , 1. W e prove that
+(5.5) µt(p, x ) := (1 − t)ρX0 (p)(x)µ0 (p, x ) + tρX1 (p)(x)µ1 (p, x )
+ρXt (p)(x)
+is a regular conditional probability for Xt given Xt(p). Indeed, let B ⊂ C 1(M, Rk ) and
+V ⊂ Rk be Borel subsets, then, by deﬁnition of Xt, we have for all p ∈ M ,
+P (Xt ∈ B; Xt(p) ∈ V ) = (1 − t)P (X0 ∈ B; X0 (p) ∈ V ) + tP (X1 ∈ B; X1 (p) ∈ V )
+=
+∫
+V
+(
+(1 − t)µ0 (p, x )(B)ρX0 (p)(x) + tµ1(p, x )(B)ρX1 (p)(x)
+)
+dx
+where the ﬁrst equality follows from the deﬁnition of Xt and the second from the property of
+conditional probabilities given in ( 4.1). And thus we obtain
+P (Xt ∈ B; Xt(p) ∈ V ) =
+∫
+V
+µt(p, x )(B)ρXt (p)(x)dx.
+Moreover µt(p, x ) is a probability measure for all p ∈ M , x ∈ Rk thus it is a regular conditional
+probability for Xt. The hypothesis ( ∗) guarantees that µt satisﬁes z-KROK 5, since µ0 and µ1
+do. Finally , the result follows from the fact that ρXt (p)(0)µt (p, 0) = (1 − t)ρX0 (p)(0)µ0 (p, 0) +
+tρX1 (p)(0)µ1 (p, 0) for all p ∈ M . □
+Remark 5.4. The hypothesis ( ∗) in Proposition 5.3 is what allows to avoid the diﬃculties
+coming from the denominator in Equation ( 5.5) when proving that Xt satisﬁes z-KROK -5.
+It is not a necessary condition, although in general the ﬁeld Xt may fail to be z-KROK .
+Remark 5.5. W e believe that the z-KROK Hypotheses, as stated in Deﬁnition 4.1, are a
+bit more restricting than necessary . Indeed, the continuit y condition in 5 could probably be
+replaced by the weaker conditions that the product ( p, x ) ↦→ ρX (p)Jp · µ(p, x ) is continuous
+at ( p, 0) for all p ∈ M and that E(p, x ) = E{JpX |X (p) = x} is locally bounded, without
+aﬀecting the results of the paper except for Proposition 5.3, in which the hypothesis ( ∗) could
+be dropped, and Theorem 10.1 which we will discuss in Section 10 below.
+6. The Alpha formula
+W e will use the following version of Kac-Rice formula to dedu ce all our results. This is
+obtained as a particular case of [ Ste22]. See Appendix A for a detailed comparison with the
+standard statements of Kac-Rice formula in [ A W09] and [ A T07]. The only diﬀerences are in
+the hypotheses, in particular the statement below is almost identical to [ A W09, Theorem 6.7].
+Proposition 6.1 (α-Kac-Rice formula) . Let (M, g ) be a Riemannian manifold of dimension
+m ∈ N. Let F : M −Ω▲ ▲
+→Rm be a z-KROK random ﬁeld. Let α : C1(M, Rm) × M → R be a Borel
+measurable function. Then
+(6.1) E
+
+
+
+∑
+p∈F −1 (0)
+α(F, p )
+
+
+=
+∫
+M
+δα
+F (p)dM (p).
+Where
+δα
+F (p) = E
+{
+α(F, p )Jp F
+⏐
+⏐
+⏐F (p) = 0
+}
+ρF (p)(0).
+Proof. In the language of [
+Ste22, Theorem 4.1], if F is z-KROK with values in Rdim M , then
+the pair ( X, {0}) is KROK. □
+===PAGE 28===
+28 LÉO MA THIS AND MICHELE STECCONI
+The name Kac-Rice formula is often used to denote also a more g eneral version of Proposi-
+tion 6.1 which allows to deal with the case in which X −1 (0) is not zero dimensional, see [ A W09,
+Theorem 6.8]. The additional ﬂexibility provided by Theore m 6.2 below is crucial for us, since
+we want to be able to build a framework of calculus for interse ctions of random submanifolds
+X −1(0) of arbitrary codimension.
+Theorem 6.2 (Alpha F ormula) . Let k ≤ m ∈ N. Let (M, g ) be a Riemannian manifold of
+dimension m. Let X : M −Ω▲ ▲
+→Rk be a z-KROK random ﬁeld and deﬁne the random submanifold
+Z := X −1(0). Let α : C1 (M, Rk ) × M → R be a Borel measurable function. Then
+E
+{ ∫
+Z
+α(X, p )dZ(p)
+}
+=
+∫
+M
+δα
+X (p)dM (p).
+Where
+(6.2) δα
+X (p) := E
+{
+α(X, p )Jp X
+⏐
+⏐
+⏐X (p) = 0
+}
+ρX (p)(0).
+The proof will be given later, in Subsection
+6.2, after some preliminaries. In [ A W09,
+Theorem 6.10] the analogous statement for Gaussian ﬁelds is reported mentioning that the
+proof follows the same lines as in the case m = k. Here, to prove its validity under our z-KROK
+hypotheses, we are going to use a diﬀerent strategy . W e are go ing to prove that, with little
+work and using the Pull-back property (Theorem B), Theorem 6.2 is a natural consequence
+of Theorem 6.1. This method of proof is new and interesting in that it shows h ow it’s always
+possible to reduce everything to the zero dimensional case u sing the construction, by Adler
+and T aylor [ A T07], of Gaussian ﬁelds that represent the Riemannian structur e, see Section
+6.1. Moreover, it is fully in the spirit of this work to investiga te the relations between the
+various Kac-Rice formulas.
+6.1. The Adler-T aylor metric and normal ﬁelds. In [
+A T07, Section 12] Adler and T aylor
+introduced and developed the concept of the Riemannian metr ic induced by a suﬃciently
+regular random ﬁeld /DD : M −Ω▲ ▲
+→R on a smooth manifold:
+g
+/DD
+AT (p)(v, w ) = E{dp
+/DD (v) · dp
+/DD (w)}.
+W e will refer to g
+/DD
+AT as the Adler-T aylor metric induced by /DD . Given a Riemannian manifold
+(M, g ), it will be very useful for us to express g as the Adler-T aylor metric induced by some
+smooth Gaussian ﬁeld with unit variance.
+Deﬁnition 6.3. Let (M, g ) be a Riemannian manifold and
+/DD
+⊂
+⊂ C∞(M ) be a smooth Gaussian
+random ﬁeld. W e wil l say that
+/DD is a normal ﬁeld on (M, g ) if /DD (p) ∼ N (0, 1) for every
+p ∈ M and g = g
+/DD
+AT . In this case we wil l write /DD ∼ N (M, g ).
+Remark 6.4. The law of the normal ﬁeld /DD ∼ N (M, g ) is not uniquely determined. It depends
+exactly on the choice of an isometric immersion of ( M, g ) into the sphere of an Hilbert space.
+By Nash’s isometric embedding theorem, every smooth Rieman nian manifold ( M, g ) admits
+a normal ﬁeld /DD with ﬁnite dimensional support supp( /DD ) ⊂ C ∞(M, R). See also [ A T07]
+and [ Nic16a].
+By Deﬁnition 6.3 it is clear that if /DD ∼ N (M, g ) then for every smooth submanifold Z ⊂ M
+with induced metric g|Z we have /DD |Z ∼ N (Z, g |Z ). This property , together with the following
+lemma makes the normal ﬁeld a very good tool to express integr als over the manifold.
+Lemma 6.5. Let (M, g ) be a Riemannian manifold of dimension m, let /DD ∼ N (M, g ) and let
+Y 1, . . . , Y m, be i.i.d. copies of /DD . Deﬁne the random discrete set Σ := {Y 1 = · · · = Y m = 0 }.
+===PAGE 29===
+EXPECT A TION OF A RANDOM SUBMANIFOLD: THE ZONOID SECTION 29
+Let α : M → R be Borel with compact support. Then we have
+∫
+M
+α(p) = sm
+2 E
+
+
+
+∑
+p∈Σ
+α(p)
+
+
+
+where recal l that sm := vol m(Sm).
+Proof. Let Y = ( Y 1 , . . . , Y m) : M −Ω
+▲ ▲
+→Rm. First note that, since Y (p) ∼ N (0, /BD
+m) for all
+p ∈ M , by diﬀerentiating E{|Y i(p)|2 } = 1 with respect to p we see that the random vectors
+Y (p) and dpY are independent. By Proposition 6.1, we have that
+E
+
+
+
+∑
+p∈Σ
+α(p)
+
+
+=
+∫
+M
+α(p)E {Jp Y |Y (p) = 0 } ρN (0, 1) (0)dM (p) = c(m)
+∫
+M
+α(p)dM (p)
+where the last equality is due to two facts: the ﬁrst is that fo r any ﬁxed p ∈ M , the random
+vectors Y (p) and dpY are independent; the second is that in an orthonormal frame, all the
+rows of dpY are identically distributed standard Gaussian vectors in Rm.
+Now, the constant c(m) can be computed by writing more carefully the formula, but t here
+is a quicker way . The above identity should be true in the case when M = Sm, α = 1 and
+/DD : Sm−Ω▲ ▲
+→R is a normal ﬁeld on Sm deﬁned as /DD (p) = ⟨ γ, p ⟩ for γ ∼ N (0, /BD
+m). In such case
+Σ is almost surely a pair of antipodal points, thus
+c(m) = 1
+sm
+E#Σ = 2
+sm
+.
+□
+6.2. Proof of the Alpha F ormula (Theorem 6.2). Let k ≤ m ∈ N and let
+X : M −Ω▲ ▲
+→Rk
+be a z-KROK ﬁeld. Let d := m − k, let Y 1 , . . . , Y d ∼ N (M, g ) be i.i.d. normal ﬁelds
+independent of X and let Y := ( Y 1, . . . , Y d ) : M −Ω▲ ▲
+→Rd. W e write Z := X −1 (0) and Σ :=
+Y −1(0) and we let F := ( X, Y ) : M −Ω▲ ▲
+→Rm.
+6.2.1. Intersection with a normal ﬁeld. By Theorem C, F is z-KROK . By integrating ﬁrst
+with respect to Y , using the independence of X and Y , we deduce the following identity from
+Proposition 6.1:
+(6.3) E
+∫
+Z
+α(X, p ) = sd
+2 E
+
+
+
+∑
+p∈Σ ∩Z
+α(X, p )
+
+
+= . . .
+Now, we apply Proposition
+6.1 with α(F, p ) := α(X, p ) depending only on the ﬁrst factor and
+Equation ( 6.3) becomes
+(6.4) · · · = sd
+2
+∫
+M
+δα
+F (p)dM (p).
+It remains only to show that sd
+2 δα
+F = δα
+X .
+===PAGE 30===
+30 LÉO MA THIS AND MICHELE STECCONI
+6.2.2. The constant doesn ’t matter. Once again, we don’t need to keep track of the constants
+as long as they depend only on k and m. Indeed, we can argue as in the proof of Lemma
+6.5
+and observe that if the identity
+(6.5) E
+∫
+Z
+α(X, p ) = c(m, k )
+∫
+M
+δα
+X (p)dM (p)
+holds under the hypotheses of Theorem
+6.2, then we can check the constant in the case when
+M = Sm, α = 1 and X = ( X 1 , . . . , X k ) is such that X i (p) = ⟨ γi, p ⟩ for a family of k i.i.d.
+standard Gaussian vectors γi ∼ N (0, /BD
+m+1 ). Such random ﬁeld is invariant under orthogonal
+transformations, therefore δ1
+X is a constant, hence we can compute it at p = e0 the ﬁrst
+vector of the canonical basis of Rm+1. Since, in this case, Z is almost surely a unit sphere of
+dimension d, we obtain the identity
+sd = c(m, k )smδ1
+X (e0 ) = c(m, k )smE
+{
+|J0
+(
+γ1 . . . γ k
+)
+|
+⏐
+⏐
+⏐γ0
+i = 0
+} 1
+(2π)
+k
+2
+,
+from which we deduce, using Lemma 6.6 below, that
+c(m, k )−1 = sm
+sd
+E {∥ ξ1 ∧ · · · ∧ ξk ∥} 1
+(2π)
+k
+2
+= 1
+where ξ1, . . . , ξ k ∼ N (0, /BD
+m ) are i.i.d.
+Lemma 6.6. Let ξ1 , . . . , ξ k ⊂
+⊂Rm be i.i.d. standard Gaussian vectors. W e have:
+E∥ ξ1 ∧ · · · ∧ ξk ∥ = m!bm(2π)
+k
+2 (m − k)!bm−k
+= (2 π)
+k
+2
+sm−k
+sm
+Proof. W e will prove the lemma using zonoid calculus, as discussed i n Section 3. First, by
+Example 3.7, we have that Eξi = (2 π)− 1
+2 Bm for all i = 1 , . . . , m . It follows then from
+Deﬁnition 3.9 that
+(6.6) E∥ ξ1 ∧ · · · ∧ ξk ∥ = (2 π)− k
+2 ℓ
+(
+(Bm)∧k
+)
+= . . . .
+Observe that Bm is a Grassmannian zonoid, hence, by using ﬁrst Lemma 3.27 and then
+Proposition 3.17, Equation ( 6.6) becomes
+· · · = (2 π)− k
+2
+1
+(m − k)!bm−k
+ℓ
+(
+(Bm)∧m)
+= (2 π)− k
+2
+1
+(m − k)!bm−k
+m!bm
+which gives the ﬁrst equality we wanted. The second follows f rom the identity d!bd = (2 π)d sd.
+□
+Remark 6.7. Proposition 3.17 implies that in the setting of Lemma 6.6 above we have
+E∥ ξ1 ∧ · · · ∧ ξk ∥ = (2 π)− k
+2 k!Vk (Bm).
+6.2.3. Computing the density. In virtue of the identities ( 6.3) and ( 6.4), to prove the identity
+(6.5), it is suﬃcient to show that
+δα
+F (p) = c(m, k )δα
+X (p),
+for some constant c(m, k ) depending only on m and k. (Since we already showed that the
+constant doesn’t matter, we will keep calling it with the sam e letter c(m, k ) even though its
+value changes from line to line.) Since X and Y are independent, we have that ρF (p)(0) =
+===PAGE 31===
+EXPECT A TION OF A RANDOM SUBMANIFOLD: THE ZONOID SECTION 31
+ρX (p)(0)ρY (p)(0) = c(m, k )ρX (p) (0). Moreover, observe that dpY and Y (p) are independent.
+Therefore
+(6.7)
+δα
+F (p) = E {α(X, p )Jp F |F (p) = 0 } ρF (p)(0)
+= c(m, k )E
+{
+α(X, p )∥ dp X 1 ∧ · · · ∧ dpX k ∧ dpY 1 ∧ · · · ∧ dpY d ∥
+⏐
+⏐
+⏐X (p) = 0
+}
+ρX (p)(0) = . . .
+Recall that taking coordinates with respect to an orthonorm al basis of T ∗
+p M , we have that
+dpY 1, . . . , d pY d become i.i.d. standard Gaussian vectors in Rm, so that, by integrating ﬁrst
+with respect to Y and using Lemma
+6.8 below, we obtain that Equation ( 6.7) becomes
+. . . = c(m, k )EX
+{
+α(X, p )EY
+{
+∥ dp X 1 ∧ · · · ∧ dpX k ∧ dpY 1 ∧ · · · ∧ dpY d ∥
+} ⏐
+⏐
+⏐X (p) = 0
+}
+ρX (p)(0)
+= c(m, k )E
+{
+α(X, p )∥ dp X 1 ∧ · · · ∧ dpX k ∥
+⏐
+⏐
+⏐X (p) = 0
+}
+ρX (p)(0) = δα
+X (p)
+which is what we wanted.
+Lemma 6.8. Let ξ1, . . . , ξ d ⊂
+⊂Rm be i.i.d. standard Gaussian vectors and let v1, . . . , v k ∈ Rm.
+Then there exists a constant c(m, k ) > 0 s.t.
+E∥ v1 ∧ · · · ∧ vk ∧ ξ1 ∧ · · · ∧ ξd∥ = c(m, k )∥ v1 ∧ · · · ∧ vk ∥
+Proof. Let e1 , . . . , e m be an orthonormal basis. W e can assume that v1, . . . , v k belong to the
+space generated by e1 , . . . , e k . Let us denote by π : Rm → Rm, the orthogonal projection onto
+the space spanned by ek+1 , . . . , e m . Then
+E∥ v1 ∧ · · · ∧ vk ∧ ξ1 ∧ · · · ∧ ξd∥ = E∥ v1 ∧ · · · ∧ vk ∧ π(ξ1) ∧ · · · ∧ π(ξd )∥
+= ∥ v1 ∧ · · · ∧ vk ∥ · E∥ π(ξ1 ) ∧ · · · ∧ π(ξd )∥ .
+This concludes the proof of the Lemma, because π(ξi ) are now independent standard Gaussian
+vectors in a space of dimension m − k. □
+7. Main results
+7.1. The density of expected volume. T aking α = 1 in Theorem
+6.2, we obtain the
+formula for the expected volume of a random submanifold Z = X −1 (0). In this case, abusing
+notation, we write
+δZ (p) := δX (p) := δ1
+X (p),
+where δ1
+X (p) is deﬁned by ( 6.2), with α ≡ 1.
+Theorem 7.1 (Expected volume) . Let k ≤ m ∈ N. Let (M, g ) be a Riemannian manifold of
+dimension m. Let X : M −Ω▲ ▲
+→Rk be a z-KROK random ﬁeld and deﬁne the random submanifold
+Z := X −1(0). Let A ⊂ M be a Borel subset. Then
+(7.1) δZ (p) = ℓ (ζX (p))
+and thus
+E {vold (Z ∩ A)} =
+∫
+A
+ℓ (ζX (p)) dM (p).
+Proof. By Theorem 6.2, we have that
+δZ (p) = E
+{
+∥ dpX 1 ∧ · · · ∧ dpX k ∥
+⏐
+⏐X (p) = 0
+}
+ρX (p)(0)
+is the density of the measure A ↦→E{vold(Z ∩ A)}. By deﬁnition of the length (Deﬁnition
+3.9)
+and of the zonoid section (Deﬁnition 5.1), this is precisely equal to ℓ (ζX (p)), which is what
+we wanted. □
+===PAGE 32===
+32 LÉO MA THIS AND MICHELE STECCONI
+Notice that, since JpX = ∥ dpX 1 ∧ · · · ∧ dpX k ∥ , ( 7.1) is the ﬁrst of the two identities in
+(1.4).
+Let us use the convention that vol n(∅) := 0 for all n ∈ Z and vol n(Z ) = + ∞ if Z ̸= ∅ and
+n < 0. Using the expression for independent intersection descr ibed in Theorem C we ﬁnd the
+following.
+Corollary 7.2. Let X1 ⊂
+⊂C 1(M, Rk1 ), . . . , X n ⊂
+⊂C 1(M, Rkn ) be independent z-KROK ﬁelds,
+write k := k1 + · · · + kn and let Zi := ( Xi )−1 (0), i = 1 , . . . , n . Then we have, for al l
+p ∈ M ,
+δZ1 ∩···∩Zn (p) = ℓ(ζX1 (p) ∧ . . . ∧ ζXn (p)).
+In other words, for al l U ⊂ M measurable we have
+(7.2) E volm−k (Z1 ∩ · · · ∩ Zn ∩ U ) =
+∫
+U
+ℓ(ζX1 (p) ∧ . . . ∧ ζXn (p))dM (p)
+In the case where ki = 1 for al l i = 1 , . . . , n and were n = m = dim M , we have
+(7.3) E# ( Z1 ∩ · · · ∩ Zm ∩ U ) = m!
+∫
+U
+MV(ζX1 (p), . . . , ζ Xm (p))dM (p),
+where MV denotes the mixed volume, see Subsection
+3.5. In the case in which ki = 1 for al l
+i = 1 , . . . , n and al l the ﬁelds are identical ly distributed, we have
+(7.4) E volm−n (Z1 ∩ · · · ∩ Zn ∩ U ) = n!
+∫
+U
+Vn(ζX1 (p))dM (p),
+where we recal l that Vn denotes the nth intrinsic volume deﬁned in Equation (3.7); if, in
+addition, n = m = dim M , then
+(7.5) E# ( Z1 ∩ · · · ∩ Zm ∩ U ) = m!
+∫
+U
+volm(ζX1 (p))dM (p).
+Proof. As we mentioned above, ( 7.2) follows by combining Theorem 7.1 with Theorem C. In
+the case where ki = 1 for all i = 1 , . . . , n , and where n = m = dim M , we have k = n, so
+that by Proposition 3.16 (7.2) specializes to ( 7.3). If all the ﬁelds are identically distributed
+and scalar: k1 = · · · = kn = 1, then their zonoid sections coincide and thus ( 7.2) becomes
+(7.4) by Proposition 3.17. Finally , if n = m we obtain ( 7.5) as a special case of either ( 7.3)
+or ( 7.4). □
+7.2. Alexandrov-F enchel and Brunn-Minkowsky inequalities for random subman-
+ifolds. Applying the inequalities (AF) and (BM) (Proposition 3.19 and 3.20) we obtain lower
+bounds for the densities.
+Theorem D (KRAF). Let Y1, . . . , Y m−2 , X 1 , X ′
+1 , X 2 , X ′
+2 ⊂
+⊂C 1(M, R) be independent z-KROK
+ﬁelds, such that X ′
+1 ∼ X1 and X ′
+2 ∼ X2 . Let Z := ( Y1)−1 (0) ∩ . . . ∩ (Ym−2 )−1(0), Zi :=
+(Xi )−1(0) and Z ′
+i := ( X ′
+i )−1 (0). Then we have for al l p ∈ M
+δZ1 ∩Z2 ∩Z(p) ≥
+√
+δZ1 ∩Z ′
+1 ∩Z(p) · δZ2 ∩Z ′
+2 ∩Z(p).
+Remark 7.3. Note that Theorem D is an inequality on the densities and not directly on the
+number of points of intersection. In fact, by Hölder’s inequ ality , we have that
+√
+E# ( Z1 ∩ Z ′
+1 ) · E# ( Z2 ∩ Z ′
+2 ) ≥
+∫
+M
+√
+δZ1 ∩Z ′
+1 ∩Z(p) · δZ2 ∩Z ′
+2 ∩Z(p).
+===PAGE 33===
+EXPECT A TION OF A RANDOM SUBMANIFOLD: THE ZONOID SECTION 33
+Theorem E (KRBM). Let X0 , X 1 ⊂
+⊂C 1(M, R) be z-KROK ﬁelds, let ǫ⊂
+⊂{0, 1} be a Bernoul li
+of parameter 0 ≤ t ≤ 1 independents of X0 , X 1 , i.e. ǫ = 0 with probability (1 − t)and 1 with
+probability t. Let Xt := (1 − ǫi)X0 + ǫX1 be z-KROK
+7. Final ly, let Z (i)
+1 , . . . , Z (i)
+m be i.i.d.
+copies of (Xi )−1 (0), i = 0 , 1, t . W e have for al l p ∈ M :
+δZ (t)
+1 ∩···∩Z (t)
+m
+(p) ≥
+(
+δZ (0)
+1 ∩···∩Z (0)
+m
+(p)
+)(1−t) (
+δZ (1)
+1 ∩···∩Z (1)
+m
+(p)
+)t
+.
+7.3. The expected current. Assume that M is oriented. Then a z-KROK ﬁeld X : M −Ω▲ ▲
+→Rk
+deﬁnes a random ( m − k)-current, by integration over the random (co-oriented and thus ori-
+ented, see Deﬁnition 7.4) submanifold Z = X −1(0):
+∫
+Z
+: Ω (m−k)
+c (M ) → R
+where recall that Ω (m−k)
+c (M ) is the space of smooth diﬀerential forms of degree m − k with
+compact support.
+Deﬁnition 7.4. The orientation of Z = X −1 (0) is deﬁned by declaring that if λ ∈ Λ m−k T ∗
+p M
+is such that λ ∧ dpX 1 ∧ · · · ∧ dpX k > 0, then λ|Z > 0.
+In this subsection, we will prove that the expectation of thi s random current is the current
+represented by the continuous k-form eX ∈ Γ(Λ k T ∗M ) ⊂ Ω m−k
+c (M )∗ , which is the nigiro (see
+Deﬁnition
+3.3) of the zonoid section:
+eX (p) = E
+{
+dpX 1 ∧ · · · ∧ dpX k ⏐
+⏐X (p) = 0
+}
+ρX (p)(0) = e(ζX ).
+Proposition 7.5. eX is a continuous k-form: eX ∈ Γ(Λ k T ∗M ).
+Proof. Given a zonoid ζ in a ﬁxed vector space V , its nigiro e(ζ ) can be expressed as
+e(ζ ) =
+m∑
+i=1
+hζ (vi) − hζ (−vi)
+2 vi ,
+where v1 , . . . , v m is a basis of V and v1 , . . . , v m is the dual basis. Indeed, one can check that
+this formula is true for segments and is linear and continuou s in hζ . Hence, e(ζ ) depends
+continuously on the support function hζ . Thus, the thesis follows from Proposition 5.2. □
+Theorem 7.6 (Expected current) . Let k ≤ m ∈ N. Let (M, g ) be an oriented Riemannian
+manifold of dimension m. Let X : M −Ω▲ ▲
+→Rk be a z-KROK random ﬁeld and consider the
+random submanifold Z := X −1 (0), oriented according to Deﬁnition 7.4. Let ω ∈ Ω (m−k)
+c (M ).
+Then
+E
+{ ∫
+Z
+ω|Z
+}
+=
+∫
+M
+ω ∧ eX .
+Proof. Let d = m − k. Let us deﬁne α : C1 (M, Rk ) × M → R as follows: if f (p) ̸= 0 or if p is
+a critical point of f , then α(f, p ) = 0; otherwise we set
+α(f, p ) := ⟨ ω(p), e 1 ∧ · · · ∧ ed ⟩ ,
+where e1, . . . , e d is a positive orthonormal basis of Tp(f −1(0)) = ker dpf . Let Ω M be the
+positive volume m-form of M , so that
+∫
+M hΩ M =
+∫
+M hdM , for any integrable function h : M →
+R. An equivalent expression deﬁning α is:
+(7.6) α(f, p )Jpf Ω M (p) = ω(p) ∧ dpf 1 ∧ · · · ∧ dpf k .
+7F or instance, this is true if the condition ( ∗) of Proposition 5.3 holds.
+===PAGE 34===
+34 LÉO MA THIS AND MICHELE STECCONI
+W e conclude by applying Theorem
+6.2 as follows.
+E
+{ ∫
+Z
+ω|Z
+}
+= E
+{ ∫
+Z
+α(X, p )dZ(p)
+}
+=
+∫
+M
+E
+{
+α(X, p )Jp X
+⏐
+⏐
+⏐X (p) = 0
+}
+ρX (p)(0)Ω M (p)
+=
+∫
+M
+E
+{
+ω ∧ dX 1 ∧ · · · ∧ dX k ⏐
+⏐X (p) = 0
+}
+ρX (p)(0)
+=
+∫
+M
+ω ∧ eX .
+□
+T ogether, Theorem
+7.1 and Theorem 7.6 form the statement of Theorem A, whose proof is
+thus now complete.
+7.4. What does the Zonoid section know? W e have seen two cases of the Alpha formula
+(Theorem
+6.2) where the density δα
+X was a function of the zonoid section ζX .
+W e can ask what are the conditions on the function α for this to be the case.
+Proposition 7.7. Let α : C 1(M, Rk ) × M → R be a measurable function that is given for
+every (f, p ) ∈ C 1(M, Rk ) × M by 0 if Jpϕ = 0 and else by:
+α(f, p ) = ( Jpf )−1T (dpf 1 ∧ · · · ∧ dpf k ) + ( Jpf )−1F (dpf 1 ∧ · · · ∧ dpf k )
+where T : Λ k T ∗M → R is linear on the ﬁbers and F : Λ k T ∗M → R is positively homogeneous
+on the ﬁbers. Then for every z-KROK ﬁeld X ⊂
+⊂ C 1(M, Rk ) and every p ∈ M , the density
+δα
+X (p) is a function of the zonoid ζX (p).
+Proof. Let X ⊂
+⊂C 1(M, Rk ) be z-KROK and let p ∈ M . By deﬁnition, see Equation (
+6.2), the
+density is given by
+δα
+X (p) = ρX (p)(0) E
+[
+T
+(
+dpX 1 ∧ · · · ∧ dpX k
+)
+|X (p) = 0
+]
++ ρX (p)(0) E
+[
+F
+(
+dpX 1 ∧ · · · ∧ dpX k
+)
+|X (p) = 0
+]
+.
+The ﬁrst summand gives
+ρX (p)(0)E
+[
+T (dpX 1 ∧ · · · ∧ dpX k )|X (p) = 0
+]
+= T
+(
+ρX (p)(0)E
+[
+dpX 1 ∧ · · · ∧ dpX k |X (p) = 0
+])
+= T (eX (p)).
+F or the second term, if we call Y := ρX (p)(0)(dp X 1 ∧ · · · ∧ dpX k |X (p) = 0) then we have
+tautologically
+ρX (p)(0)E
+[
+F (dpX 1 ∧ · · · ∧ dpX k )|X (p) = 0
+]
+= E [F (Y )]
+But since F is positively homogeneous, by Proposition 3.8, this does not depend on the random
+vector Y but this is a function of the zonoid EY = ζX (p) which is the centered version of
+ζX (p) (see Deﬁnition 3.3) and this concludes the proof. □
+Remark 7.8. In particular, the above proof shows that if F ≡ 0, then δα = T (e(ζX )), while if
+T ≡ 0, then δα depends on ζX (p) only up to translations, i.e., on ζX (p) (see Deﬁnition 3.3).
+In the case of the density of expected volume ( Theorem 7.1) we have that T ≡ 0 and
+F = ∥ · ∥ is the norm (given by the Riemannian structure).
+In the case of the expected current (Theorem 7.6) we see from Equation ( 7.6) that α is given
+pointwise by a linear function evaluated on ( Jpf )−1(dpf 1 ∧ · · · ∧ dpf k ). Since Jpf = ∥ dpf 1 ∧
+===PAGE 35===
+EXPECT A TION OF A RANDOM SUBMANIFOLD: THE ZONOID SECTION 35
+· · · ∧ dpf k∥ , the latter is a unit simple vector. Let us consider the bundl e G+ (k, T ∗ M ) → M
+whose ﬁber over p ∈ M is the Grassmannian of oriented k-dimensional vector subspaces of
+T ∗
+p M . The set of unit simple vector in Λ k T ∗M is identiﬁed with G+(k, T ∗ M ) via the Plücker
+embedding:
+Π : G+ (k, T ∗
+p M ) ∼− →
+{
+v1 ∧ · · · ∧ vk ∈ Λ k T ∗
+p M | ∥ v1 ∧ · · · ∧ vk ∥ = 1
+}
+,
+(V, [v1 ∧ · · · ∧ vk ]) ↦→ v1 ∧ · · · ∧ vk
+∥ v1 ∧ · · · ∧ vk ∥
+where [ v1 ∧ · · · ∧ vk ] denotes the orientation of V induced by the basis v1 ∧ · · · ∧ vk . W e recall
+that, by Lemma 3.23.(iii), we have that a centered Grassmannian zonoid K in Λ k T ∗
+p M is
+associated, via a one to one correspondence, with a positive measure µK on G(k, T p M ), given
+by ( 3.3).
+Let us call linear those functions θT : G+ (k, T ∗ M ) → R such that if v1 , . . . , v k is an
+orthonormal basis of V ⊂ T ∗
+p M then
+θT (V, [v1 ∧ · · · ∧ vk ]) = T (v1 ∧ · · · ∧ vk )
+for some linear function T : Λ k T ∗M → R. Then, we can rewrite Proposition 7.7 in the
+following way .
+Proposition 7.9. Let θT : G+ (k, T ∗ M ) → R be a linear function and let F : G(k, T M ) → R
+be measurable. Then for every z-KROK random ﬁeld X : M → Rk , we have
+E
+{ ∫
+Z
+θT
+(
+NpZ, [dp X 1 , . . . , dpX k ]
+)
++ F (NpZ ) dZ
+}
+=
+∫
+M
+(
+T (e(ζX )) + δF
+)
+dM,
+where δF : M → R is a function whose value at any p ∈ M depends only on F and on
+K := ζX (p)
+, and is given by
+(7.7) δF (p) =
+∫
+G(k,T p M )
+F dµK .
+Proof. The only thing that does not directly derive from Propositio n 7.7 is the formula ( 7.7)
+for δF . By Theorem 6.2, δF is given by
+δF (p) = ρX (p)(0) E
+[
+F
+(
+dpX 1 ∧ · · · ∧ dpX k
+)
+|X (p) = 0
+]
+,
+where we still denote by F the even and homogeneous extension to the cone of simple vect ors
+in Λ k T M . ( 7.7) now follows from ( 3.8).
+□
+7.4.1. The zonoid section as a varifold. Let Γ( Z0(Λ k T ∗M )) denote the subspace of the space
+of zonoid sections Γ( Z (Λ k T ∗M )), as deﬁned in Subsection 3.7, consisting of centered ones.
+F or instance, the centered zonoid section ζX of a z-KROK ﬁeld X ⊂⊂C1(M, Rk ) is an element
+of Γ( Z0(Λ k T ∗M )).
+Let ζ ∈ Γ( Z0(Λ k T ∗ M )). F ollowing the discussion preceding Proposition 7.9, for every
+p ∈ M , the centered zonoid ζ (p) has an associated measure µζ (p) on the Grassmannian
+G(k, T ∗
+p M ), which we identify with G(m − k, T p M ). Recall that hK : Λ k TpM → R denotes the
+support function of the zonoid K ⊂ Λ k T ∗
+p M , in particular, h[0,v 1 ∧···∧vk ](x) = |⟨ x, v 1 ∧ · · · ∧ vk ⟩| ,
+===PAGE 36===
+36 LÉO MA THIS AND MICHELE STECCONI
+for v1, . . . , v n ∈ TpM and x ∈ Λ k TpM . Because of Lemma
+3.23.(iii), the measure µζ (p) is
+deﬁned as the unique measure on G(m − k, T pM ) such that:
+hζ (p)(x) =
+∫
+G(m−k,T p M )
+h[0,v 1 ∧···∧vk ](x)dµζ (p)(V )
+=
+∫
+G(m−k,T p M )
+∥ vk+1 ∧ · · · ∧ vm ∧ x∥ dµζ (p)(V ), for all x ∈ Λ k TpM,
+where for any V , we have chosen an orthonormal basis v1, . . . , v m of TpM such that v1 , . . . , v k
+is a basis of V ⊥. Let d = m − k. W e can put together such family of measures, to deﬁne
+a d-varifold on M , that is, a positive measure on the total space of the Grassma nn bundle
+G(d, T M ), see [ All72].
+Deﬁnition 7.10. Let ζ ∈ Γ( Z0 (Λ k T ∗M )). and let d = m − k. W e deﬁne the d-varifold Vζ as
+the positive measure on G(d, T M ) such that
+(7.8) Vζ (A) :=
+∫
+M
+µζ (p) (A ∩ G(d, T p M )) dM (p).
+Notice that the underlying measure on M , usually denoted ∥ Vζ ∥ in varifold theory (see
+[All72]), is absolutely continuous with density ℓ(ζ ), see Proposition 3.12. and that, since ζ is
+continuous, Vζ is always a Radon measure.
+Lemma 7.11. The function ζ ↦→Vζ , deﬁned for al l ζ ∈ Γ( Z0(Λ k T ∗M )), is injective.
+Proof. (7.8) determines µζ (p), and thus ζ (p), for almost every p ∈ M ; by the continuity of the
+latter, this determines ζ . □
+There exists another natural way of constructing a d-varifold. Let Z ⊂ M be C1 submanifold
+of dimension d, then T Z ⊂ G(d, T M ) is a subset of the Grassmann bundle 8
+Deﬁnition 7.12. Let Let Z ⊂ M be C1 submanifold of dimension d. W e deﬁne the d-varifold
+VZ as the positive measure on G(d, T M ), supported on T Z, such that
+VZ (A) :=
+∫
+M
+1A(TpZ )dM (p).
+The reason why we talk about varifolds is that they are the pro per language to understand
+Theorem E and also the title of the paper. Indeed, we have the following theorem.
+Theorem F. Let X ⊂
+⊂C1 (M, Rk ) be a z-KROK random ﬁeld, and let d = m − k be the dimen-
+sion of the random submanifold Z := X −1 (0). Then
+EVZ = Vζ X
+Proof. Let F : G(d, T M ) ∼
+= G(k, T M ) → R be a bounded continuous function. Then Propo-
+sition
+7.9 yields the thesis as follows:
+E {VZ (F )} = E
+{ ∫
+M
+F (TpZ )dM (p)
+}
+=
+∫
+M
+δF (p)dM (p)
+=
+∫
+M
+∫
+G(d,T p M )
+F dµζ (p)dM (p) = Vζ (F )
+□
+8If Z is of class C2 , then T Z ⊂ G(d, T M ) is a C1 submanifold of dimension d.
+===PAGE 37===
+EXPECT A TION OF A RANDOM SUBMANIFOLD: THE ZONOID SECTION 37
+7.4.2. The zonoid section does not know the random ﬁeld. The previous observations, com-
+bined with Proposition 7.9, yields that the zonoid section depends only on the law of the zero
+set X −1(0). In more technical terms, we have the following.
+Proposition 7.13. Let X1, X 2 ⊂
+⊂C1 (M, Rk ) be z-KROK random ﬁelds and let Zi = X −1
+i (0),
+for i = 1 , 2. Assume that
+P {Z1 ∈ W } = P {Z2 ∈ W }
+for any family W of submanifolds of M such that the set
+{
+f ∈ Ω : f −1(0) ∈ W
+}
+is Borel in
+C1(M, Rk ), where Ω ⊂ C 1 (M, Rk ) is the subset of functions for which 0 is a regular value
+9.
+Then ζX1 = ζX2 .
+Proof. Since X1 and X2 satisfy z-KROK -2, we consider them as random elements of Ω. F or
+a family W of submanifolds of M , we write AW :=
+{
+f ∈ Ω : f −1(0) ∈ W
+}
+⊂ Ω. Let A be the
+σ-algebra on Ω consisting of all Borel subsets of the form AW . By deﬁnition, A is contained
+in the Borel σ-algebra of Ω and a Borel function is measurable for A if and only if it depends
+only on the zero set. In particular, for any F : G(k, T M ) → R measurable, the function
+IF : f ↦→
+∫
+f −1 (0) F is measurable with respect to A.
+Let us now consider the probability measure P1, respectively P2, on the measurable space
+(Ω , A) obtained by restricting the laws of X1 , respectively X2 , to the σ-algebra A, respectively .
+By hypothesis we have that P1 = P2. Therefore
+(7.9) E {IF (X1 )} = E1 {IF } = E2 {IF } = E {IF (X2 )} .
+where Ei denotes the integral with respect to the measure Pi, for i = 1 , 2. Proposition 7.9
+implies that if ( 7.9) holds for every F, then µX1 = µX2 and hence ζX1 (p) = ζX2 (p), which is
+what we wanted.
+□
+The nigiro e(ζX ) of the zonoid section does not depend only on the law of the ra ndom
+submanifold Z = X −1(0), but also on the orientation of its normal bundle N Z induced by
+the isomorphism given by dpX : TpN → Rk , for all p ∈ M .
+A pair ( Z, o ), where Z is a submanifold (of M ) and o is an orientation of N Z is called a
+cooriented submanifold (of M ). By considering also the case F = 0 in Proposition 7.9 and
+reasoning as in the proof of Proposition 7.13 above, we get the following.
+Proposition 7.14. Let X1, X 2 ⊂
+⊂C1 (M, Rk ) be z-KROK random ﬁelds and let Zi = X −1
+i (0),
+for i = 1 , 2. Let us denote by oXi the orientation of N Zi induced by dXi , for i = 1 , 2. Assume
+that
+P {(Z1 , o X1 ) ∈ W } = P {(Z2 , o X2 ) ∈ W }
+for any family W of cooriented submanifolds of M such that the set
+{
+f ∈ Ω : ( f −1(0), o f ) ∈ W
+}
+is Borel in C1 (M, Rk ). Then ζX1 = ζX2 .
+8. Vector bundles
+The results of the previous section can be extended to the set ting of random sections of
+vector bundles.
+Deﬁnition 8.1. Let π : E → M be a smooth vector bundles of rank k and let X ⊂
+⊂C1 (M |E) be
+a random section. W e say that X is locally z-KROK if for every open set U ⊂ M on which
+there is a trivialization E|U ∼
+= U × Rk , the local random ﬁeld X |U ⊂
+⊂C1 (U, Rk ) is z-KROK.
+9If M is compact, Ω is open. In general, it can be expressed as a coun table intersection of open and dense
+sets, thus it is always a Borel set, see [ Hir94].
+===PAGE 38===
+38 LÉO MA THIS AND MICHELE STECCONI
+W e denote the zero section of the vector bundle E → M by 0 M ⊂ E. By applying
+Theorem 6.2 locally we get the following.
+Theorem 8.2 (Alpha F ormula for vector bundles) . Let k ≤ m ∈ N. Let (M, g ) be a Rie-
+mannian manifold of dimension m. Let E → M be a C1 real vector bundle of rank k, endowed
+with a metric. Let ∇ be any connection on E. Let X : M −Ω▲ ▲
+→E be a local ly z-KROK random
+section and deﬁne the random submanifold Z := X −1 (0M ). Let α : C1(M |E) × M → R be a
+Borel measurable function. Then
+E
+{ ∫
+Z
+α(X, p )dZ(p)
+}
+=
+∫
+M
+δα
+X (p)dM (p).
+Where
+δα
+X (p) = E
+{
+α(X, p )
+
+
+
+
+(∇X )∧k
+p
+k!
+
+
+
+
+
+⏐
+⏐
+⏐X (p) = 0
+}
+ρX (p)(0),
+Remark 8.3. The value of ( ∇X )p at a point p such that X (p) = 0 doesn’t depend on the choice
+of the connection (see also Lemma
+4.5). It is a linear map ( ∇X )p : TpM → Ep between two
+Euclidean spaces, thus it has a well deﬁned Jacobian determi nant J (∇X )p =: JpX , which we
+wrote in a more fancy way , using the language of double forms, for which we refer to [ A T07].
+This language deﬁnes the linear map ( ∇X )∧k
+p : Λ k TpM → Λ k Ep =: det Ep, such that
+v1 ∧ · · · ∧ vk ↦→k!∇Xp(v1 ) ∧ · · · ∧ ∇ Xp(vk ),
+where the codomain can be identiﬁed as Λ k Ep = e1 ∧ · · · ∧ ek R, for an orthonormal basis
+e1, . . . , e k of Ep. W e interpret ( ∇X )∧k
+p as an element of Λ k T ∗
+p M ⊗ det E. Thus, choosing
+v1, . . . , v k to be a orthonormal basis of (ker( ∇X )p )⊥ we have the equality:
+(8.1)
+
+
+
+
+
+(∇X )∧k
+p
+k!
+
+
+
+
+ =
+⏐
+⏐
+⏐
+⏐det
+(⣨
+(∇X )p (vi), e j
+⟩)
+1≤i,j ≤k
+⏐
+⏐
+⏐
+⏐= JpX.
+Remark 8.4. The function ρX (p) : Ep → [0, +∞) is the density of [ X (p)] with respect to the
+Euclidean metric on the ﬁber Ep. This term depends on the choice of the metric as well as
+the Jacobian of X (see (
+8.1)), but the product of the two does not, so that δα
+X is independent
+on the choice of a metric on E.
+Deﬁnition 5.1 can be extended to deﬁne the zonoid section in this setting.
+Deﬁnition 8.5. Let k ≤ m ∈ N. Let (M, g ) be a Riemannian manifold of dimension m.
+Let E → M be a C1 real vector bundle of rank k, endowed with a metric. Let X ⊂
+⊂C1 (M |E)
+be local ly z-KRoK. The associated zonoid section ζX ∈ Γ( Z (Λ k T ∗M ⊗ det E)) is deﬁned for
+every p ∈ M by
+ζX (p) := E
+{[
+0, (∇X )∧k
+pk!
+] ⏐
+⏐
+⏐X (p) = 0
+}
+ρX (p)(0).
+W e recall that an orientation of E corresponds to a trivialization of det E. In general, the
+support function of ζX is a continuous function hζ X : Λ k T M ⊗ det E∗ → R and the nigiro
+eX = e(ζX ) is a continuous section of Λ k T ∗M ⊗ det E. Moreover, we compute the length
+ℓ(ζX ) and the other intrinsic volumes of ζX in terms of the metric on Λ k T ∗M ⊗ det E induced
+by the Riemannian metric and the metric on E, hence they deﬁne continuous functions on
+M .
+By applying locally the results of Section
+7 we extend them to the setting of vector bun-
+dles. In particular, Proposition 5.2, Theorem B, Theorem C, Theorem 7.1, Proposition 7.5,
+Theorem 7.6 hold with the obvious modiﬁcations of the statements.
+===PAGE 39===
+EXPECT A TION OF A RANDOM SUBMANIFOLD: THE ZONOID SECTION 39
+Theorem 8.6. Let k ≤ m ∈ N. Let (M, g ) be a Riemannian manifold of dimension m. Let
+E → M be a C1 real vector bundle of rank k, endowed with a metric h. Let X : M −Ω▲ ▲
+→E be a
+local ly z-KROK random section and deﬁne the random submanifold Z := X −1 (0M ).
+(1) (Pull-back property) Let ϕ : S → M be a C1 map such that ϕ −⋔ Z almost surely. Then
+X ◦ ϕ is a local ly z-KROK random section of the pul l-back bundle ϕ∗ E → S and
+ζX ◦ϕ (p) = ( dp ϕ∗ ⊗ iddet E )ζX (p).
+(2) If X1 , X 2 are independent local ly z-KROK random sections of two vector bundles
+E1 , E 2 over M , then Z1 ∩ Z2 is the zero set of X1 ⊕ X2 : M −Ω▲ ▲
+→E1 ⊕ E2 , there is a
+canonical identiﬁcation det(E1 ⊕ E2) = det E1 ⊗ det E2 and
+ζX1 ⊕X2 = ζX1 ∧ ζX2 ,
+where this wedge operation is meant as a bilinear map Λ k1 T ∗M ⊗ det E1 × Λ k2 T ∗M ⊗
+det E2 → Λ k1 +k2 T ∗M ⊗ det E1 ⊗ det E2.
+(3) F or any Borel A ⊂ M Borel set, we have
+E{volm−k (Z ∩ A)} =
+∫
+A
+ℓ(ζX )dM
+.
+(4) If E and M are oriented, then we identify det E = R and Z is oriented according to
+Deﬁnition 7.4, then we have the equality of currents:
+E
+∫
+Z
+=
+∫
+M
+∧eX ∈ Ω (m−k)
+c (M )∗ .
+Theorem 8.7. Under the hypotheses of Theorem 8.6 and assuming that E and M are ori-
+ented, if moreover eX is smooth, then it is closed and the class [eX ] ∈ H k
+DR (M ) is the (De
+Rham) Euler class of the vector bundle E.
+Proof. Observe that d
+∫
+Z = 0 in the sense of currents, that is,
+∫
+Z ω = 0 for every ω closed. By
+linearity , the same holds for the current E
+∫
+Z . If eX is smooth, point (4) above implies that
+then deX = 0. Let η ∈ Ω k (M ) be a De Rham representative of the Euler class of E. It is
+proved in [ BT95, Chapter 12] that if ω is a closed form, then
+∫
+Z ω|Z =
+∫
+M ω ∧ η holds for all
+X −⋔ 0M . By taking the expectation on both sides and using point (4) w e obtain the identity:
+Q([ω], [η]) =
+∫
+M
+ω ∧ η =
+∫
+M
+ω ∧ eX = Q([ω], [eX ]), ∀[ω] ∈ H (m−k)
+DR (M )
+where Q denotes the (De Rham) intersection form of M . Since the latter is nondegenerate
+by Poincaré duality (see [ BT95, Chapter 3]) it follows that [ η] = [ eX ].
+□
+The latter statement can be expressed in a more general form u sing the language of twisted
+forms. Given a real line bundle L → M , a i-form with values in L is a section of Λ iT ∗ M ⊗L →
+M and the space of such objects is denoted as Ω i(M, L ). When L is the orientation bundle
+of the manifold, that we will denote as LM , the elements of Ω m(M, L M ) are called densities
+and there is a canonical integration operator
+∫
+M : Ω m
+c (M, L M ) → R, see [
+BT95, Chapter 7]
+or [ Ste22, Appendix A]. Given e ∈ Ω k (M, det E) and ω ∈ Ω (m−k)(M, L M ⊗ det E∗), their
+product ω ∧ e can be canonically identiﬁed as a density , since LM ⊗ det E∗ ⊗ det E ∼
+= LM and
+therefore the number
+∫
+M ω ∧ e is well deﬁned, regardless of orientability .
+On the other hand, once the vector bundle E is endowed with a metric, if X −⋔ 0M then
+the orientation line bundle LZ of the submanifold Z = X −1 (0M ) is isomorphic to LZ ∼
+=
+LM ⊗ det E|Z (the isomorphism depends on the euclidean structure of det E). Therefore,
+===PAGE 40===
+40 LÉO MA THIS AND MICHELE STECCONI
+given ω ∈ Ω (m−k)(M, L M ⊗ det E∗ ), its restriction ω|Z can be seen as a density on Z and thus
+the integral
+∫
+Z ω|Z is well deﬁned.
+Corollary 8.8. Let k ≤ m ∈ N. Let M be a smooth manifold of dimension m. Let E → M
+be a smooth real vector bundle of rank k, endowed with a metric. Let X : M −Ω
+▲ ▲
+→E be a
+local ly z-KROK random section and deﬁne the random submanifold Z := X −1 (0M ). Let
+ω ∈ Ω (m−k)
+c (M, L M ⊗ det E∗ ). Then
+E
+{ ∫
+Z
+ω|Z
+}
+=
+∫
+M
+ω ∧ eX .
+Remark 8.9. The language of twisted forms allows to deﬁne a twisted versi on of De Rham
+cohomology , see [ BT95]. In this sense, it is easy to see that again we have that deX = 0 and
+[eX ] ∈ H k
+dR(M, det E) is the Euler class of the vector bundle E.
+9. Crofton formula in Finsler manifolds
+A Finsler structure on a manifold M is the choice of a norm Fp on each tangent space TpM
+that depends continuously on the point p ∈ M . This gives a well deﬁned notion of length of
+curves. Indeed, given γ : [0 , 1] → M a smooth curve, one deﬁnes
+(9.1) ℓF (γ) :=
+∫ 1
+0
+Fγ (t) ( ˙γ(t))dt.
+The choice of a full dimensional convex body in each cotangen t space induces a norm in
+the tangent space. Indeed, if ζ (p) ⊂ T ∗
+p M is a symmetric convex body containing the origin
+in its interior, then the support function hζ (p) : TpM → R deﬁnes a norm. In our case, the
+(centered) zonoid section of a z-KROK scalar ﬁeld is not always full dimensional and deﬁnes
+only a semi norm.
+Deﬁnition 9.1. W e cal l a semi Finsler structure on M , the choice of a semi norm Fp :
+TpM → R for each p ∈ M depending continuously on p. Equivalently, this is the choice of
+a continuous section p ↦→ ζ (p) ⊂ T ∗
+p M of central ly symmetric convex bodies containing the
+origin.
+Remark 9.2. A centrally symmetric convex body ζ (p) ⊂ T ∗
+p M is contained in a hyperplane
+v⊥ with v ∈ TpM if and only if hζ (p)(v) = 0. F or the semi Finsler structure, it means that
+traveling from p along the direction v is free and curves that pass at p tangent to v have
+locally length zero.
+The zonoid section associated to a z-KROK scalar ﬁeld (see Deﬁnition
+5.1) provides then
+a semi Finsler structure.
+Deﬁnition 9.3. Let X ⊂
+⊂C 1(M, R) be a z-KROK ﬁeld. W e denote by F X the semi Finsler
+structure induced by ζX
+(·), where recal l that ζX (·) is the centered zonoid of ζX (·), i.e., for al l
+p ∈ M and al l v ∈ TpM
+(9.2) F X
+p (v) := ρX (p)(0)
+2 E
+{
+|dpX (v)|
+⏐
+⏐
+⏐X (p) = 0
+}
+.
+Our previous results interpret in this context as follows.
+Proposition 9.4 (Crofton formula for curves) . Let X ⊂⊂C 1(M, R) be z-KROK and let Z :=
+X −1(0). Let γ : [0 , 1] → M be a smooth curve such that γ −⋔ Z almost surely. Then
+(9.3) E#(γ ∩ Z ) = 2 ℓF X
+(γ).
+===PAGE 41===
+EXPECT A TION OF A RANDOM SUBMANIFOLD: THE ZONOID SECTION 41
+Proof. Consider the random ﬁeld X ◦ γ : [0 , 1] → R and apply the pull-back property Theo-
+rem B. By Equation ( 5.1), we have
+hζ X ◦γ (t)(∂t) = hζ X (γ (t)) ( ˙γ(t))
+Since ζX ◦γ (t) lives in a space of dimension 1 (formally the tangent to [0 , 1]), its length is given
+by
+ℓ(ζX ◦γ (t)) = hζ X ◦γ (t)(∂t) + hζ X ◦γ (t)(−∂t)
+= hζ X (γ (t)) ( ˙γ(t)) + hζ X (γ (t)) (− ˙γ(t))
+= 2 hζ X (γ (t)) ( ˙γ(t)) = 2 F X ( ˙γ(t)).
+Applying Theorem 7.1, we obtain
+E#(X ◦ γ)−1 (0) =
+∫ 1
+0
+ℓ (ζX ◦γ (t)) d t = 2
+∫ 1
+0
+F X ( ˙γ(t)) d t
+W e recognize on the right 2 ℓF X
+(γ). T o conclude, note that ( X ◦ γ)−1 (0) = γ−1(γ ∩ Z ) and
+thus #( X ◦ γ)−1 (0) = #( γ ∩ Z ). □
+F ormulas of the type of Equation ( 9.3) are called Crofton formula from the original Crofton
+formula with curves on the sphere and random hyperplanes.
+Constructions of Finsler structures that admit a Crofton fo rmula are known for random
+hyperplanes in projective space, see [ PF08, Ber07, Sch01]. Moreover, a more general result
+very similar to Proposition 9.4 can be found in [ APB10, Theorem A], although the z-KROK
+hypothesis is signiﬁcantly more general and the constructi on of the metric F X explicit with
+Equation ( 9.2).
+Remark 9.5. Note that the (semi) Finsler structure satisfying Equation (9.3) is unique. Indeed ,
+if v ∈ TpM is such that there exists a curve γ : [0 , 1] → M almost surely transversal to Z ,
+such that γ(0) = p and ˙γ(0) = v, then, by Equation ( 9.1), we have 1
+ε ℓF X
+(γ|[0,ε ]) → F X (v) as
+ε → 0. Moreover, by Lemma 9.6 below, almost all ( p, v ) ∈ T M admit such a curve.
+Lemma 9.6. Let X ⊂⊂C1(M, R) be z-KROK and Z = X −1 (0). Then for almost every (p, v ) ∈
+T M we have that P{p ∈ Z, d p X (v) = 0 } = 0 .
+Proof. In fact, we are only going to use the assumption that 0 is a regu lar value of X almost
+surely . Let us consider the set:
+A :=
+{
+((p, v ), f ) ∈ T M × C 1 (M, R) : f (p) = 0 , d p f (v) = 0
+}
+.
+W e need to show that P{((p, v ), X ) ∈ A} = 0 for almost every ( p, v ) ∈ T M . By T onelli’s
+theorem, since A is measurable, this is equivalent to show that A has measure zero and this can
+be proven by sectioning in the opposite way (i.e., exchangin g the order of integration). Indeed,
+for each f ∈ C 1 (M, R) such that f −⋔ {0}, we have that Af := {(p, v ) ∈ T M | ((p, v ), X ) ∈ A}
+corresponds exactly to T (f −1(0)), hence Af has measure zero for [ X ]-almost every f , which
+by T onelli implies that A has measure zero. □
+Unlike for the length, there are several deﬁnitions of volum e in Finsler manifolds. One way
+to deﬁne k-dimensional volumes of submanifolds is to deﬁne a k-density , that is , a nonnegative
+homogeneous function ϕk on the simple vectors of Λ k T M . The k-densities satisfy a pull-back
+property and thus, given an embedded submanifold ι :֒→ M , ι∗ ϕk deﬁnes a density (in the
+classical sense) and can be integrated. The k-volume of S is then deﬁned to be
+volϕ k (S) :=
+∫
+S
+ι∗ϕk .
+===PAGE 42===
+42 LÉO MA THIS AND MICHELE STECCONI
+See [
+APT04] for the possible choices of k-densities and more details. One of the most com-
+mon choices is the Holmes-Thompson density . T o deﬁne it, it is convenient for us to ﬁx a
+Riemannian metric on our manifold M .
+Deﬁnition 9.7. Let F be a semi Finsler structure on M and let ζ (p) ⊂ T ∗
+p M be the convex
+body such that Fp = hζ (p). The kth Holmes-Thompson density ϕH T
+k is given for al l p ∈ M ,
+and al l simple vectors v = v1 ∧ · · · ∧ vk ∈ Λ k TpM
+ϕH T
+k (v1 ∧ · · · ∧ vk ) := ∥ v1 ∧ · · · ∧ vk ∥
+ωk
+volk (πv (ζ (p)))
+where ∥ · ∥ is the norm on Λ k TpM induced by the Riemannian structure, πv is the orthog-
+onal projection onto Span(v1, . . . , v k ) (identifying the space and its dual) and volk is the
+k-dimensional volume in the Riemannian structure in TpM .
+The reader can refer to [ APT04, p.19]. One can also show that this deﬁnition doesn’t
+depend on the choice of the Riemannian metric, however, in ou r case, this becomes clear with
+the next lemma.
+Lemma 9.8. Let F be a semi Finsler structure on M such that for each p ∈ M , there is a
+zonoid ζ (p) ∈ Z0(T ∗
+p M ) such that Fp = hζ (p). Then, the Holmes–Thompson density is given
+by
+ϕH T
+k = 2
+k!bk
+hζ (p)∧k .
+Proof. This is a consequence of the deﬁnition and Lemma 3.18. □
+Now with a proof very similar to the proof of Proposition 9.4 we obtain a Crofton formula
+for higher dimensional volumes.
+Theorem 9.9 (Crofton formula) . Let 1 ≤ k ≤ m, let X1 , . . . , X k ⊂
+⊂C 1(M, R) be i.i.d. z-KROK
+ﬁelds and let Z (k) := ( X1 )−1 (0) ∩ · · · ∩ (Xk )−1 (0). Let ι :֒→ M be an embedded submanifold
+of dimension k such that S −⋔ Z (k) almost surely, then we have
+E#(S ∩ Z (k)) = k!bk volF X1
+k (S)
+where volF X1
+k denotes the Holmes–Thompson volume for the semi Finsler str ucture deﬁned by
+Equation (
+9.2).
+Proof. The proof is almost identical to the proof of Proposition 9.4 but let us repeat it, if
+only to compute the constant. Let X (k) := ( X1 , . . . , X k )⊂
+⊂C 1(M, Rk ) and consider X (k) ◦
+ι⊂
+⊂C 1(S, Rk ). Since S is almost surely transversal to Z (k) = ( X (k) )−1(0), by the pull-back
+property (Theorem
+B) it is z-KROK and we have for all q ∈ S
+ζX (k) ◦ι (q) = d q ι∗ζX (k) (ι(q)) = d q ι∗
+(
+(ζX1 (ι(q)))∧k
+)
+= (d q ι∗ ζX1 (ι(q)))∧k .
+where the second equality holds because X (k) := ( X1 , . . . , X k ) and X1, . . . , X k are i.i.d. and
+the third equality is by deﬁnition of the linear maps induced in the exterior algebra. W e ﬁx
+a Riemannian structure on S such that ι is a Riemannian embedding and we let ωq ∈ Λ k T q S
+be the choice of a volume form (if S is not orientable we can work locally). Now we note that
+===PAGE 43===
+EXPECT A TION OF A RANDOM SUBMANIFOLD: THE ZONOID SECTION 43
+ζX (k) ◦ι (q) lives in the one dimensional space Λ k Tq S thus its length is given by:
+ℓ (ζX (k) ◦ι (q)) = hζ X (k) ◦ι (q)(ωq ) + hζ X (k) ◦ι (q)(−ωq )
+= hζ X (k) (ι (q)) (dq ι(ωq )) + hζ X (k) (ι (q)) (dq ι(−ωq ))
+= 2 hζ X (k) (ι (q)) (dq ι(ωq ))
+= 2 hζ X1 (ι (q))∧k (dq ι(ωq )) = k!κk ϕH T
+k (dq ι(ωq )).
+Where here ϕH T
+k denotes the Holmes Thompson density for the semi Finsler str ucture de-
+ﬁned by ζX1
+. T o conclude, we note that #( X (k) ◦ ι)−1(0) = #( S ∩ Z (k)) and thus applying
+Corollary 7.2 to the z-KROK ﬁeld ( X (k) ◦ ι) we get
+E#(S ∩ X (k)) =
+∫
+S
+ℓ
+(
+ζf (k) ◦ι (q)
+)
+dS(q) = k!κk
+∫
+S
+ϕH T
+k (dq ι(ωq )) d S(q)
+which is what we wanted. □
+If we consider the submanifold S in Theorem
+9.9 to be again random, given by z-KROK
+ﬁelds, we obtain the following funny formula.
+Corollary 9.10. Let X1 , . . . , X k , Y 1 , . . . , Y m−k ⊂
+⊂C 1(M, R) be independent z-KROK ﬁelds with
+X1, . . . , X k , respectively Y1, . . . , Y m−k , identical ly distributed. Consider Z (k)
+X := ( X1 )−1(0) ∩
+· · · ∩ (Xk )−1 (0) and Z (m−k)
+Y := ( Y1)−1 (0) ∩ · · · ∩ (Ym−k )−1 (0). Then we have
+k!bk E
+[
+volF X
+k
+(
+Z (m−k)
+Y
+)]
+= ( m − k)!bm−k E
+[
+volF Y
+m−k
+(
+Z (k)
+X
+)]
+where volF X
+k , respectively volF Y
+m−k , denotes the Holmes-Thompson volume for the semi Finsler
+structure deﬁned by ζX1
+, respectively by ζY1 .
+Proof. Applying the previous result Theorem 9.9 successively to X1 , . . . , X k , ﬁxing Z (m−k)
+Y
+and to Y1 , . . . , Y m−k ﬁxing Z (k)
+X , we get, using the independence assumption, that both sides
+are equal to E#(Z (k)
+X ∩ Z (m−k)
+Y ). □
+10. Examples
+10.1. Abundance of z-KROK ﬁelds. The following result shows that z-KROK random
+ﬁelds are dense in the family of smooth random ﬁelds with integrable C1 norm.
+Theorem 10.1. Let Y ⊂
+⊂Cq (M, Rk ) be a random ﬁeld, with q ≥ 1 + max {m − k, 0}
+10, such
+that E{JpY } is ﬁnite and continuous with respect to p ∈ M . Let λ⊂
+⊂Rk be an independent
+random vector with a continuous nowhere vanishing bounded d ensity ρλ . Then X := Y − λ is
+z-KROK.
+Proof. Let us show the validity of the z-KROK hypotheses one by one.
+(1) Clearly X ⊂
+⊂C1 .
+(2) Observe that 0 is a critical value of Y − x if and only if x is a critical value of Y.
+By Sard’s theorem, the set of such points has Lebesgue measur e zero and since the law of λ
+is absolutely continuous with respect to Lebesgue, we obtai n z-KROK -
+2 by integrating ﬁrst
+with respect to λ then with respect to Y .
+10This is the minimal regularity required for Sard’s theorem [ Sar42] to hold.
+===PAGE 44===
+44 LÉO MA THIS AND MICHELE STECCONI
+(3) W e can express the density of the random vector X (p)⊂
+⊂ Rk as follows:
+ρX (p)(x)
+∫
+Rk
+ρλ (t − x)d[Y (p)](t) = E {ρλ (Y (p) − x)} .
+The latter expectation is taken with respect to the randomne ss of Y . Notice that ρX (p)(x) > 0
+for all x ∈ Rk because ρλ is assumed to have the same property .
+(4) The continuity of ρX (p)(x) can be shown using the Dominated Convergence Theorem
+since ρλ is uniformly bounded.
+(5) Let
+/BD
+B be the characteristic function of a Borel set B ⊂ C 1(M, Rk ). F or any ( p, x ) ∈
+M × Rk we deﬁne the probability measure
+(10.1) µ(p, x )(B) := E {/BD
+B (Y − Y (p) + x) ρλ (Y (p) − x)}
+ρX (p)(x)
+T o see that µ(p, ·)(·) is a regular conditional probability (see Subsection 4.1) for X given X (p),
+let us take a Borel subset V ⊂ Rk and compute
+P {X ∈ B; X (p) ∈ V } =
+∫
+C1 (M, Rk )
+(∫
+Rk
+/BD
+B (f − t)/BD
+V (f (p) − t)ρλ (t)dRk (t)
+)
+d[Y ](f )
+=
+∫
+C1 (M, Rk )
+(∫
+V
+/BD
+B (f − f (p) + x)ρλ (f (p) − x)dRk (x)
+)
+d[Y ](f )
+=
+∫
+V
+E {/BD
+B (Y − Y (p) + x) ρλ (Y (p) − x)} ρX (p)(x)
+ρX (p)(x) dRk (x)
+=
+∫
+V
+µ(p, x )(B)d[X (p)](x).
+Finally , we prove z-KROK -5 by showing point ( 2) of Proposition 4.6. Let α be a bounded
+and continuous functional on C1(M, Rk ) and let ( pn, x n) → (p, 0) in M × Rk . Then
+E {(Jpn X )α(X )|X (pn ) = xn} = E {(Jpn Y )α(Y − Y (pn) + xn)ρλ (Y (pn) − xn)}
+ρX (pn )(xn ) .
+W e already proved that the denominator is continuous and nev er vanishing. The convergence
+of the numerator can be proved using the following version of the Dominated Convergence
+Theorem, which is a corollary of F atou’s lemma.
+Lemma 10.2. Let 0 ≤ fn ≤ gn be random variables such that fn → f and gn → g almost
+surely. Assume that E{gn} → E{g}, then E{fn} → E{f }.
+T o conclude, we apply Lemma
+10.2 with fn = Jpn Y α (Y − Y (pn) + xn)ρλ (Y (pn) − xn) and
+gn = ( Jpn Y )C , where C > 0 is a constant such that α(f )ρλ (x) ≤ C for all f and x. Here we
+are using the crucial hypothesis that E{Jpn Y } → E{Jp Y }.
+□
+Remark 10.3. If we used the alternative weaker version of z-KROK hypotheses discussed in
+Remark 5.5, the requirement that ρλ is nonvanishing could be dropped.
+10.2. Random level sets. Let ϕ ∈ C ∞(M, Rk ) be a ﬁxed function and let λ⊂
+⊂Rk be a random
+vector whose law admits a continuous density ρλ : Rk → R. Then the random ﬁeld
+X := ϕ − λ⊂⊂C ∞(M, Rk )
+is z-KROK . Indeed, this is a special case of Theorem
+10.1 except for the fact that we don’t
+need to assume nothing but the continuity of ρλ . So, z-KROK -2 follows from Sard’s theorem;
+X (p) admits the continuous density given for every x ∈ Rk by ρX (p)(x) = ρλ (ϕ(p) − x) and
+this gives z-KROK -3 and z-KROK -4.
+===PAGE 45===
+EXPECT A TION OF A RANDOM SUBMANIFOLD: THE ZONOID SECTION 45
+Finally , to prove z-KROK -5, we let µ(p, x ) be the Dirac delta measure µ(p, x ) = δϕ −ϕ (p)+x,
+which corresponds to ( 10.1) in this case. Reasoning as in the proof of Theorem 10.1, one
+can check that this is a regular conditional probability for X given X (p), but this time it is
+automatic to see that µ satisﬁes z-KROK -5, even if ρλ is not bounded or if it has zeroes.
+Note that in that case, we have
+(dpX 1 ∧ · · · ∧ dpX k |X (p) = 0) = d pϕ1 ∧ · · · ∧ dpϕk
+almost surely . Thus, we obtain for all p ∈ M :
+ζX (p) = ρλ (ϕ(p))[0, dp ϕ1 ∧ · · · ∧ dpϕk ].
+In particular, notice that the zonoid is {0} at critical points of ϕ and thus is {0} everywhere
+if ϕ is constant.
+In this setting, Theorem 7.1 translates into the coarea formula for the function f (p) =
+Jpϕ · ρλ (ϕ(p)), while Theorem 7.6 yields:
+∫
+Rk
+ρλ (t)
+(∫
+ϕ −1 (t)
+ω|ker dϕ
+)
+dRk (t) =
+∫
+M
+ρλ (ϕ(p))dp ϕ1 ∧ · · · ∧ dpϕk ∧ ω.
+Moreover, in the case where k = 1, the semi Finsler structure deﬁned by X (see Section 9) is
+given for all v ∈ TpM by
+F X
+p (v) = ρλ (ϕ(p))
+2 |dpϕ(v)|.
+Then, if γ : [0 , 1] → M is a smooth curve that is transversal to ϕ, one can see that its length
+for this semi Finsler structure is given by ℓF X
+(γ) = 1
+2 P (λ ∈ [ϕ(γ(0)), ϕ (γ(1))]) .
+10.3. Finite dimensional ﬁelds. Let us detail the case where the random ﬁeld lives in a
+ﬁnite dimensional subspace of C ∞(M, Rk ). This example could help the reader to understand
+better the z-KROK conditions and the construction of the zonoid section.
+Proposition 10.4. Let F ⊂ C ∞(M, Rk ) be a subspace of dimension n < ∞ endowed with a
+scalar product and such that for al l p ∈ M, the map evp : F → Rk , ϕ ↦→ϕ(p) is surjective.
+Let X ⊂⊂F be a random function whose law admits a continuous density ρX : F → R such that
+ρX (0) > 0 and such that when ∥ ϕ∥ → ∞ , we have ρX (ϕ) = O(∥ ϕ∥ −α ) for some α > n . Then
+X is z-KROK.
+Proof. Let us detail the z-KROK conditions one by one.
+F or z-KROK .2, the trick is to use the parametric transversality theorem , see [ Hir94, The-
+orem 2.7]. Indeed, consider the function Φ : F × M → R given by Φ( ϕ, p ) = ϕ(p). Then its
+diﬀerential at ( ϕ, p ) is given by evp ⊕ dpϕ. By assumption this is surjective and thus the map
+Φ is transversal to zero, i.e. 0 is a regular value of Φ. The par ametric transversality theorem
+then tells us that for almost all ϕ ∈ F , the map ϕ ↦→ϕ(p) is transversal to 0, i.e. for almost
+all ϕ ∈ F , 0 is a regular value of ϕ which is what we wanted.
+The law of X (p) is the push forward of the law of X by the linear map evp : F → Rk .
+Suppose B ⊂ Rk is a Borel subset of measure 0. Then P(X (p) ∈ B) = P(X ∈ ev−1
+p (B)). Let
+us denote
+Fp := ker( evp ) = {ϕ ∈ F | ϕ(p) = 0 } .
+Then the space ev−1
+p (x) is an aﬃne subspace parallel to Fp which, by the surjectivity of evp,
+is of dimension n − k. Thus ev−1
+p (B) ∼
+= B × F p is of Lebesgue measure zero in F . Since the
+law of X is, by assumption, absolutely continuous with respect to th e Lebesgue measure on
+X , we obtain that P(X ∈ ev−1
+p (B)) = 0 and thus P(X (p) ∈ B) = 0. This proves that the law
+===PAGE 46===
+46 LÉO MA THIS AND MICHELE STECCONI
+of X (p) is absolutely continuous with respect to Lebesgue on Rk and thus admits a density
+ρX (p) : Rk → R and this proves the property z-KROK -
+3.
+W e can compute this density , we have for all p ∈ M and x ∈ Rk :
+(10.2) ρX (p)(x) =
+∫
+ev−1
+p (x)
+ρX (ϕ)dϕ.
+T o prove the continuity requirement z-KROK -4, we can use the assumption of the behavior
+at inﬁnity of ρX and dominated convergence. Indeed, with the Euclidean stru cture, we can
+assume F = Rn. Let p ∈ M , we can assume that Fp = Rn−k ⊂ Rn is the space spanned by
+the n − k ﬁrst coordinates. Then we write ρX (y, x ) with y ∈ Rn−k and x ∈ Rk . Let now
+pj → p and xj → 0, let gj ∈ O(n) be such that g−1
+j (Fpj ) = Fp = Rn−k then we have
+ρX (pj )(xj ) =
+∫
+Rn−k
+ρX (gj (y), x j )dy.
+On Rn−k , the function y ↦→ ∥ y∥ −α is integrable at inﬁnity if and only if α > n − k. Thus
+under our assumption y ↦→ρX (gj (y), x j ) is dominated by an integrable function uniformly on
+j and by dominated convergence we get z-KROK -4.
+W e deﬁne µ(p, x ) to be the probability measure on F with support on the aﬃne space ev−1
+p (x)
+that admits the continuous density ρX,p,x : ev−1
+p (x) → R that is 0 if ρX (p)(x) = 0 and else is
+given by
+(10.3) ρX,p,x := 1
+ρX (p)(x) ρX |ev−1
+p (x).
+Then µ(p, x ) deﬁnes a regular conditional probability for X given X (p). Now let us note that
+for all p ∈ M , there exists a constant c = c(p) > 0 such that Jpϕ ≤ c∥ ϕ∥ k . Thus the function
+ϕ ↦→ JpϕρX (ϕ) is at inﬁnity an O
+(
+∥ ϕ∥ −(α −k)
+)
+and this is integrable on ev−1
+p (x) ∼
+= Rn−k if
+and only if α > n which is precisely our assumption and this gives us the ﬁnite ness condition
+in z-KROK -
+5. T o see the continuity , let Ψ : F → R be a bounded continuous function. Let
+pj → p and xj → 0, we repeat the argument of the previous item to write
+⟨ Jp · µ(pj , x j ), Ψ ⟩ = 1
+ρX (pj )(xj )
+∫
+Rn−k
+Ψ( gj (y), x j )Jp (gj (y), x j ) ρX (gj (y), x j )dy
+for some sequence gj ∈ O(n) converging to Id. Since ρX (0) > 0 we get from Equation ( 10.2)
+that ρX (p)(0) > 0 for every p ∈ M and we can argue similarly as before: this is dominated by
+a O
+(
+∥ ϕ∥ −(α −k)
+)
+at inﬁnity which is integrable and we conclude by dominated c onvergence
+to obtain z-KROK -5. □
+In that case we can compute explicitly the zonoid section.
+Proposition 10.5. Let X ⊂⊂F ⊂ C 1(M, Rk ) be z-KROK and as in Proposition 10.4. F or
+every p ∈ M and every w ∈ Λ k TpM we have
+hζ X (p)(w) =
+∫
+Fp
+max
+{
+0, (dpϕ1 ∧ · · · ∧ dpϕk )(w)
+}
+ρX (ϕ)dϕ
+eX (p)(w) =
+∫
+Fp
+(dpϕ1 ∧ · · · ∧ dpϕk )(w)ρX (ϕ)dϕ
+where recal l that Fp = ker( evp ) = {ϕ ∈ F | ϕ(p) = 0 } and ρX : F → R is the density of the
+law of X ⊂⊂F .
+===PAGE 47===
+EXPECT A TION OF A RANDOM SUBMANIFOLD: THE ZONOID SECTION 47
+Proof. W e already did all the work in the proof of Proposition 10.4. In particular we computed
+the measure µ(p, x ) in Equation ( 10.3). Letting x = 0 and multiplying by ρX (p)(0) gives the
+result. □
+Appendix A. Comparison with other typical sets of hypotheses
+W e compare the z-KROK hypotheses (Deﬁnition 4.1) and Proposition 6.1 with other ver-
+sions of Kac-Rice formula reported in [ A T07, Sec. 11.2] and [ A W09, Sec. 6.1.2 ]. In the
+textbooks, a more general type of weight α is considered: when α = α(F, Y, p ) depends also
+on an additional random ﬁeld Y (in [ A W09], while it is called g in [ A T07]). Here, we will only
+discuss the case of Theorem 6.1, see also Remark A.2.
+Remark A.1. The passage from the simple Kac-Rice formula, with α = 1, to the case when
+α is just a measurable function α : M → R that does not depend on F , is automatic. This is
+explained in [ Ste22, Remark 2.7].
+Remark A.2. The more general frameworks, i.e. when α = α(Y, F, p ) depends on an additional
+random ﬁeld, can be all covered by assuming that α : C1 (M, Rk ) × M −Ω▲ ▲
+→R is random. Under
+this perspective, the hypotheses on the additional ﬁeld Y (in [ A T07, Theorem 11.2.1] and
+in [ A W09, Theorem 6.10]) can be viewed (and perhaps simpliﬁed) as the conditions under
+which it is possible to separate the randomness of α and that of X , by conditioning on the
+former and to make rigorous the following line of identities :
+E
+
+
+
+∑
+p∈F −1(0)
+α(F, p )
+
+
+= Eα E(X |α =a)
+
+
+
+∑
+p∈F −1 (0)
+a(F, p )
+
+
+
+= Eα
+∫
+M
+E
+{
+a(F, p )Jp F
+⏐
+⏐
+⏐F (p) = 0 , α = a
+}
+ρF (p)|α =a(0)
+=
+∫
+M
+E
+{
+a(F, p )Jp F
+⏐
+⏐
+⏐F (p) = 0
+}
+ρF (p)(0).
+and to apply (
+6.1) in the inmost expectation, thinking of α as ﬁxed.
+A.0.1. Adler and T aylor’s Expectation Metatheorem. W e compare the hypotheses (a), (b),
+(c), (d), (e), (f) and (g) in [ A T07, Theorem 11.2.1] to the z-KROK conditions.
+(a) is equivalent to z-KROK -1
+(b) is implied by z-KROK -3 and z-KROK -4, together. In the opposite direction, z-KROK -
+4 requires continuity also with respect to the spacial variab le p ∈ M , which corresponds to
+t ∈ T in [ A T07]. Let us call (b+), this slightly stronger version of hypoth esis (b).
+W e will only consider the case in which g ≡ 1, thus (e) is always satisﬁed, while (c)
+reduces to the condition that the conditional density pt(x|∇f (t)) of f (t) given ∇f (t) exists,
+it is bounded, and it is continuous at x = 0, uniformly in t. There is no such requirement
+among the z-KROK conditions.
+Under ﬁniteness of moments (f), condition (d) is comparable to z-KROK -5, though none
+of the two possible implications hold. Indeed, condition (d ) concerns only the pointwise
+distributions of the jet j1
+p X = ( p, X (p), dX (p), while z-KROK -5 concerns the distribution
+of the pairs ( X, X (p)), but it does not require the existence of the conditional d ensity of
+det dX (p) conditioned to X (p). Moreover, it is shown in [ A T07, Lemma 11.2.11] that (a), (b)
+and (d) together imply z-KROK -2.11
+11In the in the current version of the book [ A T07], the statement of Lemma 11.2.11 includes the hypothesis
+(g) from Theorem 11.2.1. However, in the document Correction and Commentary (downloadable on the book’s
+ﬁrst author’s website) this hypothesis is said to be removab le.
+===PAGE 48===
+48 LÉO MA THIS AND MICHELE STECCONI
+Thus, (a),(b+),(d),(f) presumably imply z-KROK -1-5.
+W e don’t see the role of hypothesis (g) (which can be roughly t hought as the requirement
+that dX is Holder-continuous in probability). Indeed, it does not a ppear in the version
+of [ A W09]. This might be due to the diﬀerent argument used in the proof to prove the
+inequality “ ≥” . This is the diﬃcult step in all versions of the proof of Kac- Rice formula (the
+other inequality can be deduced via the coarea formula and F a tou Lemma).
+A.0.2. Azais and Wschebor’s version of Rice’s formula. In the case of zero dimensional sub-
+manifolds k = m and M ⊂ Rk is an open subset, the z-KROK hypotheses (Deﬁnition 4.1)
+are almost identical to the hypotheses of [ A W09, Theorem 6.7] for the level u = 0.
+(i) is equivalent to z-KROK -1.
+(ii) is equivalent to the combination of z-KROK -3 and z-KROK -4.
+(iii) is to be compared with the formulation of z-KROK -5 that is given in point ( 4) of
+Proposition 4.6. In the language of the latter, (iii) says that:
+Hypothesis (iii) of [ A W09, Theorem 6.7]. There is a regular conditional probability
+of X given X (p) such that for any continuous function β ∈ C (C1 (M, Rk ); R) and any
+converging sequence ( pn, x n) → (p0, x 0 ) in a neighborhood of M × { 0} in M × Rk , we
+have that
+(A.1) E
+{
+β(X )
+⏐
+⏐
+⏐X (pn ) = xn
+}
+→ E
+{
+β(X )
+⏐
+⏐
+⏐X (p0 ) = x0
+}
+.
+The diﬀerences between the condition above and ours are thre e:
+1. In Proposition
+4.6.(4) the property should be valid for all sequences βn → β0 .
+F rom point ( 2) of Proposition 4.6 it is clear that this diﬀerence is irrelevant.
+2. F or Condition ( 4) of Proposition 4.6 to be true it is suﬃcient to verify ( A.1) when
+x0 = 0.
+3. In Proposition 4.6.(4) a bound is assumed: β(f ) ≤ C Jpn f , while in (iii) there is
+no restriction on the class of functions β for which ( A.1) should hold. Because of
+this, condition (iii) seems ill posed in that the expression (A.1) may take inﬁnite
+values even for Gaussian ﬁelds, for instance with β(f ) = exp( |f (p)|3 ), where
+p ∈ M is a ﬁxed point.
+(iv) is equivalent to z-KROK .
+In conclusion, we can say that z-KROK -5 is a weaker assumption than (iii), while all other
+hypotheses are equivalent, thus Proposition 6.1 implies [ A W09, Theorem 6.7].
+Appendix B. Source code for symbols
+The symbol ⊂
+⊂ used in this article was made out of two symbols ⊂ combined into the
+command \randin with the following code
+\def\randin{%
+\mathchoice%
+{\raisebox{-.35ex}{$\displaystyle{^\subset}$}\mkern -11.5mu\raisebox{+.45ex}{$\displaystyle{_\subset}$}}
+{\mkern+1mu\raisebox{-.27ex}{$\textstyle{^\subset}$ }\mkern-11.7mu\raisebox{+.45ex}{$\textstyle{_\subset}$}}
+{\raisebox{.35ex}{$\scriptstyle\subset$}\mkern-14mu \raisebox{-.15ex}{$\scriptstyle\subset$}}
+{\raisebox{.3ex}{$\scriptscriptstyle\subset$}\mkern -13.5mu\raisebox{-.10ex}{$\scriptscriptstyle\subset$}}
+}
+The symbol −Ω
+▲ ▲
+→ is the command \randto deﬁned with the following code.
+\newcommand{\maschera}{\textcolor{white}{\scalebox{ 0.3}{$\blacktriangle$}}}
+\def\FlatOmega{%
+\mathchoice{%
+\displaystyle{\Omega}\mkern-14mu\raisebox{+.166ex}{ $\displaystyle{\maschera}$}
+\mkern+7mu\raisebox{+.166ex}{$\displaystyle{\masche ra}$}}{%
+\hbox{$\textstyle{\Omega}$}\mkern-14mu\raisebox{+.1 66ex}{\hbox{$\textstyle{\maschera}$}}
+\mkern+7mu\raisebox{+.166ex}{\hbox{$\textstyle{\mas chera}$}}}{
+===PAGE 49===
+EXPECT A TION OF A RANDOM SUBMANIFOLD: THE ZONOID SECTION 49
+\scriptstyle{\Omega}\mkern-14mu\raisebox{+.13ex}{$\ scriptstyle{\maschera}$}
+\mkern+5mu\raisebox{+.13ex}{$\scriptstyle{\maschera }$}}{%
+\scriptscriptstyle{\Omega}\mkern-14mu\raisebox{+.13 ex}{$\scriptscriptstyle{\maschera}$}
+\mkern+5mu\raisebox{+.13ex}{$\scriptscriptstyle{\ma schera}$}}}
+\newcommand{\scaledFlatOmega}{{\scalebox{0.8}{$_{\F latOmega}$}}}
+\def\randto{%
+\mathchoice{%
+\raisebox{-.101ex}{$\displaystyle{-}$}\mkern-4.4mu\ raisebox{.729ex}{$\displaystyle{\scaledFlatOmega}$}
+\mkern-5.2mu\raisebox{-.101ex}{$\displaystyle\to$}} {%
+\raisebox{-.101ex}{\hbox{$\textstyle{-}$}}\mkern-4. 4mu\raisebox{.729ex}{\hbox{$\textstyle{\scaledFlatOmega}$}}
+\mkern-5.2mu\raisebox{-.101ex}{\hbox{$\textstyle\to $}}}{%
+\raisebox{-.101ex}{$\scriptstyle{-}$}\mkern-4.4mu\r aisebox{.729ex}{$\scriptstyle{\scaledFlatOmega}$}
+\mkern-5.2mu\raisebox{-.101ex}{$\scriptstyle\to$}}{ %
+\raisebox{-.101ex}{$\scriptscriptstyle{-}$}\mkern-4 .4mu\raisebox{.729ex}{$\scriptscriptstyle{\scaledFlatOmega}$}
+\mkern-5.2mu\raisebox{-.101ex}{$\scriptscriptstyle\ to$}}}
+References
+[AK18] Dmitri Akhiezer and Boris Kazarnovskii. A verage num ber of zeros and mixed symplectic volume
+of ﬁnsler sets. Geometric and F unctional Analysis , 28(6):1517–1547, Dec 2018. (Cited on p. 2)
+[All72] William K. Allard. On the ﬁrst variation of a varifol d. Annals of Mathematics , 95(3):417–491, 1972.
+(Cited on p. 36)
+[APB10] Juan-Carlos Àlvarez-Paiva and Gautier Berck. Fins ler surfaces with prescribed geodesics, 2010.
+(Cited on p. 8, 41)
+[APT04] J. C. Álvarez Paiva and A. C. Thompson. V olumes on nor med and Finsler spaces. In A sampler
+of Riemann-Finsler geometry , volume 50 of Math. Sci. Res. Inst. Publ. , pages 1–48. Cambridge
+Univ. Press, Cambridge, 2004. (Cited on p. 8, 42)
+[A T07] R. J. Adler and J. E. T aylor. Random ﬁelds and geometry . Springer Monographs in Mathematics.
+Springer, New Y ork, 2007. (Cited on p. 2, 5, 6, 19, 23, 27, 28, 38, 47)
+[A V75] Zvi Artstein and Richard A. Vitale. A Strong Law of Lar ge Numbers for Random Compact Sets.
+The Annals of Probability , 3(5):879 – 882, 1975. (Cited on p. 11)
+[A W09] Jean-Marc Azais and Mario W schebor. Level sets and extrema of random processes and ﬁelds . John
+Wiley & Sons, Inc., Hoboken, NJ, 2009. (Cited on p. 2, 3, 19, 27, 28, 47, 48)
+[BBLM22] Paul Breiding, Peter Bürgisser, Antonio Lerario, and Léo Mathis. The zonoid algebra, generalized
+mixed volumes, and random determinants. Advances in Mathematics , 402:108361, 2022. (Cited on
+p.4, 6, 9, 12, 13, 14, 16)
+[BCS00] D. Bao, S.-S. Chern, and Z. Shen. An introduction to Riemann-Finsler geometry , volume 200 of
+Graduate T exts in Mathematics . Springer-V erlag, New Y ork, 2000. (Cited on p. 8)
+[Ber77] M V Berry . Regular and irregular semiclassical wave functions. Journal of Physics A: Mathematical
+and General , 10(12):2083–2091, dec 1977. (Cited on p. 2)
+[Ber07] Andreas Bernig. V aluations with crofton formula an d ﬁnsler geometry . Advances in Mathematics ,
+210(2):733–753, 2007. (Cited on p. 8, 41)
+[BFS14] Andreas Bernig, Joseph HG F u, and Gil Solanes. Integ ral geometry of complex space forms. Geo-
+metric and F unctional Analysis , 24(2):403–492, 2014. (Cited on p. 2)
+[Bil99] Patrick Billingsley . Convergence of probability measures . Wiley Series in Probability and Statistics:
+Probability and Statistics. John Wiley & Sons, Inc., New Y or k, second edition, 1999. A Wiley-
+Interscience Publication. (Cited on p. 9, 22)
+[BKL18] Paul Breiding, Khazhgali Kozhasov, and Antonio Ler ario. On the geometry of the set of symmetric
+matrices with repeated eigenvalues. Arnold Mathematical Journal , 4(3):423–443, 2018. (Cited on
+p.2)
+[BL16] Peter Bürgisser and Antonio Marcondes Lerário. Prob abilistic schubert calculus. Journal für die
+reine und angewandte Mathematik (Crel les Journal) , 2020:1 – 58, 2016. (Cited on p. 2)
+[BLLP19] Saugata Basu, Antonio Lerario, Erik Lundberg, and Chris Peterson. Random ﬁelds and the enumer-
+ative geometry of lines on real and complex hypersurfaces. Mathematische Annalen , 374(3):1773–
+1810, 2019. (Cited on p. 2)
+[Bre10] H. Brezis. F unctional Analysis, Sobolev Spaces and Partial Diﬀerenti al Equations . Universitext.
+Springer New Y ork, 2010. (Cited on p. 22)
+[BS98] V.I. Bogachev and American Mathematical Society . Gaussian Measures . Mathematical surveys
+and monographs. American Mathematical Society , 1998. (Cit ed on p. 2)
+[BT95] R. Bott and L.W. T u. Diﬀerential F orms in Algebraic T opology . Graduate T exts in Mathematics.
+Springer New Y ork, 1995. (Cited on p. 39, 40)
+[CCJ19] Y. Canzani, L. Chen, and D. Jakobson. Probabilistic Methods in Geometry, T opology and Spectral
+Theory. Contemporary Mathematics. American Mathematical Societ y , 2019. (Cited on p. 2)
+===PAGE 50===
+50 LÉO MA THIS AND MICHELE STECCONI
+[CH20] Y aiza Canzani and Boris Hanin. Local universality fo r zeros and critical points of monochromatic
+random waves. Communications in Mathematical Physics , 378(3):1677–1712, 2020. (Cited on p.
+2)
+[Çın11] E. Çınlar. Probability and Stochastics . Graduate T exts in Mathematics. Springer New Y ork, 2011.
+(Cited on p. 19)
+[CM15] V. Cammarota and D. Marinucci. On the limiting behavi our of needlets polyspectra. Ann. Inst.
+Henri Poincaré Probab. Stat. , 51(3):1159–1189, 2015. (Cited on p. 2)
+[CM18] V alentina Cammarota and Domenico Marinucci. A quant itative central limit theorem for the
+Euler–Poincaré characteristic of random spherical eigenf unctions. The Annals of Probability ,
+46(6):3188 – 3228, 2018. (Cited on p. 2)
+[DR18] Nguyen Viet Dang and Gabriel Rivière. Equidistribut ion of the conormal cycle of random nodal
+sets. Journal of the European Mathematical Society , 2018. (Cited on p. 3)
+[Dud02] R. M. Dudley . Real Analysis and Probability . Cambridge Studies in Advanced Mathematics. Cam-
+bridge University Press, 2 edition, 2002. (Cited on p. 19, 20)
+[FLL15] Y an V. F yodorov, Antonio Lerario, and Erik Lundberg . On the number of connected components
+of random algebraic hypersurfaces. J. Geom. Phys. , 95:1–20, 2015. (Cited on p. 2)
+[Gas20] Louis Gass. Almost sure asymptotics for Riemannian random waves. arXiv e-prints , page
+arXiv:2005.06389, May 2020. (Cited on p. 2)
+[GW14] Damien Gayet and Jean-Y ves W elschinger. Lower estim ates for the expected Betti numbers of
+random real hypersurfaces. J. Lond. Math. Soc. (2) , 90(1):105–120, 2014. (Cited on p. 2)
+[GW15] Damien Gayet and Jean-Y ves W elschinger. Expected to pology of random real algebraic submani-
+folds. J. Inst. Math. Jussieu , 14(4):673–702, 2015. (Cited on p. 2)
+[GW16] Damien Gayet and Jean-Y ves W elschinger. Betti numbe rs of random real hypersurfaces and deter-
+minants of random symmetric matrices. J. Eur. Math. Soc. (JEMS) , 18(4):733–772, 2016. (Cited
+on p. 2)
+[Hau14] F. Hausdorﬀ. Grundzüge der mengenlehre . Göschens Lehrbücherei/Gruppe I: Reine und Ange-
+wandte Mathematik Series. V on V eit, 1914.
+[Hir94] Morris W. Hirsch. Diﬀerential topology , volume 33 of Graduate T exts in Mathematics . Springer-
+V erlag, New Y ork, 1994. Corrected reprint of the 1976 origin al. (Cited on p. 10, 23, 37, 45)
+[Kaz20] B. Y a. Kazarnovskii. A verage number of roots of syst ems of equations. F unctional Analysis and Its
+Applications, 54(2):100–109, Apr 2020. (Cited on p. 2)
+[KKW13] Manjunath Krishnapur, Par Kurlberg, and Igor Wigma n. Nodal length ﬂuctuations for arithmetic
+random waves. Annals of Mathematics , 177(2):699–737, 2013. (Cited on p. 2)
+[KL20] Khazhgali Kozhasov and Antonio Lerario. On the numbe r of ﬂats tangent to convex hypersurfaces
+in random position. Discrete & Computational Geometry , 63(1):229–254, 2020. (Cited on p. 2)
+[Kos93] Eric Kostlan. On the distribution of roots of random polynomials. In F rom T opology to Compu-
+tation: Proceedings of the Smalefest (Berkeley, CA, 1990) , pages 419–431. Springer, New Y ork,
+1993. (Cited on p. 2)
+[KSW21] Zakhar Kabluchko, Andrea Sartori, and Igor Wigman. Expected nodal volume for non-gaussian
+random band-limited functions, 2021. (Cited on p. 2)
+[KWY21] Par Kurlberg, Igor Wigman, and Nadav Y esha. The defe ct of toral laplace eigenfunctions and
+arithmetic random waves: T oral defect. Nonlinearity, July 2021. (Cited on p. 2)
+[Let16] Thomas Letendre. Expected volume and euler charact eristic of random submanifolds. Journal of
+F unctional Analysis , 270(8):3047–3110, 2016. (Cited on p. 3)
+[LL16a] Antonio Lerario and Erik Lundberg. Gap probabiliti es and Betti numbers of a random intersection
+of quadrics. Discrete Comput. Geom. , 55(2):462–496, 2016. (Cited on p. 2)
+[LL16b] Antonio Lerario and Erik Lundberg. On the geometry o f random lemniscates. Proc. Lond. Math.
+Soc. (3) , 113(5):649–673, 2016. (Cited on p. 2)
+[LM21] Antonio Lerario and Leo Mathis. Probabilistic schub ert calculus: Asymptotics. Arnold Mathemat-
+ical Journal , 7(2):169–194, 2021. (Cited on p. 2)
+[LS19a] A. Lerario and M. Stecconi. Diﬀerential topology of Gaussian random ﬁelds. Preprint
+ArXiv:1902.03805, 2019. (Cited on p. 2, 23)
+[LS19b] A. Lerario and M. Stecconi. Maximal and typical topo logy of real polynomial singularities.
+Ann.Inst.F ourier, in press, arxiv:1906.04444 , 2019. (Cited on p. 2)
+[Maf17] Riccardo W. Maﬀucci. Nodal intersections for rando m waves against a segment on the 3-
+dimensional torus. Journal of F unctional Analysis , 272(12):5218–5254, 2017. (Cited on p. 2)
+[Mar21] Domenico Marinucci. Some recent developments on th e geometry of random spherical eigenfunc-
+tions, 2021. (Cited on p. 2)
+===PAGE 51===
+EXPECT A TION OF A RANDOM SUBMANIFOLD: THE ZONOID SECTION 51
+[MP11] Domenico Marinucci and Giovanni Peccati. Random Fields on the Sphere: Representation, Limit
+Theorems and Cosmological Applications . London Mathematical Society Lecture Note Series. Cam-
+bridge University Press, 2011. (Cited on p. 2)
+[MPR W15] Domenico Marinucci, Giovanni Peccati, Maurizia R ossi, and Igor Wigman. Non-universality of
+nodal length distribution for arithmetic random waves. Geometric and F unctional Analysis , 26:926–
+960, 2015. (Cited on p. 2)
+[MR V21] Domenico Marinucci, Maurizia Rossi, and Anna Vidot to. Non-universal ﬂuctuations of the empiri-
+cal measure for isotropic stationary ﬁelds on S2 × R. The Annals of Applied Probability , 31(5):2311
+– 2349, 2021. (Cited on p. 2)
+[MR W20] Domenico Marinucci, Maurizia Rossi, and Igor Wigma n. The asymptotic equivalence of the sample
+trispectrum and the nodal length for random spherical harmo nics. Annales de l’Institut Henri
+Poincaré, Probabilités et Statistiques , 56(1):374 – 390, 2020. (Cited on p. 2)
+[MSS14] Ilya Molchanov, Michael Schmutz, and Kaspar Stucki . Invariance properties of random vectors
+and stochastic processes based on the zonoid concept. Bernoul li, 20(3):1210 – 1233, 2014. (Cited
+on p. 12)
+[MW11a] Domenico Marinucci and Igor Wigman. The defect vari ance of random spherical harmonics. Journal
+of Physics A: Mathematical and Theoretical , 44(35):355206, aug 2011. (Cited on p. 2)
+[MW11b] Domenico Marinucci and Igor Wigman. On the area of ex cursion sets of spherical gaussian eigen-
+functions. Journal of Mathematical Physics , 52(9):093301, 2011. (Cited on p. 2)
+[MW14] Domenico Marinucci and Igor Wigman. On nonlinear fun ctionals of random spherical eigenfunc-
+tions. Communications in Mathematical Physics , 327, 05 2014. (Cited on p. 2)
+[Nic16a] Liviu I. Nicolaescu. A stochastic Gauss–Bonnet–C hern formula. Probability Theory and Related
+Fields, 165(1):235–265, Jun 2016. (Cited on p. 3, 7, 28)
+[Nic16b] Liviu I. Nicolaescu. A stochastic Gauss-Bonnet-C hern formula. Probab. Theory Related Fields ,
+165(1-2):235–265, 2016. (Cited on p. 2)
+[Nic20] L.I. Nicolaescu. Lectures On The Geometry Of Manifolds (Third Edition) . W orld Scientiﬁc Pub-
+lishing Company , 2020. (Cited on p. 7)
+[Not21] Massimo Notarnicola. Matrix hermite polynomials, random determinants and the geometry of
+gaussian ﬁelds, 2021. (Cited on p. 2)
+[NPR19] I. Nourdin, G. Peccati, and M. Rossi. Nodal statisti cs of planar random waves. Comm. Math.
+Phys., 369(1):99–151, 2019. (Cited on p. 2)
+[NS09] F. Nazarov and M. Sodin. On the number of nodal domains of random spherical harmonics. Amer.
+J. Math. , 131(5):1337–1357, 2009. (Cited on p. 2)
+[NS16a] F. Nazarov and M. Sodin. Asymptotic laws for the spat ial distribution and the number of connected
+components of zero sets of Gaussian random functions. Zh. Mat. Fiz. Anal. Geom. , 12(3):205–278,
+2016. (Cited on p. 2)
+[NS16b] Liviu I. Nicolaescu and Nikhil Savale. The Gauss-Bo nnet-Chern theorem: a probabilistic perspec-
+tive. Probab. Theory Related Fields , 369(4):2951–2986, 2016. (Cited on p. 2, 3)
+[Par05] K.R. Parthasarathy . Probability Measures on Metric Spaces . Ams Chelsea Publishing. Academic
+Press, 2005. (Cited on p. 22)
+[PF08] J. C. Álvarez Paiva and E. F ernandes. Gelfand transfo rms and crofton formulas. Selecta Mathe-
+matica, 13(3):369, F eb 2008. (Cited on p. 8, 41)
+[R W16] Zeev Rudnick and Igor Wigman. Nodal intersections fo r random eigenfunctions on the torus. Amer.
+J. Math , 138(6):1605–1644, December 2016. (Cited on p. 2)
+[Sar42] Arthur Sard. The measure of the critical values of di ﬀerentiable maps. Bul letin of the American
+Mathematical Society , 48(12):883 – 890, 1942. (Cited on p. 23, 43)
+[Sch01] R. Schneider. Crofton formulas in hypermetric proj ective ﬁnsler spaces. Archiv der Mathematik ,
+77(1):85–97, Jul 2001. (Cited on p. 8, 41)
+[Sch14] Rolf Schneider. Convex bodies: the Brunn-Minkowski theory , volume 151 of Encyclopedia of Math-
+ematics and its Applications . Cambridge University Press, Cambridge, expanded edition , 2014.
+(Cited on p. 5, 6, 7, 9, 10, 13, 14, 15)
+[Spi79] Michael Spivak. A comprehensive introduction to diﬀerential geometry. Vol . I . Publish or Perish,
+Inc., Wilmington, Del., second edition, 1979. (Cited on p. 7)
+[SS93a] M. Shub and S. Smale. Complexity of Bezout’s theorem . II. V olumes and probabilities. In Compu-
+tational algebraic geometry (Nice, 1992) , volume 109 of Progr. Math. , pages 267–285. Birkhäuser
+Boston, Boston, MA, 1993. (Cited on p. 2)
+[SS93b] Michael Shub and Steve Smale. Complexity of Bézout’ s theorem. I. Geometric aspects. J. Amer.
+Math. Soc. , 6(2):459–501, 1993. (Cited on p. 2)
+===PAGE 52===
+52 LÉO MA THIS AND MICHELE STECCONI
+[SS93c] Michael Shub and Steve Smale. Complexity of Bezout’ s theorem. III. Condition number and pack-
+ing. J. Complexity , 9(1):4–14, 1993. F estschrift for Joseph F. T raub, Part I. ( Cited on p.
+2)
+[Ste21] M. Stecconi. Isotropic random spin weighted functi ons on S2 vs isotropic random ﬁelds on S3 .
+Th.Prob.Math.Stat., in press, arXiv:2108.00736 , 2021. (Cited on p. 2)
+[Ste22] M. Stecconi. Kac-Rice formula for transverse inter sections. Analysis and Mathematical Physics ,
+12(2):44, 2022. (Cited on p. 3, 5, 19, 22, 23, 27, 39, 47)
+[SW19] P . Sarnak and I. Wigman. T opologies of nodal sets of ra ndom band-limited functions. Comm. Pure
+Appl. Math. , 72(2):275–342, 2019. (Cited on p. 2)
+[Vit91] Richard A. Vitale. Expected absolute random determ inants and zonoids. Ann. Appl. Probab. ,
+1(2):293–300, 1991. (Cited on p. 12)
+[Wig10] I. Wigman. Fluctuations of the nodal length of rando m spherical harmonics. Communications in
+Mathematical Physics , 298(3):787–831, Jun 2010. (Cited on p. 2)
+[Wig11] Igor Wigman. On the nodal lines of random and determi nistic laplace eigenfunctions, 2011. (Cited
+on p. 2)
+[Wig22] Igor Wigman. On the nodal structures of random ﬁelds – a decade of results, 2022. (Cited on p. 2)
+[Zel09] Steve Zelditch. Real and complex zeros of riemannia n random waves. arXiv: Spectral Theory , 2009.
+(Cited on p. 2)

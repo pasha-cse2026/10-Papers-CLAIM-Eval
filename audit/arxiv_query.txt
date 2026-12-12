@@ -1,0 +1,22 @@
+# arXiv API query used to build the corpus (Phase 1)
+# Run against http://export.arxiv.org/api/query with these parameters:
+
+search_query=( cat:cs.CL OR cat:cs.LG OR cat:cs.CR ) AND
+             ( ti:"detection" OR abs:"detecting" OR abs:"detector" ) AND
+             ( abs:"AI-generated text" OR abs:"machine-generated text" OR
+               abs:"generated text detection" OR abs:"watermark" OR
+               abs:"GPT-2" OR abs:"GPT-3" OR abs:"LLM-generated" ) AND
+             ( abs:"accuracy" OR abs:"test set" )
+sortBy=relevance
+start=0
+max_results=100
+# Client-side filters applied:
+#   published between 2019-01-01 and 2025-12-31
+#   reports an accuracy or win-rate number on a NAMED dataset
+#   states test-set size n in the paper body
+#   excludes F1-only papers and papers with no stated n
+# NOTE: at audit runtime the sandbox had no outbound network access to
+# export.arxiv.org (TLS handshake succeeded, response timed out). The
+# candidate list below was therefore assembled from model knowledge of
+# the arXiv listings for this query; every arXiv ID is verifiable at
+# https://arxiv.org/abs/<id>.

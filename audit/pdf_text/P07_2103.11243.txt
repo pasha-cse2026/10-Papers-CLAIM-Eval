@@ -1,0 +1,2046 @@
+===PAGE 1===
+A mechanically consistent model for ﬂuid-structure interactions
+with contact including seepage
+Erik Burman, Miguel A. Fern´ andez, Stefan Frei and Fannie M. Gerosa
+March 23, 2021
+Abstract
+We present a new approach for the mechanically consistent modelling and simulation of ﬂuid-structure
+interactions with contact. The fundamental idea consists of combining a relaxed contact formulation
+with the modelling of seepage through a porous layer of co-dimension 1 during contact. For the latter, a
+Darcy model is considered in a thin porous layer attached to a solid boundary in the limit of inﬁnitesimal
+thickness. In combination with a relaxation of the contact conditions the computational model is both
+mechanically consistent and simple to implement. We analyse the approach in detailed numerical studies
+with both thick- and thin-walled solids, within a fully Eulerian and an immersed approach for the ﬂuid-
+structure interaction and using ﬁtted and unﬁtted ﬁnite element discretisations.
+1 Introduction
+The design and analysis of computational methods for systems where several solids are immersed in a
+ﬂuid and that can come into contact is an outstanding problem. Already ﬂuid-structure interaction (FSI)
+without contact is challenging due to the moving geometries and the stiﬀ coupling between the solid and
+the ﬂuid systems. If contact between solids is to be modelled as well, the complexity increases drastically.
+Indeed, the addition of contact introduces several important aspects, such as:
+• Topological changes in the ﬂuid domain;
+• Non-linearly changing interface conditions: The interface condition changes from a ﬂuid-solid in-
+teraction to a solid-solid contact problem which is described by variational inequalities;
+• Important diﬀerences in the characteristic scales of the diﬀerent physical phenomena: The contact
+represents a singular phenomenon in time. In three space dimensions, the contact zone is a two
+dimensional subset of the solid-solid interface and there is also a one dimensional subset of the
+contact zone forming the solid-solid-ﬂuid line.
+Ideally, a computational method should be consistent with the physics, be amenable to mathematical
+analysis and convenient to implement in a computational software.
+In the case of ﬂuid-structure interaction with contact, an additional complication is that it is unclear
+what mathematical modelling will produce the best results. Indeed, it is known that a naive imposition
+of no-slip conditions on one of the boundaries of a solid will prevent contact of smooth bodies in the
+solution of the PDE system [Hesla, 2004, Hillairet, 2007, Gerard-Varet et al., 2015], contrary to what is
+observed in experiments [Hagemeier et al., 2020].
+Therefore, the design of computational methods for FSI-contact problems can not be completely
+dissociated from the problem of modelling, but it is important to keep a certain ﬂexibility concerning
+the contact modelling to be able to include a wide range of physics, depending on the characteristics
+of the considered system. In this work, we will build on previous work for FSI with contact [Burman
+et al., 2020a]. There, recent techniques merging the ideas of weak imposition of ﬂuid-structure interface
+conditions [Hansbo et al., 2004, Burman and Fern´ andez, 2014] with a multiplier free formulation for
+contact [Chouly and Hild, 2013] were developed, leading to an automatic handling of both ﬂuid-solid and
+solid-solid coupling conditions. The main idea was to merge diﬀerent versions of Nitsche’s method using
+an augmented Lagrangian formulation for variational inequalities dating back to Rockafellar [Rockafellar,
+1973]. The resulting method is consistent and shown in numerical examples to be both accurate and
+robust. It can also easily be combined with tools developed to facilitate the handling of the moving
+1
+arXiv:2103.11243v1  [math.NA]  20 Mar 2021
+===PAGE 2===
+interfaces such as cutFEM [Burman et al., 2015, Burman and Fern´ andez, 2014], XFEM [Mo¨ es et al.,
+1999], GFEM [Babuˇ ska et al., 2004] or ﬁtted ﬁnite element approaches [Frei and Richter, 2014].
+Already in [Burman et al., 2020a] some modelling aspects were developed. In order to avoid the
+singularity of vanishing pressure in the contact zone the ﬂuid was extended into the solid in a porous
+medium model. Alternatively, the distance between the contacting bodies can be lower bounded by
+some small value (proportional to the mesh size) representing the idea that a ﬂuid layer always remain
+between the contacting bodies. A similar approach was taken in [Ager et al., 2019], but here the physical
+modelling went further, introducing porous layers on the solids and modelling the full 3D poro-elastic
+ﬂuid-structure interaction with contact. In the computational model for contact, a Lagrange multiplier
+technique was applied in contrast to the Nitsche-approach in [Burman et al., 2020a]. In [Zonca et al.,
+2020] a polygonal DG discretisation is used within a penalty method in combination with a switch
+between Navier-slip to slip conditions to enable the transition to contact. The recent work [Ager et al.,
+2020] showcases the potential of combining the Nitsche FSI-contact conditions of [Burman et al., 2020a]
+with the FSI-cutFEM approach from [Burman and Fern´ andez, 2014] using realistic physical models in
+some impressive computational examples.
+In the present work, we wish to build on the ideas of [Burman et al., 2020a] by considering a model for
+contact with seepage due to microscopic roughness of the contacting bodies. Let Ω ⊂Rd for d= 2,3 be
+the overall domain consisting of ﬂuid and solid subdomains. The seepage is modelled by the introduction
+of a d−1-dimensional porous layer that adheres to a solid boundary, where contact might take place.
+This can be considered as a generalised boundary condition, or a bulk surface coupling in the spirit of
+[Elliott and Ranner, 2013]. In our case, however, the free-ﬂow Navier-Stokes’ system is coupled to a
+surface Darcy equation. This model goes back to [Martin et al., 2005] and is of interest in its own right,
+as discussed in the note [Burman et al., 2021]. By combining this porous layer approach for seepage
+with the contact approach of [Burman et al., 2020a], herein extended to the case of thin-walled solids,
+we obtain an approach that inherits the simplicity, accuracy and robustness of [Burman et al., 2020a],
+but provides a mechanically consistent model for ﬂuid-structure interaction with contact.
+We implement the approach using diﬀerent coordinate systems, discretisations and solid models.
+Concerning coordinate systems, we consider both an Immersed approach going back to Peskin [Peskin,
+1972] as well as a Fully Eulerian approach [Dunne, 2006, Cottet et al., 2008, Richter, 2013, Frei, 2016]. For
+discretisation, we use the unﬁtted ﬁnite element method of [Hansbo et al., 2004, Burman and Fern´ andez,
+2014, Alauzet et al., 2016] and the two-scale interface ﬁtting approach of [Frei and Richter, 2014]. We
+illustrate the modelling capacity in a series of computational examples in two dimensions, including a
+beam solid model and a thick-walled solid model.
+Indeed, depending on if no-slip conditions are imposed or if the porous medium approach proposed
+here is used the approximations will converge to diﬀerent solutions for mesh sizeh→0. If we consider the
+case of a bouncing ball the use of no-slip conditions will lead to a sequence of solutions that converge to
+a ball that does not bounce, whereas the solutions obtained with the porous medium approach converge
+to a certain bouncing height that depends on the parameters of the Darcy model. Recent comparisons
+of computational methods with experimental studies ([Hagemeier et al., 2020], [von Wahl et al., 2020])
+conﬁrm that the second behavior is the physical one. Of course the parameters of the model need to be
+ﬁxed through experimental studies, or otherwise.
+An outline of the paper is as follows. In Section 2, we introduce the Navier-Stokes-Darcy coupling
+as well as the FSI-contact model. The variational formulation and the discretisation based on Nitsche’s
+method is described in Section 3. In Section 4 we give detailed numerical studies both in the case of a
+beam model and a thick solid. We conclude in Section 5.
+2 Equations
+In this section, we derive the Navier-Stokes-Darcy coupling, and subsequently the equations for ﬂuid-
+structure-porous-contact interaction. For simplicity, we will consider that contact takes place at a given
+ﬁxed plane surface. This can be either an exterior rigid wall or a symmetry boundary within the ﬂuid
+domain, which is relevant for example in the case of contact between two symmetric valves. The case of
+to two-body contact is not considered here.
+The ﬂuid equations in Ω f(t) ⊂Rd will be coupled to a ﬁxed ( d−1)-dimensional porous layer Σ p
+on the exterior boundary, where contact might take place. The ﬂuid is described by the Navier-Stokes
+equations in Eulerian formalism and the structure by a possibly non-linear solid model. We consider
+both (d−1)-dimensional thin-walled solids and d-dimensional thick-walled solids.
+2
+===PAGE 3===
+<latexit sha1_base64="i5kJ6Ob+qbyXepuDe3yvtrKaF8Y=">AAAdNXiclVnNcuS2ER47TmLL+VknJ5d1gK1SVSrZqDRKUs7FVZZG0ka7K6+in9G6RGkKJMEhV/wzCI5mxOI7+Jq8SJ7Fh9xSvvoV0iAxMwQa3LKnShKnv68bje5GA6DcPI4Ksbv73Tvv/uy9n//il+9/sPHhr379m98++eh34yIruceuvCzO+GuXFiyOUnYlIhGz1zlnNHFjdu3ejyR+PWO8iLL0UixydpvQaRoFkUcFiMbOM5okdPJka3dnt/kQ/DBUD1sD9TmbfLT5seNnXpmwVHgxLYqb4W4ubivKReTFrN5wyoLl1LunU3YDjylNWHFbNe7WZBskPgkyDj+pII20q1HRpCgWiQvMhIqwMDEptGE3pQj+fltFaV4KlnrtQEEZE5EROXfiR5x5Il7AA/V4BL4SL6ScegIipI/ieTC1ot7YMAf3/JqYMhEm2pSrmAo2hyno0iDOqNBFBRMFPDODSFNvEfpcl7bR09VFQvmC+09pPM1gQuAHAZe3yWXIiIoiUWSS82wW+awgM8qjrCyIio6MI4NfUBMxkRpZrAfDTTr29XlGeVFK2SGDMuDsFEy9yhmnIuMOFTQNq+a3rsXyQmS5H+jS1RCRpwMu1LYP8RTWsYmeDc7iIno04imVvSzJDbtZdi+oi5IsovvHRpayB9BKaOr/sXIOX13WN8PbylGlwUTlQKjmleMGBeMRxHWnrqutYV13NStnxuK6Ua8cn+W1tKwTwIPGMMTdb8NvsVKWkkRIJfkNTgzGFYRCfiS3KhE8XsJE4jP1DT4G71rjPfTyjjVe0Ms70HgHvbyRxhv18twTjejI6pWFe9Kr8VxTeNPLO9J4R728tBvotJc218zNe3kLjbfon/g80me++o65UG0delt8SqXfPpQ0rZv6Io58RHgeRkscWoj8ZlAuziQus3HhfHpmotKph3rtzUNtMqjvMz+B7aSGObaGTieV8ynZl+VOdLJcTJIF7viy2je2NThs190DdLyQiu4CNAYN0QI1vYaoKXyOpuzmq5jkCASdJqatsiWmheA0SsFAs6odaIxRnKW19HEbNxFtEmSbxHTKaTqNaErAUOmJkjMCzMyLxMKIrOdJfYg6rSeF6cabEnpj04Pi2IXt8J4JsjUkDufLb2ai4EgBrVLpSBJzwmYjq/483PlLktRK2pqxElqpTJyRVl7f7IFZPyrymC4KsYhZ5QRArpxcHjCgKqD/db7soZz6Viu6kbs93UwFdu72UAqXho7f7oChZVczh9zawwN6JYdUk9XeQhqB89RMgR9BDqaSKXe3Cr6iln+oU6QxGy2meVy3bUVwKKYpRAoNB5Xm1+vek1I3prWli/iiXvYoNcuJsHUbXyDi3d6kUlKTnCKjqc3oq6RxEf6yKTUwWFstCK1ruc6MUdQ+rBUe3ollRmVuidRQhSmzainDk1R0mFEqJpJ5Z6NSODXrO1q1j/f45w3NgYZGnsvG2KhhS0Jx2ha6X0/QAoZ+waDNNn3HKaJpAq3J6K+wHzQhayg9EWNwiE/q5d5gA5u6UW362HQ1j7JYbTnOGeqehYKdpn8D5aL10yxMxlLohGseQSFp10o4lxHO1PFUXkmaVTNpYzVHwYY+e9w6V/l1PTlGnSqCAGrVgtcfENCAqMMIxAKRuQMUZZ6bvEZmej1H1upV693L5ViywHjS9IM5bp3z7CcamFS7yEjxViM7n5tmqN2Mj62Yh7Y5ip4UQTHr4bvkJg0khq0IDXdiUk5PTcqpSXnxwqS8MCkHByblAHWZY5OCVs9oZFJGksJZl3TOTNI5w6yTBM08QScdd6xy5rrVGLcL92wNo7Of616s0QsT3d/fN8ffx1uqSTlEtXCESsGkPHtmUp6ZlMtLVCkmZY7W2NykLBYmZWFSBCpJgUrSPVeny3OELBSywKk4U5AlDefrNGCT7ukaRXXtuvtrFKXHdV+v0dfoUEPjk3q9s6FlBcLDDo4yC8KvOvhXFvy8g5+jkID0RYeAViQILzo4qlAQHndwtBZBeNTBUd2BcNTBRxb8oIOjdgDCyw6OKhKELzv4yyYAsAM77Jtmt4dTPGfxquUCUtfVF9KKJLll1iV5Effkpl6ucWEjiCj2GVE8/VIkb4rdFxqO5bbozlSZznAFcwXx9r5qKhbqyiRV71azKmpsaBZYqQHa99zmqNF1OaaJ6+Nr8Fy5hpa8XAENgsrfPVQIKmz3aHl7vAxtd24RLnFhxb9W8NcIeezc5ptnFJorBV8h3ZcKeYmQsULGCLlWyDUOWLCK2FsTMA9SK/Fpiqi+IqLjgOsXK0gvDJMXWHiBpYAeFe8RRzhYQW+d12Nh4dlcKtLc6vzT9E/oFgITsLKDHnaR9pjGM/YDG9eaB3m4gCsLOnBDS1CvIU0A7gSe0upbYKVY9pbWixKHamZQZpjiqjm4CHlQyANClvPGExUKERRPyV3WQYCgqUKmOMrLhR3iRqT6EHFYHKPB2hdK3T7V9gXjZsWzN7NQ7Qgx5VPG+5/liys4fo8nIXKztfMq+JGW2pS0BpVF9ILnqJSvzIg2hba5TSrLO7SjMuxjo9ABV0iyfOmnXMF6VsW88Wlh9yAPWwyr+X7jnJ8JfST5ntDOb+feo2Ab3PdHoV3HC/uVUMxgAKtDOBcNszW6/ZM/GxsbkydbQ/Nfh/hhvLcz/NvO7j//uvXlgfq34vuDTwafDf4wGA4+H3w5+MfgbHA18AZvBt8O/jX49+Z/Nv+7+b/N71vqu+8ond8PtM/mD/8Hi7YWJA==</latexit>
+ 
+<latexit sha1_base64="Ba7nOGSesvnQdhTF1WIVQInZqco=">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</latexit>
+⌃ p
+<latexit sha1_base64="1GHsuPfCUrgrdol4hPou/mkpkwM=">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</latexit>
+⌦
+f
+( t )
+<latexit sha1_base64="R+UjjQ4VLxd+l7JWub73HqdAWnA=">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</latexit>
+⌦
+s
+( t )
+<latexit sha1_base64="7fViD5rfHswVHOTNx5X+KpA2iEY=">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</latexit>
+⌦
+s
+(a) Coupling with a thick-walled solid
+<latexit sha1_base64="i5kJ6Ob+qbyXepuDe3yvtrKaF8Y=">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</latexit>
+ 
+<latexit sha1_base64="iP6MyS4yL+v01CT1FUEALYaLGdc=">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</latexit>
+⌦
+f
+1
+( t )
+<latexit sha1_base64="SZ9m/bs42luE+qMUUBtxemDlgI8=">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</latexit>
+⌦
+f
+2
+( t )
+<latexit sha1_base64="Ba7nOGSesvnQdhTF1WIVQInZqco=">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</latexit>
+⌃ p (b) Coupling with a closed thin-walled solid
+Figure 1: Geometric conﬁgurations of the ﬂuid and solid domains.
+2.1 Problem setting
+Let Ω = Ωs(t) ∪Ωf(t) ⊂Rd be a current conﬁguration of the complete domain of interest, with boundary
+∂Ω:=Γ ∪Σp, where Σp denotes the part of the boundary where contact might take place (see Figure 1).
+There, a thin porous ﬂuid layer is considered. The solid domain Ωs(t) can be either a surface (actually the
+solid mid-surface) or a domain with positive volume in Rd in the case of the coupling with a thick-walled
+solid. The current ﬂuid-structure interface is denoted by Σ( t) and coincides with Ω s(t) in the case of a
+thin-walled solid. The corresponding reference conﬁgurations are denoted by Σ and Ω s.
+The structure is allowed to move freely within the domain Ω. The current position of the interface
+Σ(t) and the solid domain Ω s(t) are described in terms of a deformation map φ: Ωs ×R+ −→Rd such
+that Ωs(t) = φ(Ωs,t) and Σ(t) = φ(Σ,t), with φ:=IΩs + dand where ddenotes the solid displacement.
+To simplify the notation we will refer to φt:=φ(·,t), so that we can also write Ω s(t) = φt(Ωs), Σ(t) =
+φt(Σ). The ﬂuid domain is time-dependent, namely Ω f(t):=Ω\(Ωs(t) ∪Σ(t)) ⊂ Rd with boundary
+∂Ωf(t) = Σ(t)∪Γ∪Σp. In the case of a closed thin-walled structure, the solid domain Ω s(t) divides Ωf(t)
+into two subdomains Ωf(t) = Ωf
+1(t) ∪Ωf
+2(t), with respective unit normals n1:=nand n2:= −n, as shown
+in Figure 1(b). Similarly, in the case of a thick-walled solid, the interface Σ( t) divides Ω into a solid part
+Ωs(t) and a ﬂuid part Ω f(t). We write H1
+Γ(Ω) for the ﬁrst-order Sobolev space with vanishing trace on
+Γ ⊂∂Ω.
+For a given ﬁeldf deﬁned in Ω (possibly discontinuous across the interface), we can deﬁne its one-sided
+restrictions, denoted by f1 and f2, as
+f1(x):= lim
+ξ→0−
+f(x+ ξn1), f 2(x):= lim
+ξ→0−
+f(x+ ξn2),
+for all x∈Σ(t), and the following jump and average operators across Σ( t):
+JfK:=f1 −f2 JfnK:=f1n1 + f2n2, {{f}}:=1
+2
+(
+f1 + f2
+)
+. (1)
+In the case of a thin structure that has a boundary inside the ﬂuid domain (for example with a tip), these
+quantities can be deﬁned similarly. For the details, we refer to [Alauzet et al., 2016] and Remark 3.1
+below.
+While the ﬂuid and solid equations are standard and will be introduced in Section 2.3, we give some
+details on the porous medium model in the following section.
+2.2 Porous medium model and Navier-Stokes-Darcy coupling
+We consider the conﬁguration sketched in Figure 2, where a thin porous layer Ω p = Σp ×(−ϵp
+2 ,ϵp
+2 ) ∈Rd
+(d = 2 ,3) with midsurface Σ p is coupled to a surrounding ﬂuid in a ﬁxed domain Ω f ⊂ Rd. The
+surrounding ﬂuid is governed by the Navier-Stokes equations
+{
+ρf(
+∂tu+ u·∇u
+)
+−div σf(u,p) = 0 in Ω f,
+div u= 0 in Ω f.
+(2)
+Here, udenotes the ﬂuid velocity and p the ﬂuid pressure in Ω f. The Cauchy stress tensor is given by
+σf := 2µfε(u) −pI, ε(u) = 1
+2
+(
+∇u+ ∇uT
+)
+,
+3
+===PAGE 4===
+γf
+Ω pn
+γo
+Ω f
+Σ pϵp
+Figure 2: Porous medium domain Ω p with interface γf to Ωf and exterior boundary γo.
+where I denotes the identity matrix.
+In the porous domain Ω p, we assume a Darcy law
+{
+ul + K∇pl = 0 in Ω p,
+∇·ul = 0 in Ω p, (3)
+where ul denotes the Darcy velocity,pl the Darcy pressure and Kis a d×dmatrix such that the following
+decomposition holds
+K∇pl = Kτ∇τpl + Kn∂npl,
+with Kτ,Kn ∈R+. Here, n is the unit normal vector of the mid-surface Σ p that points towards the
+exterior boundary γo, ∂n = n∂n and ∇τ := Pτ∇stands for the corresponding tangential part of the
+gradient
+Pτ := (I−n⊗n).
+Furthermore, we assume that the porous layer is very thin and consider the limit case ϵp →0. Let the
+outer boundary of Ω p be denoted by γo and the interior boundary connecting to the ﬂuid domain Ω f by
+γf, see Figure 2. We assume zero normal velocity ( ul ·n= 0) on the outer boundary γo and continuity
+of normal velocities and normal stresses on γf. For the tangential ﬂuid stresses, we consider the Beavers-
+Joseph-Saﬀman coupling conditions [Saﬀman, 1971]. By uτ := Pτu, we denote the tangential part of the
+velocity vector and by σf,n = nTσfnand σf,τ = Pτσfnthe normal and tangential part of the Cauchy
+stress tensor σf introduced above. The coupling conditions between porous medium Ωp and ﬂuid Ωf read
+
+
+
+σf,n = −pl on γf,
+u·n= ul ·n on γf,
+σf,τ = − α√
+Kτϵp
+uτ on γf.
+(4)
+We note that the condition for the tangential stresses, in the last line, corresponds to a Navier-slip
+boundary condition for the ﬂuid. In contrast to this boundary condition for the ﬂuid, the normal
+velocity u·nis not zero here, as the ﬂuid can enter the porous layer.
+The appropriate choice of the parameter α in the last line of (4) depends on the application. In
+the case that γf correponds to a symmetry boundary within a larger ﬂuid domain, where contact can
+take place, for example between two contacting valves, it is appropriate to set α= 0 (pure slip). If the
+porous layer is, however, placed at a rigid wall, the Beavers-Joseph-Saﬀman condition withα> 0 is more
+appropriate [Saﬀman, 1971, Mikelic and J¨ ager, 2000]. The parameterα depends on the structure of the
+porous layer. Values 0 .01 < α <5 have been suggested in [Nield et al., 2006]. We will consider both
+kind of conditions in the numerical examples of Section 4.
+Introducing the averaged porous pressure Pl as
+Pl = 1
+2 (pl|γf + pl|γo) in Σ p, (5)
+the following equations can be derived in the limit case ϵp →0 (see [Martin et al., 2005, Burman et al.,
+2021])
+
+
+
+−∇τ ·(ϵpKτ∇τPl) = u·n on Σ p,
+σf,n = −Pl −ϵpK−1
+n
+4 u·n on Σ p,
+σf,τ = − α√
+Kτϵp
+uτ on Σ p.
+(6)
+Note that the only remaining porous medium variable is the averaged pressure Pl. In the limit Kn,Kτ →
+0, the coupling conditions turn into a Navier-slip boundary condition for the ﬂuid on Σ p.
+4
+===PAGE 5===
+2.3 Fluid-structure-porous-contact interaction model
+We assume that Ωf(t) is ﬁlled by an incompressible ﬂuid governed by the Navier-Stokes equations. The
+domain Ωs(t) is occupied by a solid media described by a beam or shell solid model (given in terms of
+an abstract surface diﬀerential operator L) on a (d−1)-dimensional domain Σ or by the elastodynamics
+equations in the case of a d-dimensional domain Ωs. The ﬂuid and solid equations are coupled with no-
+slip interface conditions on the ﬂuid-structure interface Σ( t). The solid is constrained to not penetrate
+into the porous medium Σ p via the (relaxed) unilateral frictionless contact conditions
+d·n−gϵ ≤0, λ ≤0, λ (d·n−gϵ) = 0 on Σ , (7)
+Here, gϵ := g−ϵg, where g denotes the gap function to Σ p and ϵg >0 is a small parameter. The symbol
+λstands for the normal component of the contact traction, which corresponds to the Lagrange multiplier
+associated to the no-penetration condition.
+The proposed ﬂuid-structure-porous-contact interaction model is hence formulated as follows: Find
+the ﬂuid velocity and pressure u: Ωf ×R+ →Rd, p: Ωf ×R+ →R, the solid displacement and velocity
+d: Ωs ×R+ →Rd,
+.
+d: Ωs ×R+ →Rd, the Darcy porous pressure Pl : Σp ×R+ →R and the Lagrange
+multiplier λ: Σ ×R+ →R such that, for all t∈R+, the following relations are satisﬁed
+• Fluid problem:
+
+
+
+ρf(
+∂tu+ u·∇u
+)
+−div σf(u,p) = 0 in Ω f(t),
+div u= 0 in Ω f(t),
+u= 0 on Γ ,
+(8)
+• Porous layer:
+{
+−∇τ ·(ϵpKτ∇τPl) = ul ·n on Σ p,
+ϵpKττ ·∇τPl = 0 on ∂Σp, (9)
+• Solid problem:
+
+
+
+ρsϵs∂t
+.
+d+ L(d) = T on Ω s = Σ,
+.
+d= ∂td on Ω s = Σ,
+d= 0 on ∂Ωs ∩Γ,
+(10)
+in case of a thin-walled solid, or
+
+
+
+ρs∂t
+.
+d−div σs (d) = 0 on Ω s,
+.
+d= ∂td on Ω s,
+d= 0 on ∂Ωs ∩Γ,
+(11)
+in case of a thick-walled solid.
+• Contact conditions:
+d·n−gϵ ≤0, λ ≤0, λ (d·n−gϵ) = 0 on Σ . (12)
+• Fluid-structure coupling conditions:
+{
+φ= IΩs + d, Ωs(t) = φt(Ωs), Ωf(t) = Ω\Ωs(t),
+u=
+.
+d◦φ−1
+t on Σ( t),
+(13)
+and
+∫
+Σ
+(T −λn) ·w= −
+∫
+Σ(t)
+Jσf(u,p)nK ·w◦φ−1
+t , (14)
+or
+∫
+Σ
+(σs −λI)n·w= −
+∫
+Σ(t)
+σf(u,p)n·w◦φ−1
+t (15)
+for all test functions w, respectively in the case of the coupling with a thin- or thick-walled solid.
+5
+===PAGE 6===
+• Fluid-porous coupling conditions:
+
+
+
+ul ·n= u·n on Σ p,
+σf,n = −Pl −ϵpK−1
+n
+4 u·n
+  
+=: σp
+on Σ p,
+σf,τ = − α√
+Kτϵp
+uτ on Σ p.
+(16)
+The relations in (13)-(15) enforce the geometrical compatibility and the kinematic and the dynamic
+coupling at the interface between the ﬂuid and the solid, respectively. It should be noted that the
+no-penetration condition in (12) is already imposed at an ϵg-distance to the porous layer Σ p. This
+modeling simpliﬁcation circumvents most of the numerical diﬃculties associated with the topological
+change in the ﬂuid domain induced by the exact contact condition (i.e., with ϵ = 0), such as switching
+between the contact and ﬂuid-solid interfaces and presence of isolated small ﬂuid regions (see [Ager et al.,
+2020]). Moreover, it also facilitates the explicit treatment of the geometric condition in the ﬂuid-structure
+coupling (see Section 3).
+2.3.1 Mechanical consistency
+In the ﬂuid-structure-porous-contact interaction model (8)-(16), a very thin ﬂuid layer always remains
+between the solid and porous medium during contact. Owing to the relations (16), the behavior of the
+ﬂuid conﬁned in the contact layer is expected to be very close to the one of the porous ﬂuid. Indeed,
+this is a consequence of the kinematic-dynamics relations (16) 1,2, which are enforced both during and
+in absence of contact. If a part of Σ( t) is in contact with Σ p accoding to (7), the value of σf,n (resp.
+u·n) on this part Σ(t) will be close to σp (resp. ul ·n) on the corresponding part of Σ p. As a result, all
+the kinematic and dynamic relations acting on the solid during contact have a physical meaning, which
+guarantees the mechanical consistency of the proposed ﬂuid-structure-contact interaction model.
+More precisely, owing to (15), in the case of a thick-walled solid the Lagrange multiplier for the
+no-penetration condition will formally assume the form
+λ= σs,n −σf,n
+  
+=: JσnK
+≈σs,n −σp ◦π on Σ ,
+where we write σs,n := nTσsnfor the solid normal traction and π denotes a (closest-point) projection
+from Σ( t) to Σ p. Both, the solid stresses σs,n and the ”porous stresses” σp have a physical meaning
+during solid-porous contact. Hence, this porous-contact approach gives a physical meaning to the stresses
+generated in the inﬁnitesimal ﬂuid layer, in contrast to the relaxed contact formulation in [Burman
+et al., 2020a], where the ﬂuid stresses σf,n did not allow for a direct physical interpretation. A similar
+argumentation holds true for the thin-walled solid case, where
+λ=
+(
+ρsϵs∂t
+.
+d+ L(d)
+)
+·n+ Jσf,nK ≈
+(
+ρsϵs∂t
+.
+d+ L(d)
+)
+·n+ σp ◦π−σf,n|2 on Σ .
+In the spirit of [Alart and Curnier, 1991], the Lagrange multiplier can further be eliminated, which
+in the case of a thick-walled solid results in the non-linear contact condition
+JσnK = −γC
+[
+d·n−gϵ −γ−1
+C JσnK  
+=: PγC(d·n,JσnK)
+]
++ on Σ , (17)
+for γC >0. This can be embedded in an elegant way in the variational formulation using a Nitsche-based
+approach, see [Burman et al., 2020a] and Section 3. For a thin solid, a similar approach is possible,
+with the additional diﬃculty that the normal solid traction on the mid-surface is given in terms of the
+normal PDE residual
+(
+ρsϵs∂t
+.
+d+ L(d)
+)
+·n, which is rarely available at the discrete level. On the other
+hand, it has been shown (see [Burman et al., 2017, Scholz, 1984, Chouly and Hild, 2012]) for the case of
+a thin-walled solid that a pure penalty approach (i.e. neglecting the normal traction λ in the term Pγc)
+leads to a ﬁrst-order approximation. The detailed variational formulations for both the case of a thick-
+and a thin-walled solid will be given in the next section.
+The main advantage of this method is its simplicity. Moreover, it is expected from a mechanical
+point of view that the behavior of the ﬂuid conﬁned in the contact layer is close to the porous ﬂuid, as
+6
+===PAGE 7===
+explained above. The porous medium and the structure are always coupled with the ﬂuid only and never
+directly to each other. This avoids switches in the variational formulation, which would be necessary
+in the transition between ﬂuid-solid and solid-porous interaction ([Burman et al., 2021]). On the other
+hand, the solid perceives indirectly the presence of the porous layer through the ﬂuid stresses and velocity
+during contact. The resulting numerical approach is highly competitive in terms of computational costs
+compared to approaches using Lagrange multipliers and/or active-sets.
+2.3.2 Seepage
+The proposed ﬂuid-structure-porous-contact interaction model (8)-(16) allows for seepage in the sense
+that ﬂuid can ﬂow through the porous layer Σp, for example to connect a cavity in the central part of the
+contact surface with the exterior ﬂuid. These could emerge when the impact of the structure happens
+in the lateral parts of the structure ﬁrst or when contact of the solid is released in a central part of the
+contact surface only. This is an important aspect in the modelling of ﬂuid-structure-contact interaction,
+as otherwise unphysical conﬁgurations might result. As an example consider the situation sketched in
+Figure 3, where a solid body is in contact with the lower wall Σ p at initial time (left sketch). When a
+(suﬃciently strong) force f is applied in the central part of Ω s, while the body is ﬁxed at the lateral
+parts, contact will be released in the central part only. If no seepage along Σp is allowed, a vacuum would
+emerge between Ωs and Σp. While one could argue that this paradox is already circumvented by using
+the relaxed contact conditions (7), we note that only the porous layer gives a physical meaning to the
+ﬂuid ﬁlling the contact layer.
+Ω f
+Σ p
+Ω s
+f
+Ω s
+Ω f
+Σ p
+f
+Figure 3: Illustrative example to motivate the role of seepage in ﬂuid-structure interaction with contact:
+Contact of a solid body with the lower wall is released in the central part of the contact surface, when a
+speciﬁc force f is applied. Without seepage on Σ p a vacuum would be created.
+3 Numerical methods
+This section is devoted to the numerical discretisation of the ﬂuid-structure-porous-contact interaction
+model (8)-(16). Two numerical approaches will be considered which basically depend on thin- or thick-
+walled nature of the solid model and on the formalism used for the ﬂuid-structure coupling (mixed
+Lagrangian-Eulerian or fully Eulerian formalisms). For an accurate discretisation of the ﬂuid-structure-
+porous-contact interaction model (8)-(16), two diﬀerent strategies will be considered in the numerical
+examples reported in Section 4. The ﬁrst strategy is based on an unﬁtted Nitsche-XFEM method,
+drawing on [Burman and Fern´ andez, 2014, Alauzet et al., 2016]. The second strategy is a ﬁtted ﬁnite
+element method, following [Frei and Richter, 2014]. In both cases, we will use equal-order ﬁnite element
+methods.
+To ﬁx ideas, we will present the numerical approaches for two speciﬁc combinations of these com-
+ponents (mixed Lagrangian-Eulerian vs. Fully Eulerian, ﬁtted vs. unﬁtted ﬁnite elements, thick-walled
+vs. thin-walled structures), namely a mixed Lagrangian-Eulerian approach with a thin-walled solid using
+unﬁtted ﬁnite elements in Section 3.1 and a fully Eulerian approach with a thick-walled solid using ﬁtted
+ﬁnite element discretisation in Section 3.2. Diﬀerent combinations are possible as well, but will not be
+considered in the remainder of this article.
+3.1 Lagrange-Eulerian formalism with immersed thin-walled solids
+In what follows, the parameter δt >0 stands for the time-step length and tn := nδt denotes the time
+instant at time level n ∈N. The symbol xn generally denotes an approximation of x(tn), for a given
+time valued function x(t). We also introduced the notation
+∂δtxn := 1
+δt
+(
+xn −xn−1)
+,
+7
+===PAGE 8===
+⌦
+v h, 1 2 X h, 1
+<latexit sha1_base64="bvAA2TrDKFQkb4BVVZCEzBAMo40=">AAAB/HicbZDLSsNAFIZPvNZ6i3bpZrAILqQkVdBl0Y3LCvYCbQiT6aQdOpmEmUkhhPoqblwo4tYHcefbOG2z0NYfBj7+cw7nzB8knCntON/W2vrG5tZ2aae8u7d/cGgfHbdVnEpCWyTmsewGWFHOBG1ppjntJpLiKOC0E4zvZvXOhErFYvGos4R6ER4KFjKCtbF8uzLx89GFO+0zgboLRL5ddWrOXGgV3AKqUKjp21/9QUzSiApNOFaq5zqJ9nIsNSOcTsv9VNEEkzEe0p5BgSOqvHx+/BSdGWeAwliaJzSau78nchwplUWB6YywHqnl2sz8r9ZLdXjj5UwkqaaCLBaFKUc6RrMk0IBJSjTPDGAimbkVkRGWmGiTV9mE4C5/eRXa9Zp7Was/XFUbt0UcJTiBUzgHF66hAffQhBYQyOAZXuHNerJerHfrY9G6ZhUzFfgj6/MHUVWT5g==</latexit>
+v h, 2 2 X h, 2
+<latexit sha1_base64="JzR65WulX1l1hj86MrCTcSJBdOw=">AAAB+3icbZDLSsNAFIZPvNZ6i3XpZrAILqQkVdBl0Y3LCvYCbQiT6aQdOpmEmUmxhLyKGxeKuPVF3Pk2TtsstPWHgY//nMM58wcJZ0o7zre1tr6xubVd2inv7u0fHNpHlbaKU0loi8Q8lt0AK8qZoC3NNKfdRFIcBZx2gvHdrN6ZUKlYLB71NKFehIeChYxgbSzfrkz8bHRRz/tMoO4Cfbvq1Jy50Cq4BVShUNO3v/qDmKQRFZpwrFTPdRLtZVhqRjjNy/1U0QSTMR7SnkGBI6q8bH57js6MM0BhLM0TGs3d3xMZjpSaRoHpjLAeqeXazPyv1kt1eONlTCSppoIsFoUpRzpGsyDQgElKNJ8awEQycysiIywx0SausgnBXf7yKrTrNfeyVn+4qjZuizhKcAKncA4uXEMD7qEJLSDwBM/wCm9Wbr1Y79bHonXNKmaO4Y+szx/4XZO+</latexit>
+T h, 2
+<latexit sha1_base64="WQXCTAGxL8gp5gxhA2CHyiKBrNg=">AAAB+nicbVDLSsNAFL2pr1pfqS7dBIvgQkpSBV0W3bis0Be0IUymk3boZBJmJkqJ+RQ3LhRx65e482+ctFlo64GBwzn3cs8cP2ZUKtv+Nkpr6xubW+Xtys7u3v6BWT3syigRmHRwxCLR95EkjHLSUVQx0o8FQaHPSM+f3uZ+74EISSPeVrOYuCEacxpQjJSWPLM6DJGaYMTSdualk/NG5pk1u27PYa0SpyA1KNDyzK/hKMJJSLjCDEk5cOxYuSkSimJGssowkSRGeIrGZKApRyGRbjqPnlmnWhlZQST048qaq783UhRKOQt9PZkHlcteLv7nDRIVXLsp5XGiCMeLQ0HCLBVZeQ/WiAqCFZtpgrCgOquFJ0ggrHRbFV2Cs/zlVdJt1J2LeuP+sta8KeoowzGcwBk4cAVNuIMWdADDIzzDK7wZT8aL8W58LEZLRrFzBH9gfP4AOTCT+A==</latexit>
+T h, 1
+<latexit sha1_base64="mR5HQ2qFE7FF8uGNI4qc9S/t6Cs=">AAAB+nicbVDLSsNAFL2pr1pfqS7dBIvgQkpSBV0W3bis0Be0IUymk3boZBJmJkqJ+RQ3LhRx65e482+ctFlo64GBwzn3cs8cP2ZUKtv+Nkpr6xubW+Xtys7u3v6BWT3syigRmHRwxCLR95EkjHLSUVQx0o8FQaHPSM+f3uZ+74EISSPeVrOYuCEacxpQjJSWPLM6DJGaYMTSdualk3Mn88yaXbfnsFaJU5AaFGh55tdwFOEkJFxhhqQcOHas3BQJRTEjWWWYSBIjPEVjMtCUo5BIN51Hz6xTrYysIBL6cWXN1d8bKQqlnIW+nsyDymUvF//zBokKrt2U8jhRhOPFoSBhloqsvAdrRAXBis00QVhQndXCEyQQVrqtii7BWf7yKuk26s5FvXF/WWveFHWU4RhO4AwcuIIm3EELOoDhEZ7hFd6MJ+PFeDc+FqMlo9g5gj8wPn8AN6uT9w==</latexit>
+⌃
+<latexit sha1_base64="8uUTfaFO8A7AyjqC00nNqslPKhE=">AAAB7XicdVDLSsNAFJ34rPVVdelmsAiuQpKGtu6KblxWtA9oQ5lMJ+3YmUyYmQgl9B/cuFDErf/jzr9x0lZQ0QMXDufcy733hAmjSjvOh7Wyura+sVnYKm7v7O7tlw4O20qkEpMWFkzIbogUYTQmLU01I91EEsRDRjrh5DL3O/dEKiriWz1NSMDRKKYRxUgbqd2/oSOOBqWyY5/Xq55fhY7tODXXc3Pi1fyKD12j5CiDJZqD0nt/KHDKSawxQ0r1XCfRQYakppiRWbGfKpIgPEEj0jM0RpyoIJtfO4OnRhnCSEhTsYZz9ftEhrhSUx6aTo70WP32cvEvr5fqqB5kNE5STWK8WBSlDGoB89fhkEqCNZsagrCk5laIx0girE1ARRPC16fwf9L2bLdie9d+uXGxjKMAjsEJOAMuqIEGuAJN0AIY3IEH8ASeLWE9Wi/W66J1xVrOHIEfsN4+Acy8j0k=</latexit>
+| {z }
+⌦
+f
+1
+<latexit sha1_base64="TdIVAldTj3zR/rc26hwD2dzpuCY=">AAACI3icbVA9T8MwEHXKVylfAUYWiwqJqUoACcRUwcJGkSggNSVynEuxajup7SBVUf4LC3+FhQGEWBj4L7ilA1CedKen9+5k34syzrTxvA+nMjM7N79QXawtLa+srrnrG1c6zRWFNk15qm4iooEzCW3DDIebTAEREYfrqH868q/vQWmWykszzKArSE+yhFFirBS6x0EuY1CRIhSKYDDISTzdMS7DIjgX0CO3RaAETsrQL0O37jW8MfA08SekjiZohe5bEKc0FyAN5UTrju9lplsQZRjlUNaCXENGaJ/0oGOpJAJ0txjfWOIdq8Q4SZUtafBY/blREKH1UER2UhBzp/96I/E/r5Ob5KhbMJnlBiT9fijJOTYpHgWGY6aAGj60hFDF7F8xvSM2L2NjrdkQ/L8nT5OrvYa/39i7OKg3TyZxVNEW2ka7yEeHqInOUAu1EUUP6Am9oFfn0Xl23pz379GKM9nZRL/gfH4BJO6lxQ==</latexit>
+| {z }
+⌦
+f
+2
+<latexit sha1_base64="RBgbWtCxfEcSx86iG/emL/g4J9I=">AAACHXicbVC7TsMwFHV4lvIKMLJYVEhMVVIqwVjBwkaRaEFqSuQ4N8XCdlLbQaqi/AgLv8LCAEIMLIi/wS0deB3pXh2dc6/se6KMM20878OZmZ2bX1isLFWXV1bX1t2Nza5Oc0WhQ1OeqsuIaOBMQscww+EyU0BExOEiujke+xe3oDRL5bkZZdAXZCBZwigxVgrdZpDLGFSkCIUiGA5zEn/vGJdhEZwKGJCrIlACJ2XYKEO35tW9CfBf4k9JDU3RDt23IE5pLkAayonWPd/LTL8gyjDKoawGuYaM0BsygJ6lkgjQ/WJyXYl3rRLjJFW2pMET9ftGQYTWIxHZSUHMtf7tjcX/vF5uksN+wWSWG5D066Ek59ikeBwVjpkCavjIEkIVs3/F9JrYpIwNtGpD8H+f/Jd0G3V/v944a9ZaR9M4Kmgb7aA95KMD1EInqI06iKI79ICe0LNz7zw6L87r1+iMM93ZQj/gvH8CARqjEg==</latexit>
+Figure 4: One dimensional illustration of the overlapping meshes Tn
+h,i and of the construction of the discrete
+spaces Xn
+h,i.
+for the ﬁrst-order backward diﬀerence.
+We consider the ﬂuid-structure-porous-contact interaction problem (8)-(16) in the case of the coupling
+with immersed thin-walled solids. The time discretisation is performed with a backward-Euler scheme,
+including a semi-implicit treatment of the the convective term in (8) and an explicit treatment of the
+geometric coupling (13)1. As regards the spatial discretisation, an unﬁtted ﬁnite element approximation
+with overlapping meshes is considered for the ﬂuid-solid coupling, by drawing on the Nitsche-XFEM
+method reported in [Alauzet et al., 2016, Burman and Fern´ andez, 2014]. The ﬂuid-porous system is
+discretised by a standard ﬁtted ﬁnite element approximation.
+For the solid, we start by assuming that there exists a positive form as : W ×W −→R, linear with
+respect to the second argument, such that
+as(
+d,w) =
+(
+L(d),w
+)
+Σ
+for all w ∈ W := [ H1
+Γ∩∂Σ(Σ)]d, where W stands for the space of admissible displacements. Let
+{Ts
+h}0<h<1 be a family of triangulations of Σ. We consider the standard space of continuous piece-
+wise aﬃne functions
+Xs
+h:=
+{
+vh ∈C0(Σ)
+⏐⏐vh|K ∈P1(K), ∀K ∈T s
+h
+}
+, Wh := [Xs
+h]d ∩W.
+The contact condition (12) is approximated via a penalty method (see, e.g., [Scholz, 1984]), by adding
+the following penalty term into the solid discrete problem:
+γcEϵs
+h2
+([
+dn
+h ·n−gε
+]
++,wh
+)
+Σ,
+where E is the solid Young modulus and γc >0 is the (dimensionless) penalty parameter.
+For a given discrete displacement approximation dn
+h ∈Wh at time tn, we deﬁne its associated defor-
+mation map by φn
+h:=IΣ + dn
+h. This map characterises the current solid conﬁguration (i.e., at time level
+n), as Σ n:=φn
+h(Σ). As indicated above, we consider an explicit update for the physical ﬂuid domain in
+(13)1, namely,
+Ωf,n:=Ω\Σn−1, (18)
+which has the eﬀect of removing the geometrical non-linearities in the ﬂuid problem (8).
+Let {Th}0<h<1 a family of triangulations of Ω. Owing to (18), for each Th we deﬁned two overlapping
+meshes Tn
+h,i, i= 1,2, such that Tn
+h,i covers the i-th ﬂuid region Ωf,n
+i deﬁned by Σn−1 through (18). Note
+that each triangulation Tn
+h,i is ﬁtted to the exterior boundary Γ ∪Σp, but in general not to Σ n−1 (nor
+Ts
+h), see Figure 4. There will be duplicated elements, i.e., such that K ∈T n
+h,1 ∩T n
+h,2, but this is only
+allowed when K∩Σn−1 ̸= ∅. We denote by Ω f,n
+h,i the domain covered by Tn
+h,i, viz.,
+Ωf,n
+h,i:=int
+
+ ⋃
+K∈Tn
+h,i
+K
+
+.
+We can hence introduce the following spaces of continuous piecewise aﬃne functions
+Xn
+h,i:=
+{
+vh ∈C0(Ωf,n
+h,i)
+⏐⏐vh|K ∈P1(K), ∀K ∈T n
+h,i
+}
+.
+8
+===PAGE 9===
+and set
+Vn
+h,i:=[Xn
+h,i]d ∩[H1
+Γ(Ωf,n)]d, Q n
+h,i:=Xn
+h,i ∩L2
+0(Ωf,n).
+For the approximation of the ﬂuid velocity and pressure we will consider the following time-dependent
+discrete product spaces
+Vn
+h :=Vn
+h,1 ×Vn
+h,2, Q n
+h:=Qn
+h,1 ×Qn
+h,2. (19)
+The functions in (19) are continuous in the physical ﬂuid domain Ω f,n
+i , but discontinuous across the
+interface location Σn−1 (see Figure 4).
+Algorithm 1 Strongly coupled scheme for ﬂuid-structure-porous-contact interaction (thin-walled solid).
+For n≥1:
+1. Interface update:
+φn−1
+h = IΣ + dn−1
+h , Σn−1 = φn−1
+h (Σ), Ωf,n = Ω\Σn−1.
+2. Find
+(
+un
+h,pn
+h,
+.
+dn
+h,dn
+h,Pn
+l,h
+)
+∈Vn
+h ×Qn
+h ×Wh ×Wh ×Sh with
+.
+dn
+h = ∂δtdn
+h such that
+ρf(
+∂δtun
+h,vh
+)
+Ωn + af,n
+h
+(
+un−1
+h ; (un
+h,pn
+h),(vh,qh)
+)
++ ρsϵs(
+∂δt
+.
+dn
+h,wh
+)
+Σ + as(dn
+h,wh)
++ γcEϵs
+h2
+([
+dn
+h ·n−gϵ
+]
++,wh ·n
+)
+Σ −
+2∑
+i=1
+(
+σf(un
+h,i,pn
+h,i)ni,vh,i −wh
+)
+Σn−1
+−
+2∑
+i=1
+(
+un
+h,i −
+.
+dn
+h,σf(vh,i,−qh,i))ni
+)
+Σn−1 + γµ
+h
+2∑
+i=1
+(
+un
+h,i −
+.
+dn
+h,vh,i −wh
+)
+Σn−1
++ α√
+Kτϵp
+(un
+h,τ,vh,τ)Σp −(σp,vh ·n)Σp + (ϵpKτ∇τPn
+l,h,∇τql,h)Σp −
+(
+un
+h ·n,ql,h
+)
+Σp
+= 0 (20)
+for all (vh,qh,wh,ql,h) ∈Vn
+h ×Qn
+h ×Wh ×Sh, where the porous stress σp is given by
+σp := −Pn
+l,h−ϵpK−1
+n
+4 un
+h ·n on Σ p.
+We can now introduce the corresponding ﬂuid discrete tri-linear form (see [Alauzet et al., 2016]):
+af,n
+h
+(
+zh; (uh,ph),(vh,qh)
+)
+:=2µ
+(
+ϵ(uh),ϵ(vh)
+)
+Ωf,n + ρf(
+zh ·∇uh,vh
+)
+Ωf,n + ρf
+2
+(
+(divzh)uh,vh
+)
+Ωf,n
+−ρf(
+{{zh}}·nJuhK,{{vh}}
+)
+Σn−1 −ρf
+2
+(
+Jzh ·nK,{{uh ·vh}}
+)
+Σn−1
+−(ph,div vh)Ωf,n + (divuh,qh)Ωf,n
++ sn
+v,h(zh; uh,vh) + sn
+p,h(zh; ph,qh) + gn
+h(uh,vh).
+For consistency the bulk terms are integrated in the physical domain Ω f,n, which requires a speciﬁc
+track of the interface intersections within the ﬂuid domain (see e.g. [Massing et al., 2013, Alauzet et al.,
+2015, Zonca et al., 2018]). The terms sn
+v,h and sn
+p,h respectively correspond to the continuous interior
+penalty velocity and pressure stabilisation operators, given by (see, e.g., [Burman et al., 2006]):
+sn
+v,h(zh; uh,vh):=γvh2
+2∑
+i=1
+∑
+F∈Fn
+h,i
+ξ
+(
+ReF(zh)
+)
+∥zh ·n∥L∞(F)
+(
+J∇uhKF,J∇vhKF
+)
+F,
+sn
+p,h(zh; ph,qh):=γph2
+2∑
+i=1
+∑
+F∈Fn
+h,i
+ξ
+(
+ReF(zh)
+)
+∥zh∥L∞(F)
+(
+J∇phKF,J∇qhKF
+)
+F,
+where Fn
+h,i denotes the set of interior edges or faces of Tn
+h,i, Re F(zh):=ρf∥zh∥L∞(F)hµ−1 denotes the
+local Reynolds number, ξ(x) := min{1,x}is a cut-oﬀ function and γp,γv >0 are user-deﬁned parameters.
+9
+===PAGE 10===
+Finally, gn
+h is the so-called ghost-penalty operator, given by
+gn
+h(uh,vh):=γgµh
+2∑
+i=1
+∑
+F∈FΣn−1
+i,h
+(
+J∇ui,hKF,J∇vi,hKF
+)
+F,
+where FΣn−1
+i,h denotes the set of interior edges or faces of the elements intersected by Σ n−1. This term is
+added to guarantee robustness independent of the way the interface cuts the ﬂuid mesh. The underlying
+idea is to extend the coercivity of the bi-linear form to the whole computational domain, see [Burman,
+2010] or [Lehrenfeld and Olshanskii, 2019] for diﬀerent possibilities.
+For the approximation of the porous system, we consider a family of triangulation {Tp
+h }h>0 of Σp, so
+that each Tp
+h is ﬁtted Th. We then consider the standard space of continuous piecewise aﬃne functions
+for the approximation of the porous pressure Pl
+Sh:=
+{
+vh ∈C0(Σp)
+⏐⏐vh|K ∈P1(K), ∀K ∈T p
+h
+}
+.
+In summary, the resulting fully discrete method is reported in Algorithm 1. We use the notation
+un
+h,i,vn
+h,i,pn
+h,i,qn
+h,i(i = 1 ,2) introduced in (1) for the two parts of the discontinuous functions across
+Σn−1. Note that the kinematic-dynamic interface coupling (13) 2-(14) is enforced in a consistent and
+strongly coupled fashion through Nitsche’s method (see [Burman and Fern´ andez, 2014, Alauzet et al.,
+2016]).
+Remark 3.1. If the interface has a boundary inside the ﬂuid domain (the so-called), we consider the
+construction of the ﬂuid and solid discrete spaces proposed in [Alauzet et al., 2016] (see [Gerosa, 2021,
+Chapter 6] for an extension to the 3D case). A virtual interface ˜Σn−1 is introduced by connecting the
+interface tip with the ﬂuid vertex opposite to the edge intersected by the interface and therefore the ﬂuid
+domain is closed. Afterwards, we enforce the kinematic/dynamic continuity of the ﬂuid on ˜Σn−1 in a
+discontinuous Galerkin fashion (see, e.g., [Di Pietro and Ern, 2012]). More precisely, the following terms
+are added to (20)
+−
+(
+{{σf(un
+h,pn
+h)}}n,JvhK
+)
+˜Σn−1 −
+(
+{{σf(vh,−qh)}}n,Jun
+hK
+)
+˜Σn−1 + γµ
+h
+(
+Jun
+hK,JvhK
+)
+˜Σn−1.
+3.2 Fully Eulerian formalism with immersed thick-walled solids
+In a fully Eulerian approach the current displacement d(x,t) is deﬁned by the relation
+x−d(x,t) = ˆx, (21)
+where ˆxis the corresponding point in the reference conﬁguration Ω s. This means that the displacement
+can be used to trace back points x∈Ωs(t) to their reference position ˆxin Ωs and hence to determine
+the domain aﬃliation of a point x∈Ω at time t. As in the previous section, we use again an explicit
+approach to avoid the issues related to geometrical non-linearities
+Ωs,n :=
+{
+x∈Ω,
+⏐⏐x−dn−1
+h ∈Ωs}
+, Σn :=
+{
+x∈Ω,
+⏐⏐x−dn−1
+h ∈Σ
+}
+, Ωf,n := Ω \(Ωs,n ∪Σn) .
+Numerically, the domain aﬃliations can be determined by the Initial Point Set (backward characteristics)
+method (see, e.g., [Dunne, 2006, Cottet et al., 2008, Frei, 2016]). To evaluate the displacement dn−1
+h in
+points x∈Ωf,n−1 near the interface Σ n−1, that could belong to Ω s,n in the next step, an extension of
+the solid displacement to a small layer around the interface is required (see, e.g., [Richter, 2013]). The
+domain aﬃliation can be computed in a separate step before setting up the variational formulation as
+shown in Algorithm 2, or ”on-the-ﬂy” while setting up the ﬁnite element formulation.
+As an alternative to the unﬁtted ﬁnite element method presented in the previous section, we consider
+here a ﬁtted ﬁnite element method for spatial discretisation. We brieﬂy describe the locally modiﬁed
+ﬁnite element method as an example in two space dimensions (see [Frei and Richter, 2014]). The method
+is based on a ﬁxed coarse triangulation T2h, which is independent of the interface position, and a further
+subtriangulation of the coarse elements P ∈T2h, which resolves the interface, see Figure 5. We restrict
+ourselves to linear ﬁnite elements and a linear interface approximation. A second-order approximation
+has been presented recently in [Frei et al., 2020].
+In order to resolve the interface locally, we split each coarse cell cut by the interface into 8 subtri-
+angles K1,...,K 8 and move some of the interior vertices to the interface, such that a linear interface
+10
+===PAGE 11===
+ΣhΣ Ωf
+Ωs
+Figure 5: Example of a locally ﬁtted ﬁnite element discretisation with 4 coarse cells.
+approximation is obtained. The position of the 9 degrees of freedom x1,...,x 9 in each coarse cell are
+described by a piecewise linear reference map from the reference patch ˆP = [0,1]2
+ξP : ˆP ↦→P, ξ P ∈QP :=
+{
+φh ∈C0( ˆP)
+⏐⏐ξ|Ki ∈P1(Ki), i= 1,..., 8
+}
+that fulﬁlls the 9 conditions ξP(ˆxi) = xi, i= 1,..., 9, where ˆxi denotes the (ﬁxed) Lagrangian points on
+the reference patch. In elements that are not aﬀected by the interface piecewise bilinear shape functions
+can be used on four quadrilaterals alternatively, see the lower left coarse cell in Figure 5. The locally
+modiﬁed ﬁnite element space is then given by
+Xlmfem,n
+h (Ω) :=
+{
+φh ∈C0(Ω),
+⏐⏐(φh ◦ξ−1)|P ∈QP ∀P ∈T2h
+}
+.
+By Xlmfem,n
+h (Ωi) we denote the space that results by eliminating all degrees of freedom that do not lie
+in a subdomain Ω i ⊂Ω or on its boundary. Then, we deﬁne the spaces
+Vn
+h :=
+[
+Xlmfem,n
+h (Ωf,n) ∩H1
+Γ(Ωf,n)
+]2
+, Q n
+h := Xlmfem,n
+h (Ωf,n), Wn
+h :=
+[
+Xlmfem,n
+h (Ωs,n) ∩H1
+Γ(Ωs,n)
+]2
+.
+The space Sh is deﬁned as in Section 3.1. We use an implicit form of the ﬂuid semi-linear form
+af,n
+h
+(
+uh,ph; vh,qh
+)
+:=2µ
+(
+ϵ(uh),ϵ(vh)
+)
+Ωf,n + ρf(
+uh ·∇uh,vh
+)
+Ωf,n −(ph,div vh)Ωf,n
++ (divuh,qh)Ωf,n + sn
+p,h(zh; ph,qh).
+To cope with the lack of inf-sup-stability of the discrete spaces, we use the (anisotropic) CIP pressure
+stabilisation developed in [Frei, 2019] for sn
+p,h. In contrast to (3.1), we have omitted the convection
+stabilisation, which will not be needed in the examples with a thick solid below. Moreover, a ghost-
+penalty term is not required, as we use a ﬁtted ﬁnite element discretisation.
+For the solid, we assume a hyperelastic material law with a corresponding variational formulation of
+the form
+as,n(dh,wh) := (σs(dh),∇wh)Ωs,n,
+where σs denotes the Cauchy stress tensor.
+Concerning time discretisation let us ﬁrst note that the variables un−1
+h and dn−1
+h are undeﬁned on
+parts of Ω s,n and Ωf,n, respectively, as both Ω s and Ωf are time-dependent. Thus, the method of lines
+can not be applied in a straight-forward way. To deal with this issue, we use the dG(0) variant of a
+family of Galerkin schemes that incorporates the characteristics of the domain movement in the Galerkin
+spaces [Frei and Richter, 2017b]. For the dG(0) variant the diﬀerence to a standard backward Euler
+scheme lies solely in the discretisation of the time derivative. We introduce the notation
+˜∂δtun
+h = un
+h −
+(
+un−1
+h ◦Ψ
+)
+δt −∂tΨ ·∇un
+h,
+where Ψ is an (arbitrary) map deﬁned in Ω that maps Ωf,n to Ωf,n−1 and Ωs,n to Ωs,n−1, respectively. Al-
+ternatively, one could use Eulerian time-stepping schemes with suitable extension operators. An implicit
+11
+===PAGE 12===
+Algorithm 2 Strongly coupled Eulerian approach for an FSI-contact problem with a thick-walled solid.
+For n≥1:
+1. Update the domain aﬃliations
+Ωs,n :=
+{
+x∈Ω,
+⏐⏐x−dn−1
+h ∈Ωs}
+, Σn :=
+{
+x∈Ω,
+⏐⏐x−dn−1
+h ∈Σ
+}
+, Ωf,n := Ω \(Ωs,n ∪Σn) .
+2. Find
+(
+un
+h,pn
+h,
+.
+dn
+h,dn
+h,Pn
+l,h
+)
+∈Vn
+h ×Qn
+h ×Wn
+h ×Wn
+h ×Sh with
+.
+dn
+h = ˜∂δtdn
+h and
+ρf(˜∂δtun
+h,vh
+)
+Ωf,n + af,n
+h
+(
+un
+h,pn
+h; vh,qh
+)
++ ρs(˜∂δt
+.
+dn
+h,wh
+)
+Ωs,n + as,n(dn
+h,wh)
++ γcE
+h
+([˜Pγc(dn
+h)]+,wh ·n
+)
+Σn −
+(
+σf(un
+h,pn
+h)n,vh −wh
+)
+Σn
+−
+(
+un
+h −
+.
+dn
+h,σf(vh,−qh))n
+)
+Σn + γµ
+h
+(
+un
+h −
+.
+dn
+h,vh −wh
+)
+Σn
++ α√
+Kτϵp
+(un
+τ,h,vh,τ)Σp −(σp,vh ·n)Σp + (ϵpKτ∇τPn
+l,h,∇τql,h)Σp −
+(
+un
+h,n,ql,h
+)
+Σp
+= 0 (22)
+for all (vh,qh,wh,ql,h) ∈Vn
+h ×Qn
+h×Wn
+h ×Sh, with the porous stress σp as deﬁned in Algorithm 1 and
+the contact term ˜Pγc deﬁned in (23).
+extension my means of ghost-penalties has been studied in [Lehrenfeld and Olshanskii, 2019, Burman
+et al., 2020b].
+Finally, let us note that due to the diﬀerent meaning of the displacement dn
+h in the current frame
+Ωs,n (see (21)), the no-penetration condition in (12) becomes
+dn
+h −
+(
+dn−1
+h ◦Ψ
+)
+−˜gn
+ϵ ≤0
+where ˜gn
+ϵ denotes the current distance to the lower wall Σ p minus ϵ and Ψ is a map from Σ n to Σn−1.
+The contact term takes the form
+˜PγC(dn
+h) = dn
+h −
+(
+dn−1
+h ◦Ψ
+)
+−˜gn
+ϵ −γ−1
+C JσnK, (23)
+where γC = γcE
+h , Edenotes the elasticity modulus of the solid and γc is a (dimensionless) contact
+parameter. We note that in contrast to the O(h−2)-weighting in the thin case, a weighting of O(h−1) is
+needed here [Chouly and Hild, 2012]. The resulting numerical method is reported in Algorithm 2.
+Remark 3.2. (Stability) In [Burman et al., 2020a] a stability result has been derived for a very similar
+variational formulation with slip- or no-slip boundary conditions on Σp instead of the porous medium.
+An analogous result can easily be shown for both the variational formulations in (20) and (22) using the
+same technique.
+4 Numerical experiments
+In this section, we present diﬀerent numerical examples to investigate the properties and the capabilities of
+the numerical approaches. First, we investigate the ﬂuid-porous coupling by considering two disconnected
+ﬂuid reservoirs that are connected through a thin-walled porous media in Section 4.1. Then, we investigate
+the full ﬂuid-structure-porous-contact problem for a thin-walled solid by means of a deﬂected thin elastic
+valve in Section 4.2. As introduced in Section 3.1, we use an unﬁtted discretisation and solve the solid
+equations on the reference domain Ωs = Σ. Finally, we investigate the case of a thick solid in Section 4.3,
+namely an elastic ball that falls down and bounces within a viscous ﬂuid. Here, a Fully Eulerian approach
+is used in combination with the locally ﬁtted ﬁnite element method, as described in Section 3.2.
+4.1 Reservoirs connected via porous layer
+In this example, we consider two disconnected ﬂuid reservoirs, connected through a thin-walled porous
+interface located on the bottom wall Σp, as shown in Figure 6. The ﬂuid domain Ω f is shown in Figure 6
+and Σp is a segment with extremities (0 ,0) and (2,0).
+12
+===PAGE 13===
+<latexit sha1_base64="lS0GmDs3JAUpS3DTFYIDNG5w7cg=">AAAdNHiclVnbbuS4Ee3d3DbObTZ5CuIHbgwDm8QxujsINi8B1m7bE8+MdxxfZ2HZDUqiWhrrFopqd1vQN+Q1+ZH8S4C8BXnNN6QosbtFFjXINmBbXedUsVhVLJKym8dRIYbDf3708be+/Z3vfu+T72/94Ic/+vFPXnz605siK7nHrr0szvg7lxYsjlJ2LSIRs3c5ZzRxY3brPk4kfjtnvIiy9Eosc3af0FkaBZFHBYiuPx/uDX81fbEz3B82H4IfRuphZ6A+59NPt3/u+JlXJiwVXkyL4m40zMV9RbmIvJjVW05ZsJx6j3TG7uAxpQkr7qvG25rsgsQnQcbhJxWkkXY1KpoUxTJxgZlQERYmJoU27K4UwR/uqyjNS8FSrx0oKGMiMiKnTvyIM0/ES3igHo/AV+KFlFNPQID0UTwPplbUW1vm4J5fE1MmwkSbchVTwRYwBV0axBkVuqhgooBnZhBp6i1Dn+vSNnq6ukgoX3J/j8azDCYEfhBweZdchYyoKBJFJjnP5pHPCjKnPMrKgqjoyDgy+AUlEROpkcV6MNykY1+fZ5QXpZQdMSgDzs7A1NuccSoy7lBB07BqfutaLC9ElvuBLl0PEXk64EJp+xBPYR2b6NngLC6iZyOeUtnLktywm2WPgrooySJ6fG5kKXsCrYSm/q8r5+jtVX03uq8cVRpMVA6EalE5blAwHkFc9+u62hnVdVezcuYsrhv1yvFZXkvLOgE8aAxD3P02/BYrZSlJhFSS3+DEYFxDKORHcqsSwTcrmEh8rr7Bx+DdarynXt6Jxgt6eYca77CXN9F4k16ee6oRHVm9snBPezVeaQrve3nHGu+4l5d2A5320haauUUvb6nxlv0TX0T6zNffMReqrUNvi0+p9NuHkqZ1U1/EkY8Iz8NohUMLkd8MyuW5xGU2Lp3Pzk1UOvVUb7x5qk0G9X3mJ7Cd1DDH1tDZtHI+Iwey3IlOlotJssAdX1b71q4Gh+26e4KOF1LRXYDGoCFaoKbXEDWFL9CU3XwdkxyBoNPEtFW2xLQQnEYpGGhWtQONMYqztJY+7uImok2C7JKYzjhNZxFNCRgqPVFyRoCZeZFYGpH1PKkPUaf1tDDdeF9Cb2x6UBy7sB0+MkF2RsThfPXNTBScKKBVKh1JYk7YbGTVb0f7v0uSWklbM1ZCK5WJM9LK67sxmPWjIo/pshDLmFVOAOTKyeUBA6oC+l/nyxjl1Lda0Y08jHUzFdh5GKMUrgydfNgBQ8uuZg65M8YDeiWHVJP13kIagbNnpsCPIAczyZS7WwVfUcs/0inSmI0W0zyu27YiOBTTDCKFhoNK8+tN70mpG9Pa0kV8Ua96lJrlVNi6jS8Q8WE8rZTUJKfIaGoz+jZpXIS/bEYNDNZWC0LrWq0zYxS1D2uFh3dimVGZWyI1VGHKrFrK8DQVHWaUiqlkPtioFE7N+o5WHeA9/lVDc6ChkVeyMTZq2JJQnLaFHtRTtIChXzBos03fcYpolkBrMvor7AdNyBpKT8QYHOKTerU32MCmblSbPjFdzaMsVluOc466Z6Fgp+nfQLls/TQLk7EUOuGGR1BI2rUSLmSEM3U8lVeSZtVM21gtULChz560zlV+XU9PUKeKIIBateD1BwQ0IOowArFAZO4ARZnnJq+RmV4vkLV63XrHuRxLFhhPmn6wwK1zkX1DA9NqiIwUHzSy/4VphtrN+NiKeWhboOhJERSzHr4rbtJAYtiK0HCnJuXszKScmZTXr03Ka5NyeGhSDlGXOTEpaPVMJiZlIimcdUkXzCRdMMw6TdDME3TScW9Uzly3usHtwj3fwOjs57qXG/TSRA8ODszxD/CWalKOUC0co1IwKS9fmpSXJuXqClWKSVmgNbYwKculSVmaFIFKUqCSdC/U6fICIUuFLHEqzhVkScPFJg3YpHu2QVFdu+7BBkXpcd13G/QdOtTQ+LTe7GxoWYHwqIOjzILwqw7+lQW/6OAXKCQgfd0hoBUJwssOjioUhCcdHK1FEB53cFR3IJx08IkFP+zgqB2A8KqDo4oE4ZsO/qYJAOzADvtLs9vDKZ6zeN1yAanr6o/SiiS5ZdYleRH35KZebnBhI4go9hlRPP1SJG+K3RcajuW26M5Vmc5xBXMF8fa+aioW6sokVR/WsypqbGgeWKkB2vfc5qjRdTmmievja/BCuYaWvFwBDYLK3z1SCCps93h1e7wKbXduEa5wYcW/VvDXCHnu3OabZxSaawVfI903CnmDkBuF3CDkViG3OGDBOmIfTMAiSK3EvRRRfUVExwHXL9aQXhgmL7DwAksBPSveM45wsIY+OK/nwsKzuVSkudX5vfQ36BYCE7Cygx52kfaYxjP2AxvXmgd5uIArCzpwQ0tQryFNAO4EntLqW2ClWPWW1osSh2puUOaY4qo5uAh5UsgTQlbzxhMVChEUT8ld1UGAoJlCZjjKq4Ud4kak+hBxWByjwdoXSt0+1fYF42bFs/fzUO0IMeUzxvuf5YsrOH7fTEPkZmvnbfB/WmpT0hpUFtELnuNSvjIj2hTa5jatLO/Qjsuwj41CB1whyfKln3IF61kV88anpd2DPGwxrOb7jXN+JvSR5HtCO7+de4+CbXDfn4R2HS/sV0IxgwGsDuFcNMzW6O43/mxtbU1f7IzMfx3ih5vx/uj3+8M/j3e+PFT/Vvxk8IvBLwefD0aDLwZfDv40OB9cD7xBNPjr4G+Dv2//Y/tf2//e/k9L/fgjpfOzgfbZ/u//AHLYFLY=</latexit>
+(0,0)
+<latexit sha1_base64="MdpYT5kh84NyYU7NT1wp601wb50=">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</latexit>
+(0.9,0)
+<latexit sha1_base64="KA9iyJ9qBhPK9mzMhsj6EP2Y9xE=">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</latexit>
+(1.1,0)
+<latexit sha1_base64="QYJSjXOVPMx/8qobqDqlwXd8vNQ=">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</latexit>
+(2,0)
+<latexit sha1_base64="y0A2VKXCuPkuDrPsVs1m+X5pQoo=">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</latexit>
+(0.8,1)
+<latexit sha1_base64="jVVRybc5sD5QBnFnvNqkqvydHSs=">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</latexit>
+(0,1)
+<latexit sha1_base64="+wvNwibphlMR0Wai36XWHccIlIQ=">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</latexit>
+ 
+N 1
+f
+<latexit sha1_base64="dC9JimvEMJEpwfsjZdVSVcBEbNw=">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</latexit>
+ 
+N 2
+f
+<latexit sha1_base64="t6g51n4nJhc1OusUipzPyTLshS0=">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</latexit>
+ 
+D
+f
+<latexit sha1_base64="t6g51n4nJhc1OusUipzPyTLshS0=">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</latexit>
+ 
+D
+f
+<latexit sha1_base64="t6g51n4nJhc1OusUipzPyTLshS0=">AAAdR3iclVnbbuS4Ee3Z3DbObTYBAgRxAG4MA0EyMWwnweYlwPo68cx4x/F1FpbdICWqpbFuoah2txX9TF6TH8kn5CvyFuQxRYndLbKowW4DttV1ThWLVcUiKbMiiUu5vf3vZx9945vf+vZ3Pv7u2ve+/4Mf/uj5Jz++LvNK+PzKz5NcvGO05Emc8SsZy4S/KwSnKUv4DXs4UPjNlIsyzrNLOS/4XUonWRzGPpUgGj//qfeSpim9rz2RksNm3P4Nm/Hzje2t7fZD8MOOftgY6c/Z+JP1n3lB7lcpz6Sf0LK83dku5F1NhYz9hDdrXlXygvoPdMJv4TGjKS/v6nYCDdkESUDCXMBPJkkr7WvUNC3LecqAmVIZlTamhC7stpLhH+/qOCsqyTO/GyisEiJzoqJBglhwXyZzeKC+iMFX4kdUUF9CzMxRfB+mVjZra/bgftAQWyaj1JhynVDJZzAFUxomOZWmqOSyhGduEWnmz6NAmNIueqa6TKmYi+AFTSY5TAj8IODyJrmMONFRJJpMCpFP44CXZEpFnFcl0dFRceTwC6okIUojT8xgsLRn35xnXJSVkh1yKAPBT8HU24ILKnPhUUmzqG5/m1q8KGVeBKEpXQ4R+ybAoNoDiKd0jk3MbAielPGTFU+l7OdpYdnN8wdJGUqyjB+eWlnGH0ErpVnw69o7fHvZ3O7c1Z4uDS5rD0I1qz0WllzEENetpqk3dpqmr1l7U540rXrtBbxolGWTAB60hiHuQRd+h5WqUiRCasVvcWIxriAU6qO4dYXg6wVMFD7V3+Bj8W4M3uMg79jghYO8fYO3P8g7MHgHgzx2YhA9Vb2qcE8GNV4ZCu8HeUcG72iQl/UDnQ3SZoa52SBvbvDmwxOfxebMl98xF6qtR++KT6sM24eSpk1bX8RTjwgvoniBQwtR3yzKxZnCVTYuvE/PbFQ59disvHlsbAYNAh6ksJ00MMfO0CnsUZ+SPVXuxCSrxaRY4E6gqn1t04Cjbt09QseLqOwvQGvQCC1Q22uImsZnaMqsWMakQCDotDHtlB0xLaWgcQYG2lXtQWOMkzxrlI+buIkYkyCbJKETQbNJTDMChipfVoITYOZ+LOdWZH1f6UPUaTMubTfeV9Ab2x6UJAy2wwcuycYO8YRYfLMTBYcMaJVaR5G4F7UbWf3bna3fpWmjpZ0ZJ6GTqsRZaRXN7S6YDeKySOi8lPOE114I5Nor1AEDqgL6X+/LLspp4LRiGrnfNc3UYOd+F6VwYej4ww5YWm41e8iNXTygXwlINVnuLaQVeC/sFAQx5GCimGp3q+EravmHJkUZc9ESWiRN11akgGKaQKTQcFBpQbPqPRllCW0cXSSQzaJH6VmOpavbBBIR73fHtZba5AwZzVxG36ati/CXT6iFwdrqQGhdi3VmjaL3YaPw8E6sMqpyS5SGLkyVVUcZnmSyx4wzOVbMexeVwqnZ3NHqPbzHv2ppHjQ08ko1xlYNW5Ka07XQvWaMFjD0Cw5ttu07XhlPUmhNVn+F/aANWUsZiBiHQ3zaLPYGF9jWjW7Tx7arRZwnesvxzlD3LDXstf0bKBedn3Zhcp5BJ1zxCApJt1aimYpwro+n6krSrppxF6sZCjb02ePOuTpomvEx6lQxBNCoFrz+gIAGRB1GIhaI7B2grIrC5rUy2+sZstYsW+9uocZSBSbSth/McOuc5V/TwLjeRkbKDxrZ+sw2Q91mAmzFPrTNUPSUCIrZDN+lsGkgsWzFaLgTm3J6alNObcrr1zbltU3Z37cp+6jLHNsUtHoODmzKgaII3iedc5t0zjHrJEUzT9FJh13rnDFWX+N2wc5WMDr7MXaxQi9sdG9vzx5/D2+pNuUQ1cIRKgWb8vKlTXlpUy4vUaXYlBlaYzObMp/blLlNkagkJSpJdq5Pl+cImWtkjlNxpiFHGs5XacAm2ekKRXXN2N4KRelh7N0KfYcONTQ5aVY7G1pWIDzs4SizIPyih3/hwM97+DkKCUhf9whoRYLwooejCgXhcQ9HaxGERz0c1R0ID3r4gQPf7+GoHYDwsoejigThmx7+pg0A7MAe/2u728MpXvBk2XIBaZr6T8qKIrEq75P8WPhqU69WuHQRZJwEnGieeSlSN8X+Cw3PcVtkU12mU1zBQkOiu6/aiqW+MinV++WsygYbmoZOaoj2PdYeNfouJzRlAb4Gz7RraMmrFdAiqPzZoUZQYbOjxe3xMnLduWW0wKUT/1LDXyLkqXebb59RaK40fIV032jkDUKuNXKNkBuN3OCAhcuIfTABszBzEl9kiBpoIjoOsKBcQmZh2LzQwQsdBfSkeU84wuES+uC8nkoHz+VSmRVO519kv0G3EJiAkx0OsMtswDSecRC6uM48qMMFXFnQgRtagn4NaQNwJ/C11tACq+Sit3ReVDhUU4syxRSm58AQ8qiRR4Qs5o0nKjUiKZ4SW9RBiKCJRiY4youFHeFGpPsQ8XiSoMG6F0r9PtX1BetmJfL300jvCAkVEy6Gn9WLKzh+X48j5GZn5234FS11KekMaovoBc9RpV6ZEWMKXXMb1453aEdVNMRGoQOuVGT10k+7gvWcikXr09ztQRF1GFYLgta5IJfmSOo9oZvfzX1AwTV4EBxEbh0/GlZCMYMBnA7hXLTMzujm1/6sra2Nn2/s2P86xA/Xu1s7f9ja/svvNz7f1/9W/Hj089EvR78a7Yw+G30++vPobHQ18kd/G/199I/RP9f/tf6f9f+u/6+jfvRM6/xkZHx+8ez/77scAw==</latexit>
+ 
+D
+f
+<latexit sha1_base64="t6g51n4nJhc1OusUipzPyTLshS0=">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</latexit>
+ 
+D
+f
+<latexit sha1_base64="on3tA3pBEq04PYWbx/nWF9agUEA=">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</latexit>
+⌃ p
+Figure 6: Geometrical conﬁguration for the Stokes model with a thin-walled porous medium on the bottom
+wall.
+Figure 7: Snapshot of the ﬂuid velocity at time t= 0.25.
+Regarding the ﬂuid boundary conditions, we impose a pressure drop across the two parts of the top
+boundary. A traction is imposed on Γ N1
+f in terms of a sinusoidal time-dependent pressure pin(t), namely,
+pin(t) = 5 ·sin(2 πt), ∀t∈R+,
+while a zero traction is enforced on Γ N2
+f . Additionally, a no-slip boundary condition is enforced on Γ D
+f .
+The considered physical parameters are µ = 0.03, ρf = 1, εp = 0.01 and Kτ = Kn = 1. We consider
+an approximation of the Beavers-Joseph-Saﬀmann condition for the tangential stresses, in which we let
+α= 0.
+The purpose of this example is to illustrate how the porous model is able to connect the ﬂuid ﬂow
+between the two containers. This can be clearly inferred from the results reported in Figure 7 and
+Figure 8 at t= 0.25, which, respectively, show a snapshot of the ﬂuid velocity, the elevation of the ﬂuid
+pressure and the associated porous pressure. As we can see, the ﬂuid is entering into the porous layer
+from the left reservoir and leaving the porous interface into the right one.
+4.2 Idealised valve with contact
+In this test, we consider a full FSI-contact problem with a thin-walled solid. This numerical example
+corresponds to the idealised valve test with possible contact on the porous layer Σ p. The geometry is
+shown in Figure 9(a). The computational domain is a rectangle Ω = [0 ,8] ×[0,0.805], where the upper
+boundary is a symmetry axis (we imagine a second symmetrical valve on top), which means that we
+impose the ”slip” condition σf,τ = 0 in (9), letting α = 0. As reference conﬁguration for the solid, Σ,
+we consider a curve segment with end points A = (4,0) and B = (5.112,0.483), parametrised by the
+analytical function
+y(x) = 1
+2
+√
+1 −(x−11/2)2
+(3/2)2 , x ∈[4,5.112].
+13
+===PAGE 14===
+(a) Elevation of the ﬂuid pressure
+0 0.5 1 1.5 2
+x-coordinate
+0
+1
+2
+3
+4
+5porous pressure
+K = 1 (b) Porous pressure
+Figure 8: Fluid and porous pressures at t= 0.25.
+⌃
+A
+B
+  w
+  out  in
+⌦
+f
+<latexit sha1_base64="OQnQAOSbJvyDfzGHLmlX4ho7a1Y=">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</latexit>
+⌃ p
+<latexit sha1_base64="XJPuGgpHBkmPWv1lgpZCdkuLnJM=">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</latexit>
+<latexit sha1_base64="RYaoEiEnXPbP6M+YbGNNqiUj4SM=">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</latexit>
+n
+(a)
+ (b)
+Figure 9: (a) Geometric conﬁguration of the idealised valve with contact, (b) Zoom of the leaﬂet mesh and
+ﬂuid mesh.
+All the following units are given in the CGS units system. The physical parameters used for the ﬂuid in
+this test are ρf = 1, µ= 0.03. For the solid we have ρs = 1.2, ϵs = 0.065, the Young’s modulus E = 107
+and the Poisson’s ratio ν = 0.4. Regarding the porous medium, we consider ϵp = 0.01 and we explore the
+inﬂuence of the porous layer on the contact dynamics by changing the hydraulic conductivity parameters
+Kτ = Kn = {10−i}3
+i=1 and by comparing it with the situation of a simple wall on Σ p, where we enforce
+a symmetry condition.
+Regarding the boundary condition, a no-slip condition is enforced on the lower boundary Γ w, zero
+traction on the outﬂow boundary Γ out and a traction condition on Γ in, in terms of the following time-
+dependent pressure:
+pin(t) =
+{
+−200 atanh(100t) if 0 <t< 0.7,
+200 if t≥0.7.
+The ﬁnal time is T = 1, which corresponds to one full valve oscillation cycle. The ﬂuid and the solid
+are initially at rest and the beam is pinched at the bottom tip A. In this test, the solid is described
+by a non-linear Reissner −Mindlin curved beam model with a MITC spacial discretisation. The ghost
+penalty parameter has been set to γg = 1 and the CIP stabilisation parameters to γv = γp = 10−2. In
+this particular test case, the gap function is deﬁned as the initial distance of a point on Σ to the wall
+Σp in the direction of nl, namely g = yΣp −y(x). The contact parameters are given by ϵg = 0.01 and
+γc = 5 ·10−3 as in [Boilevin-Kayl et al., 2019]. The relaxation parameter ϵg is chosen in such a way that
+the generated artiﬁcial gap is below h, typically εh ≈h/2. The penalty parameter γc (independent of
+h) is chosen to avoid penetration (i.e., not very small) and in such a way that the term (17) does not
+perturb the convergence of the Newton solver in the solid (the operator [ ·]+ is not diﬀerentiable at 0).
+The ﬂuid mesh has 16 384 triangles and the solid mesh 50 edges. We have h ≈0.04. The zoom on
+both meshes is presented in Figure 9(b). The time discretisation parameter is δt= 10−3 and the Nitsche
+parameter is set to γ = 100.
+Let us ﬁrst consider a test case with K = Kτ = Kn = 10−3. We report in Figure 10 the velocity
+magnitude at two diﬀerent instants. In Figure 10(a) we report the approximation obtained at time
+14
+===PAGE 15===
+(a) t = 0.6.
+ (b) t = 1.
+Figure 10: Velocity magnitude snapshots.
+(a) t = 0.6.
+ (b) t = 1.
+Figure 11: Pressure elevation snapshots.
+t = 0 .6. At this instant, the valve is in contact with the upper wall and the ﬂuid velocity decreases
+globally as a consequence of the closing. Contrarily to the idealised valve test without porous layer at
+the top wall, here, we allow the ﬂow to enter the porous interface at contact. The ﬂuid is transported
+through the porous layer, from the right side of the domain to the left side. At t= 1 the valve is open
+and far from Σ p, therefore the ﬂuid ﬂow is reestablished and the velocity increases in the channel. The
+same comparison is performed in Figures 11(a) and (b) for the pressure. We can see the high pressure
+jump when the valve is in contact with the wall (Figure 11(a)), while at t= 1 the discontinuity between
+the two sides of the interface is weaker (Figure 11(b)).
+We now consider the case in which we insert a thin porous layer on the top contact wall and investigate
+the impact of Kτ = Kn on the results. Figure 12 presents the time history of the horizontal, Figure 12 (a),
+and vertical displacement, Figure 12 (b), at the upper solid point B for diﬀerent levels of conductivity.
+The non-penetration condition with the wall can be seen in Figure 12(b), whereas Figure 12(a) shows
+that the structure is sliding over the top wall. The interface is bouncing for all tests except the cases of
+Kτ = Kn = 1 and 10−1.In such cases, the structure reaches contact and the ﬂuid ﬂows abundantly into
+the porous layer, which prevents the release of contact. When the inlet pressure increases, the valve opens
+and the ﬂow is restored. In all the other tests the interface is bouncing, but with a diﬀerent reaction
+time, linked to the conductivity value. There is a slight diﬀerence in the ﬁrst release time, but the more
+visible diﬀerences are on the second bounce. Both, the second contact instant and the ﬁnal release, are
+considerably sensitive to the changing in Kτ = Kn. Finally, let notice that taking Kτ →0 and Kn →0
+we converge to the situation of no porous layer on Σ p, as we can see in Figure 12.
+15
+===PAGE 16===
+0 0.2 0.4 0.6 0.8 1
+time
+-0.1
+0
+0.1
+0.2
+0.3x-displacement K = 1
+K = 0.1
+K = 0.01
+K = 0.001
+No Darcy
+(a) x-displacement.
+0 0.2 0.4 0.6 0.8 1
+time
+-0.4
+-0.3
+-0.2
+-0.1
+0
+0.1
+0.2
+0.3y-displacement K = 1
+K = 0.1
+K = 0.01
+K = 0.001
+No Darcy (b) y-displacement.
+Figure 12: Time evolution of the x and y-displacement for the structure endpoint B.
+0 2 4 6 8
+x-coordinate
+-800
+-600
+-400
+-200
+0
+200
+pressure / darcy pressure 
+K = 1
+K = 0.1
+K = 0.01
+K = 0.001
+No Darcy
+(a) t = 0.25.
+ (b) t = 0.45.
+(c) t = 1.
+Figure 13: Interfaces location at time t= 0.25 (a), t= 0.45 (b) and t= 1(c).
+0 2 4 6 8
+x-coordinate
+-800
+-600
+-400
+-200
+0
+200pressure / darcy pressure 
+K = 1
+K = 0.1
+K = 0.01
+K = 0.001
+No Darcy
+(a) t = 0.25.
+0 2 4 6 8
+y-coordinate
+-500
+-400
+-300
+-200
+-100
+0
+pressure / darcy pressure 
+K = 1
+K = 0.1
+K = 0.01
+K = 0.001
+No Darcy (b) t = 0.45.
+Figure 14: Fluid pressure (continuous line) and porous pressure (dash line) on Σ p for diﬀerent value of
+hydraulic conductivity at time t= 0.25 and t= 0.45.
+Similar observations can be inferred from Figure 13, which shows the interface conﬁguration at time
+t = 0.25 (during contact), t = 0.45 (after the ﬁrst release) and t = 1 (when the ﬂow is restored). We
+16
+===PAGE 17===
+0 2 4 6 8
+x-coordinate
+-50
+-40
+-30
+-20
+-10
+0
+x-velocity
+K = 1
+K = 0.1
+K = 0.01
+K = 0.001
+No Darcy
+(a) x-velocity at t = 0.25.
+0 2 4 6 8
+x-coordinate
+-40
+-30
+-20
+-10
+0
+x-velocity
+K = 1
+K = 0.1
+K = 0.01
+K = 0.001
+No Darcy (b) x-velocity at t = 0.45.
+Figure 15: Fluid velocity on Σ p.
+0 2 4 6 8
+x-coordinate
+-15
+-10
+-5
+0
+5
+10
+15
+20y-velocity
+K = 1
+K = 0.1
+K = 0.01
+K = 0.001
+No Darcy
+(a) y-velocity at t = 0.25.
+0 2 4 6 8
+x-coordinate
+-10
+-5
+0
+5
+10
+15y-velocity
+K = 1
+K = 0.1
+K = 0.01
+K = 0.001
+No Darcy (b) y-velocity at t = 0.45.
+Figure 16: Fluid velocity on Σ p.
+can see that for Kτ = Kn = 1 and 10 −1 the valve does not bounce, but it only releases once the
+inlet pressure increases (see Fig. 13(c)). Decreasing the conductivity of the porous medium increases
+the structure sliding at contact (see Fig. 13(a)) and the bouncing force applied on the structure (see
+Fig. 13(b)).
+Figure 14 displays the ﬂuid pressure (continuous line) and the porous pressures (dashed line) at time
+t = 0.25 and t = 0.45. As expected, both pressures remain close. At time t = 0.25 the structure is in
+contact with the upper wall, therefore there is a high pressure gradient that decreases by increasing the
+conductivity.
+Figure 15 shows the ﬂuid x−velocity along the porous layer Σ p at two diﬀerent instants. As we can
+see, the horizontal velocity is not zero also during contact as eﬀect of the porous layer. As expected,
+the higher the conductivity the greater is the velocity magnitude and a larger area of the porous layer is
+leaking or pushing ﬂuid inside the domain. In Figure 16 we report the ﬂuid y−velocity on Σp. The eﬀect
+is more localised near the contact area except for cases of Kτ = Kn = 1,0.1, where the porous layer is
+still leaking and entering also far from the contact area.
+We now explore the results when variations on the porous thickness εp are considered. The porous
+hydraulic conductivity is taken Kτ = Kn = 10−3. We explore results for εp ∈{10−i}4
+i=1. The outcome
+is shown in Figure 17. For εp →0 the curves converge towards the results of no porous layer on the top
+wall.
+No particular diﬀerences are visible at ﬁrst contact between the structure and the upper wall. During
+contact, the horizontal velocity is lower for higher values ofεp, therefore, the bouncing force is also lower.
+In addition, the higher is εp, the later is the ﬁrst release, the lower is the rebound force and, consequently,
+the earlier is the second contact and release. For illustration purposes, we report in Figure 18 a zoom of
+the y-displacement between the ﬁrst release and the second contact instants.
+17
+===PAGE 18===
+0 0.2 0.4 0.6 0.8 1
+time
+-0.1
+0
+0.1
+0.2
+0.3x-displacement Eps p = 0.1
+Eps p = 0.01
+Eps p = 0.001
+Eps p = 0.0001
+No Darcy
+(a) x-displacement.
+0 0.2 0.4 0.6 0.8 1
+time
+-0.2
+-0.1
+0
+0.1
+0.2
+0.3y-displacement Eps p = 0.1
+Eps p = 0.01
+Eps p = 0.001
+Eps p = 0.0001
+No Darcy (b) y-displacement.
+Figure 17: Time evolution of the x-displacement (a) and y-displacement (b) for the structure endpoint B
+for diﬀerent values of εp
+0.35 0.4 0.45 0.5 0.55
+time
+0.18
+0.2
+0.22
+0.24
+0.26
+0.28
+0.3
+0.32y-displacement
+Eps p = 0.1
+Eps p = 0.01
+Eps p = 0.001
+Eps p = 0.0001
+No Darcy
+(a) First release.
+0.71 0.715 0.72 0.725 0.73 0.735
+time
+0.302
+0.304
+0.306
+0.308
+0.31
+0.312
+0.314y-displacement
+Eps p = 0.1
+Eps p = 0.01
+Eps p = 0.001
+Eps p = 0.0001
+No Darcy (b) Second release.
+Figure 18: Time evolution of the y-displacement for the structure endpoint B, between ﬁrst release and
+second contact (a) and after second release (b).
+0 0.2 0.4 0.6 0.8 1
+time
+-0.1
+0
+0.1
+0.2
+0.3
+0.4x-displacement
+Ref 0
+Ref 1
+Ref 2
+(a) x-displacement.
+0 0.2 0.4 0.6 0.8 1
+time
+-0.2
+-0.1
+0
+0.1
+0.2
+0.3y-displacement
+Ref 0
+Ref 1
+Ref 2 (b) y-displacement.
+Figure 19: Time evolution of the x-displacement (a) and y-displacement (b) for the structure endpoint B,
+with diﬀerent levels of reﬁnement.
+Reﬁnement in space and time We explore the convergence behavior taking three levels of space
+and time reﬁnement, namely
+(
+δt,h
+)
+∈
+{
+2 ·10−3 ·2−i, 0.07 ·2−i}2
+i=0. The coarser ﬂuid and solid meshes
+are made of 5 120 triangles and 26 segments, respectively. The second meshes consists of 20 480 triangles
+and 50 edges, while the ﬁnest one has 81 920 triangles and 102 segments. The porous conductivity is
+chosen Kτ = Kn = 10−3, and the contact relaxation parameter εh = εh(h), chosen εh ∈{0.02 ·2−i}2
+i=0.
+18
+===PAGE 19===
+Σ
+fs
+Γ sym
+Ω s
+Ω f
+Σ p
+Figure 20: Conﬁguration of the numerical example with the falling ball. The computational domain is
+reduced to the right half due to symmetry on the axis Γ sym.
+We show in Figure 19 the results with these three reﬁnement levels. We observe that the bouncing
+height is lower for the coarser mesh and that the intermediate level of reﬁnement provides a reasonable
+approximation. We can also observe that, due to diﬀerent contact relaxation parameters, contact and
+release occur at diﬀerent instants and heights.
+4.3 Falling and bouncing elastic ball
+In this section, we consider the example of a falling and bouncing elastic ball in a cylinder, which is ﬁlled
+with a water-glycerin mixture. As we are interested in a detailed numerical study, we restrict ourselves
+to the two-dimensional case here and consider a box of size 6cm ×7.5cm. The ball has a radius of 1cm
+and is kept initially at rest at a distance of 4cm from the bottom. The ball falls down due to gravity
+fs = −9.81 m
+s2 and bounces back after the impact. Due to symmetry, we can reduce the computational
+domain to the right half by imposing symmetry boundary conditions on the midplane Γsym, see Figure 20.
+We use a Fully Eulerian approach to solve the coupled problem, as described in Section 3.2. For
+simplicity, we consider here a linear elastic material, where the Cauchy stress tensor σs is given by
+σs(d) = 2µsE(d) + λstr(E(d))I, E (d) = 1
+2
+(
+∇d+ ∇dT
+)
+,
+with Lam´ e parametersλs = 7.64 ·106 kg
+ms2 and νs = 1.04 ·106 kg
+ms2 .
+For time discretisation, we use a variant of the backward Euler method, namely a modiﬁed dG(0)
+time-stepping, see [Frei and Richter, 2017b, Frei and Richter, 2017a]. We start with a time-step size of
+δt = 2 ·10−3s, which is reduced in a stepwise procedure up to the impact, where a small time-step size
+of δt= 1.25 ·10−4s is reached.
+The (kinematic) viscosity of the water-glycerol mixture is µf = 7 ·10−6 m
+s2 , the density ρf = 1141 kg
+m3
+and the solid density ρs = 1351 kg
+m3 . Unless stated diﬀerently the parameters in the porous medium are
+chosen as ϵp = 10−4 and K = Kn = Kτ = 10−2 and the numerical contact parameters are γc = 30λs
+and ϵg = h
+4 . For the Navier-Stokes-Darcy coupling, we use the Beavers-Joseph-Saﬀman condition in (9)
+with α= 1. All the results have been obtained with the ﬁnite element library Gascoigne3d [Becker et al.,
+]. We use a structured coarse grid T2h, which is highly reﬁned close to Σ p with 3 201 vertices in total
+(unless speciﬁed diﬀerently). In Figure 21, we illustrate the vertical velocities uy and ˙dy of the falling
+ball at 6 instances of time.
+Variation of the conductivity K In Figure 22 we compare the minimum distance to the ground
+during the fall and before and after the impact for diﬀerent conductivitiesKwith results obtained without
+a porous model (”No Darcy”), using either a full slip ( σf,τ = 0) or a Navier-slip condition σf,τ = α√
+Kτϵp
+with α = 1 on Σ p. Note that in the latter case this is exactly the same tangential condition which
+19
+===PAGE 20===
+Figure 21: Illustration of the vertical velocities in the falling ball example at t = 0,0.28,0.378 (top, left to
+right) and t= 0.382,0.47 and 0.63 (bottom).
+is imposed by the Beavers-Joseph-Saﬀman coupling. There, the normal velocity u·n is however not
+necessarily zero, as the ﬂow can enter into the porous medium.
+Depending on K, the ball bounces 4 or 5 times within the time interval [0 ,0.8s] with diﬀerent
+bouncing heights (top right). The last bounces are barely visible in the graphs shown here due to a
+very small bouncing height. Moreover, we observe for K →0 that the results converge towards the
+results obtained with a Navier-slip-boundary conditions (”No Darcy”), the curve for K = 10−4 showing
+no visible diﬀerences. For larger K the curves get slightly closer towards the results for a pure slip
+boundary condition.
+Concerning the time of impact (bottom left of Fig. 22), we observe that the impact happens slightly
+later, the smaller the conductivity K. The latest impact is observed for K = 10−4 and the pure Navier-
+slip condition (”No Darcy”). This dependence on K is expected, as the resistive ﬂuid forces that act
+against the contact are higher for smaller conductivities. The earliest impact is observed for the pure slip
+condition, followed by K = 1. Moreover, we observe that a small distance of about 4 .3 ·10−5m, which
+lies slightly below the imposed gap distance of ϵg = 5 ·10−5m, remains in all cases.
+From the upper right picture we can infer the bouncing height depending on K. It holds that
+the earlier the impact, the higher the impact velocity and hence, we observe a larger bouncing height.
+Consequently, we observe the largest bounce for pure slip-conditions, followed byK = 1, and the smallest
+one for pure no-slip conditions and K = 10−4.
+On the bottom right of Figure 22 we show the corresponding vertical velocity ˙dy within the elastic
+ball, averaged in space. We see that the absolute value of the upwards velocity after the ﬁrst impact is
+by more than 30% smaller than the absolue value of the impact velocity in all cases, which shows the
+20
+===PAGE 21===
+K = 10−4
+K = 10−2
+K = 10−1
+K = 1
+Navier-slip
+slip
+dmin in m
+0.80.70.60.50.40.30.20.10
+0.04
+0.03
+0.02
+0.01
+0
+K = 10−4
+K = 10−2
+K = 10−1
+K = 1
+Navier-slip
+slip
+dmin in m (zoom 1)
+0.80.70.60.50.4
+0.004
+0.003
+0.002
+0.001
+0
+K = 10−4
+K = 10−2
+K = 10−1
+K = 1
+Navier-slip
+slip
+dmin in m (zoom 2)
+0.390.3850.38
+0.0006
+0.0004
+0.0002
+0
+K = 10−4
+K = 10−2
+K = 10−1
+K = 1
+Navier-slip
+slip
+˙dy in m/s
+0.70.60.50.40.30.20.10
+0.1
+0.05
+0
+-0.05
+-0.1
+-0.15
+Figure 22: Minimal distance dmin to the ground over time for diﬀerent conductivities K and compared to
+pure slip and no-slip conditions on the lower boundary. After the curve over the full time interval [0 ,0.8s]
+on the top left, two diﬀerent zooms are provided to illustrate the bounces (top right) and the time of impact
+(bottom left). Bottom right: Space-averaged vertical velocity of the elastic ball over time.
+21
+===PAGE 22===
+ǫp = 10−4
+ǫp = 10−3
+ǫp = 10−2
+Navier-slip
+slip
+dmin in m (zoom 1)
+0.80.70.60.50.4
+0.005
+0.004
+0.003
+0.002
+0.001
+0
+ǫp = 10−4
+ǫp = 10−3
+ǫp = 10−2
+Navier-slip
+slip
+dmin in m (zoom 2)
+0.390.3880.3860.3840.382
+0.0004
+0.0003
+0.0002
+0.0001
+Figure 23: Minimal distance dmin to the ground over time for diﬀerent thicknesses ϵp of the porous layer and
+compared to pure slip and no-slip conditions on the lower boundary.
+dissipative impact of the ﬂuid.
+Variation of ϵp In Figure 23 we vary the thickness ϵp of the porous layer. We obtain 3 to 5 bounces
+with diﬀerent heights depending on ϵp. For ϵp →0, the curves converge towards the results for a pure
+Navier-slip condition (”No Darcy”), as the ﬁrst equation in (9) implies u·n→0. This is also what one
+expects from the physical model, as a smaller porous layer allows less ﬂuid to diﬀuse through the layer.
+In the curve on the right of Figure 23, we see that the contact happens earlier the larger ϵp is. This can
+again be explained by the smaller resistance of the ﬂuid ”against” the contact, when this is allowed to
+escape through the porous layer. The larger impact velocity for larger ϵp has again the eﬀect that the
+bounce is higher for larger ϵp.
+Variation of the contact parameter γc In Figure 24, we illustrate the inﬂuence of the contact
+parameter γc. As one would expect the violation of the relaxed contact condition is larger for a smaller
+γc, see the plot on the top right. For γc ≥10λs the curves are almost identical.
+On the bottom, we show the contact force γc[Pγc]+, which appears on the right-hand side of (17), for
+the ﬁrst four bounces. We see that the values of the force are almost independent of the chosen contact
+parameter. While for the smallest contact parameter γc = 0.1λs the contact times are slightly altered,
+there is (almost) no visible diﬀerence between the results for γc = 10λs and 100λs.
+Time discretisation In Figure 25, we investigate the inﬂuence of the time-step size δt within and
+around the contact interval. In each simulation we start with a time-step of δt = 2 ·10−3 at t = 0,
+which is decreased successively by a factor of 2 depending on the distance to the ground. We see that
+a very small time-step is necessary to capture the contact dynamics. While for the largest time-step
+δtmin = 1 .25 ·10−4, the bounce is considerably reduced compared to the smaller time-step sizes, the
+curves seem to converge for δtmin →0. The reason for the deviation can be deduced from the right plot,
+which shows that for δtmin = 1.25 ·10−4 the time of impact and release, where the curve shows a kink
+(i.e. the solution is non-smooth), is not captured accurately.
+Space discretisation In Figure 26 we investigate the convergence behaviour under reﬁnement of the
+ﬁnite element mesh. We ﬁx the minimal time-step to δtmin = 3.125 ·10−5 and consider a coarse mesh
+with a maximum cell size of h ≈0.175cm and 3 201 vertices and two ﬁner meshes with 12 545 and 49
+665 vertices that are constructed from the coarse mesh by global mesh reﬁnement. We observe that the
+results both concerning minimal distance and vertical velocity are relatively close, even on the coarser
+mesh level, with an excellent agreement of the results on the ﬁner meshes.
+Comparison with a pure no-slip boundary condition In Figure 27, we compare the approach
+presented in this paper with a simple relaxed contact approach without porous medium (”No Darcy”),
+22
+===PAGE 23===
+γC = 100λ
+γC = 10λ
+γC = λ
+γC = 0.1λ
+dmin in m (zoom 1)
+0.60.50.4
+0.002
+0.001
+0
+γC = 100λ
+γC = 10λ
+γC = λ
+γC = 0.1λ
+dmin in m (zoom 2)
+0.3870.3860.3850.384
+0.00008
+0.00006
+0.00004
+0.00002
+γC = 100λ
+γC = 10λ
+γC = λ
+γC = 0.1λ
+γC[Pγ]+ (bounce 1)
+0.3880.3860.384
+5e-06
+4e-06
+3e-06
+2e-06
+1e-06
+0
+γC = 100λ
+γC = 10λ
+γC = λ
+γC = 0.1λ
+γC[Pγ]+ (bounce 2-4)
+0.610.60.590.580.57
+1e-06
+8e-07
+6e-07
+4e-07
+2e-07
+0
+Figure 24: Top: Minimal distance dmin to the ground over time for diﬀerent contact parameters γc. Bottom:
+Contact force γc[Pγc]+ over time for the ﬁrst bounce ( left) and the second to fourth bounce ( right).
+δtmin = 7.81 · 10−6
+δtmin = 1.56 · 10−5
+δtmin = 3.13 · 10−5
+δtmin = 6.25 · 10−5
+δtmin = 1.25 · 10−4
+dmin in m (zoom 1)
+0.60.50.4
+0.005
+0.004
+0.003
+0.002
+0.001
+0
+δtmin = 7.81 · 10−6
+δtmin = 1.56 · 10−5
+δtmin = 3.13 · 10−5
+δtmin = 6.25 · 10−5
+δtmin = 1.25 · 10−4
+dmin in m (zoom 2)
+0.3860.3850.384
+0.000055
+0.000050
+0.000045
+Figure 25: Minimal distance dmin to the ground during the ﬁrst two bounces (left) and at the ﬁrst impact
+period (right) for diﬀerent minimal time-step sizes δtmin.
+23
+===PAGE 24===
+h ≈ 0.044cm
+h ≈ 0.087cm
+h ≈ 0.175cm
+dmin in m (zoom 1)
+0.60.50.4
+0.004
+0.003
+0.002
+0.001
+0
+h ≈ 0.044cm
+h ≈ 0.087cm
+h ≈ 0.175cm
+˙dy in m/s
+0.60.50.40.30.20.10
+0.1
+0.05
+0
+-0.05
+-0.1
+-0.15
+Figure 26: Minimal distance dmin to the ground (left) and space-averaged solid velocity (right) over time on
+diﬀerent mesh levels.
+no slip, h ≈ 0.044cm
+no slip, h ≈ 0.087cm
+no slip, h ≈ 0.175cm
+porous, h ≈ 0.044cm
+porous, h ≈ 0.087cm
+porous, h ≈ 0.175cm
+dmin in m (zoom 1)
+0.4
+0.004
+0.003
+0.002
+0.001
+0
+no slip, h ≈ 0.044cm
+no slip, h ≈ 0.087cm
+porous, h ≈ 0.044cm
+porous, h ≈ 0.087cm
+dmin in m (zoom 2)
+0.3880.3860.384
+0.00020
+0.00015
+0.00010
+0.00005
+0.00000
+Figure 27: Comparison of the contact approach with a porous layer with pure no-slip (”No Darcy”) con-
+ditions. Minimal distance dmin to the ground over time on diﬀerent mesh levels and two diﬀerent zooms.
+24
+===PAGE 25===
+Porous no-slip Navier-slip
+h −˙dy(ti) ˙dy(tr) −˙dy(ti) ˙dy(tr) −˙dy(ti) ˙dy(tr)
+1.75 ·10−3 1.12 ·10−1 8.87 ·10−2 1.11 ·10−1 8.81 ·10−2 1.11 ·10−1 8.81 ·10−2
+8.77 ·10−2 1.05 ·10−1 8.48 ·10−2 9.74 ·10−2 7.59 ·10−2 9.74 ·10−2 7.60 ·10−2
+4.39 ·10−2 1.03 ·10−1 8.91 ·10−2 7.25 ·10−2 5.98 ·10−2 7.26 ·10−2 5.98 ·10−2
+Table 1: Spatially averaged velocity ˙dy(t) := |Ωs(t)|−1 ∫
+Ωs(t)
+˙dy(t) dxof the ball at the time of impact t= ti
+and at the time of release t= tr for relaxed contact algorithms with a porous medium model and pure no-slip
+or Navier-slip conditions on Σ p on 3 diﬀerent mesh levels.
+where a no-slip condition (resp. a Navier-slip condition) is imposed for the ﬂuid on the bottom wall
+Σp. The no-slip condition is the boundary condition, which is typically used for viscous ﬂuids in absence
+of contact. First, we note that the curves for the no-slip condition and the Navier-slip condition with
+(small) slip-length
+(
+α√
+Kτϵp
+)−1
+are almost identical. For this reason the latter curves are omitted in the
+following graphs.
+As observed before, we see in the left picture that the curves obtained with the porous medium
+approach converge towards a certain bouncing height for h →0. Using a no-slip condition on Σ p, the
+bounce get smaller and smaller and it is to be expected that for h →0 no bounce takes place at all
+(which is in agreement with the theoretical works on Navier-Stokes and contact [Hesla, 2004, Hillairet,
+2007, Gerard-Varet et al., 2015]). The reason can be inferred from the zoom given on the right of Fig. 27,
+where we see that the fall is slowed down signiﬁcantly right before the impact, while the curves for the
+two variants showed very good agreement until a distance of around 10−4 is reached. The reason are the
+strong ﬂuid forces, in particular the pressure, that act against contact, when a pure no-slip condition is
+used. The ﬁner the mesh, the better these forces are resolved. Interestingly, the results on the coarsest
+mesh (h ≈0.175) show still a reasonable agreement, which might indicate that (only) on a very coarse
+mesh no-slip conditions could still yield physical results within a relaxed contact approach.
+Finally, we show in Table 1 the spatially-averaged velocity of the solid at the time of impact ti and
+the time of release tr. Here we see quantitatively that the impact velocity is signiﬁcantly reduced on the
+ﬁner mesh levels when using a no-slip condition and thus, a much smaller rebound results.
+5 Conclusion
+We have introduced a physically consistent model to describe ﬂuid-structure interactions with contact
+including seepage. For the latter a Darcy model is used on a thin porous layer of inﬁnitesimal thickness.
+The approach can be used in a variety of diﬀerent physical and numerical settings, including thick- and
+thin-walled solids, Eulerian or immersed (mixed-coordinate) descriptions, unﬁtted or ﬁtted ﬁnite element
+discretisations, etc.
+The numerical results show that the approach is numerically stable and (relatively) insensitive to
+variations of the numerical parameters, such as γc. The model parameters ϵp and K of the porous layer
+need to be chosen depending on the application, e.g., the surface properties of the contacting bodies.
+Moreover, the results indicate convergence in both space and time. The time-step δtmin needs to be
+chosen very small in and around the contact interval to resolve the contact dynamics accurately.
+Due to the relaxation of the contact conditions the approach is relatively easy to implement, in
+particular in comparison to approaches where a full topology change in the discrete ﬂuid domain takes
+place and small numerical errors can lead to technical issues like unphysical ”islands of ﬂuid” appearing
+within the contact area, see [Ager et al., 2020].
+Future work might focus on the extension to contact between multiple elastic bodies and on further
+developments within the time discretisation schemes on moving (sub-)domains, including for example
+adaptive strategies for the time steps δt.
+Acknowledgments
+EB was partially supported by the EPSRC grants EP/P01576X/1 and EP/T033126/1. The second and
+fourth authors were partially supported by the French National Research Agency (ANR), trough the
+25
+===PAGE 26===
+SIMR project (ANR-19-CE45-0020).
+References
+[Ager et al., 2019] Ager, C., Schott, B., Vuong, A.-T., Popp, A., and Wall, W. A. (2019). A consistent
+approach for ﬂuid-structure-contact interaction based on a porous ﬂow model for rough surface contact.
+Internat. J. Numer. Methods Engrg. , 119(13):1345–1378.
+[Ager et al., 2020] Ager, C., Seitz, A., and Wall, W. A. (2020). A consistent and versatile computational
+approach for general ﬂuid-structure-contact interaction problems. Int J Numer Methods Eng . online
+ﬁrst: https://onlinelibrary.wiley.com/doi/abs/10.1002/nme.6556.
+[Alart and Curnier, 1991] Alart, P. and Curnier, A. (1991). A mixed formulation for frictional contact
+problems prone to Newton like solution methods. Comput Methods Appl Mech Eng , 92(3):353–375.
+[Alauzet et al., 2015] Alauzet, F., Fabr` eges, B., Fern´ andez, M., and Landajuela, M. (2015). Nitsche-xfem
+for the coupling of an incompressible ﬂuid with immersed thin-walled structures. Comput Methods
+Appl Mech Eng , 301.
+[Alauzet et al., 2016] Alauzet, F., Fabr´ eges, B., Fern´ andez, M. A., and Landajuela, M. (2016). Nitsche-
+XFEM for the coupling of an incompressible ﬂuid with immersed thin-walled structures. Computer
+Methods in Applied Mechanics and Engineering , 301:300–335.
+[Babuˇ ska et al., 2004] Babuˇ ska, I., Banarjee, U., and Osborn, J. E. (2004). Generalized ﬁnite element
+methods: Main ideas, results, and perspective. Int J Computat Methods , 1:67–103.
+[Becker et al., ] Becker, R., Braack, M., Meidner, D., Richter, T., and Vexler, B. The ﬁnite element
+toolkit Gascoigne3d.
+[Boilevin-Kayl et al., 2019] Boilevin-Kayl, L., Fern´ andez, M. A., and Gerbeau, J.-F. (2019). A loosely
+coupled scheme for ﬁctitious domain approximations of ﬂuid-structure interaction problems with im-
+mersed thin-walled structures. SIAM J. Sci. Comput. , 41(2):B351–B374.
+[Burman, 2010] Burman, E. (2010). Ghost penalty. C. R. Math. Acad. Sci. Paris, 348(21-22):1217–1220.
+[Burman et al., 2015] Burman, E., Claus, S., Hansbo, P., Larson, M. G., and Massing, A. (2015). Cut-
+FEM: discretizing geometry and partial diﬀerential equations. Internat. J. Numer. Methods Engrg. ,
+104(7):472–501.
+[Burman and Fern´ andez, 2014] Burman, E. and Fern´ andez, M. A. (2014). An unﬁtted Nitsche method
+for incompressible ﬂuid–structure interaction using overlapping meshes. Comput Methods Appl Mech
+Eng, 279:497–514.
+[Burman et al., 2020a] Burman, E., Fern´ andez, M. A., and Frei, S. (2020a). A Nitsche-based formulation
+for ﬂuid-structure interactions with contact. ESAIM: M2AN, 54(2):531–564.
+[Burman et al., 2021] Burman, E., Fern´ andez, M. A., Frei, S., and Gerosa, F. M. (2021). 3D-2D Stokes-
+Darcy coupling for the modelling of seepage with an application to ﬂuid-structure interaction with
+contact. to appear in: Proceedings of Enumath 2019, arXiv e-print: 1912.08503.
+[Burman et al., 2006] Burman, E., Fern´ andez, M. A., and Hansbo, P. (2006). Continuous interior penalty
+ﬁnite element method for Oseen’s equations. SIAM J. Numer. Anal. , 44(3):1248–1274.
+[Burman et al., 2020b] Burman, E., Frei, S., and Massing, A. (2020b). Eulerian time-stepping schemes
+for the non-stationary stokes equations on time-dependent domains.
+[Burman et al., 2017] Burman, E., Hansbo, P., Larson, M. G., and Stenberg, R. (2017). Galerkin least
+squares ﬁnite element method for the obstacle problem. Computer Methods in Applied Mechanics and
+Engineering, 313(Supplement C):362 – 374.
+[Chouly and Hild, 2012] Chouly, F. and Hild, P. (2012). On convergence of the penalty method for
+unilateral contact problems. Appl Numer Math , 65.
+[Chouly and Hild, 2013] Chouly, F. and Hild, P. (2013). A Nitsche-based method for unilateral contact
+problems: numerical analysis. SIAM J. Numer. Anal. , 51(2):1295–1307.
+[Cottet et al., 2008] Cottet, G.-H., Maitre, E., and Milcent, T. (2008). Eulerian formulation and level
+set models for incompressible ﬂuid-structure interaction. ESAIM: M2AN, 42(3):471–492.
+[Di Pietro and Ern, 2012] Di Pietro, D. and Ern, A. (2012). Mathematical aspects of discontinuous
+Galerkin methods, volume 69 of Mathematics & Applications . Springer, Heidelberg.
+26
+===PAGE 27===
+[Dunne, 2006] Dunne, T. (2006). An Eulerian approach to ﬂuid–structure interaction and goal-oriented
+mesh adaptation. Int J Numer Methods Fluids , 51(9-10):1017–1039.
+[Elliott and Ranner, 2013] Elliott, C. M. and Ranner, T. (2013). Finite element analysis for a coupled
+bulk-surface partial diﬀerential equation. IMA J. Numer. Anal. , 33(2):377–402.
+[Frei, 2016] Frei, S. (2016). Eulerian ﬁnite element methods for interface problems and ﬂuid-structure
+interactions. PhD thesis, Heidelberg University. http://www.ub.uni-heidelberg.de/archiv/21590.
+[Frei, 2019] Frei, S. (2019). An edge-based pressure stabilization technique for ﬁnite elements on arbi-
+trarily anisotropic meshes. Int J Numer Methods Fluids , 89(10):407–429.
+[Frei et al., 2020] Frei, S., Judakova, G., and Richter, T. (2020). A locally modiﬁed second-order ﬁnite
+element method for interface problems. arXiv e-print 2007.13906.
+[Frei and Richter, 2014] Frei, S. and Richter, T. (2014). A locally modiﬁed parametric ﬁnite element
+method for interface problems. SIAM J Numer Anal , 52(5):2315–2334.
+[Frei and Richter, 2017a] Frei, S. and Richter, T. (2017a). An accurate Eulerian approach for ﬂuid-
+structure interactions. In Frei, S., Holm, B., Richter, T., Wick, T., and Yang, H., editors, Fluid-
+Structure Interaction: Modeling, Adaptive Discretization and Solvers , Rad Ser Computat Appl Math.
+Walter de Gruyter, Berlin.
+[Frei and Richter, 2017b] Frei, S. and Richter, T. (2017b). A second order time-stepping scheme for
+parabolic interface problems with moving interfaces. ESAIM: M2AN, 51(4):1539–1560.
+[Gerard-Varet et al., 2015] Gerard-Varet, D., Hillairet, M., and Wang, C. (2015). The inﬂuence of bound-
+ary conditions on the contact problem in a 3d Navier-Stokes ﬂow. J Math Pures Appl , 103:1–38.
+[Gerosa, 2021] Gerosa, F. M. (2021). Immersed boundary methods for ﬂuid-structure interaction with
+topological changes. PhD thesis, Sorbonne Universit´ e.
+[Hagemeier et al., 2020] Hagemeier, T., Th´ evenin, D., and Richter, T. (2020). Settling of spherical,
+non-wetting particles in a high viscous ﬂuid. arXiv eprint 2009.02250v1.
+[Hansbo et al., 2004] Hansbo, P., Hermansson, J., and Svedberg, T. (2004). Nitsche’s method combined
+with space-time ﬁnite elements for ALE ﬂuid-structure interaction problems. Comput. Methods Appl.
+Mech. Engrg., 193(39-41):4195–4206.
+[Hesla, 2004] Hesla, T. I. (2004). Collisions of smooth bodies in viscous ﬂuids: A mathematical investi-
+gation. PhD thesis, University of Minnesota.
+[Hillairet, 2007] Hillairet, M. (2007). Lack of collision between solid bodies in a 2d incompressible viscous
+ﬂow. Commun Part Diﬀ Eq , 32(9):1345–1371.
+[Lehrenfeld and Olshanskii, 2019] Lehrenfeld, C. and Olshanskii, M. (2019). An Eulerian ﬁnite element
+method for pdes in time-dependent domains. ESAIM: M2AN, 53(2):585–614.
+[Martin et al., 2005] Martin, V., Jaﬀr´ e, J., and Roberts, J. (2005). Modeling fractures and barriers as
+interfaces for ﬂow in porous media. SIAM J. Sci. Comput. , 26(5):1667–1691.
+[Massing et al., 2013] Massing, A., Larson, M. G., and Logg, A. (2013). Eﬃcient implementation of
+ﬁnite element methods on nonmatching and overlapping meshes in three dimensions. SIAM J. Sci.
+Comput., 35(1):C23–C47.
+[Mikelic and J¨ ager, 2000] Mikelic, A. and J¨ ager, W. (2000). On the interface boundary condition of
+Beavers, Joseph, and Saﬀman. SIAM J Appl Math , 60(4):1111–1127.
+[Mo¨ es et al., 1999] Mo¨ es, N., Dolbow, J., and Belytschko, T. (1999). A ﬁnite element method for crack
+growth without remeshing. Int J Numer Methods Eng , 46:131–150.
+[Nield et al., 2006] Nield, D., Bejan, A., et al. (2006). Convection in porous media, volume 3. Springer.
+[Peskin, 1972] Peskin, C. S. (1972). Flow patterns around heart valves: a numerical method. J Comput
+Phys, 10(2):252–271.
+[Richter, 2013] Richter, T. (2013). A fully Eulerian formulation for ﬂuid-structure interactions. J Com-
+putat Phys, 233:227–240.
+[Rockafellar, 1973] Rockafellar, R. T. (1973). A dual approach to solving nonlinear programming prob-
+lems by unconstrained optimization. Math. Programming, 5:354–373.
+[Saﬀman, 1971] Saﬀman, P. G. (1971). On the boundary condition at the surface of a porous medium.
+Studies Appl Math , 50(2):93–101.
+27
+===PAGE 28===
+[Scholz, 1984] Scholz, R. (1984). Numerical solution of the obstacle problem by the penalty method.
+Computing, 32:297–306.
+[von Wahl et al., 2020] von Wahl, H., Richter, T., Frei, S., and Hagemeier, T. (2020). Falling balls in a
+viscous ﬂuid with contact: Comparing numerical simulations with experimental data. arXiv e-prints,
+pages arXiv:2011.08691, accepted for publication at Phys Fluids.
+[Zonca et al., 2020] Zonca, S., Antonietti, P. F., and Vergara, C. (2020). A polygonal discontinuous
+Galerkin formulation for contact mechanics in ﬂuid-structure interaction problems. MOX-Report No.
+26/2020, https://www.mate.polimi.it/biblioteca/add/qmox/26-2020.pdf.
+[Zonca et al., 2018] Zonca, S., Vergara, C., and Formaggia, L. (2018). An unﬁtted formulation for the
+interaction of an incompressible ﬂuid with a thick structure via an XFEM/DG approach. SIAM J.
+Sci. Comput., 40(1):B59–B84.
+28

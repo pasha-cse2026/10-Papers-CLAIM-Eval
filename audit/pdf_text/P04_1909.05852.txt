@@ -1,0 +1,1496 @@
+===PAGE 1===
+Astronomy & Astrophysics manuscript no. Filaments_accepted c⃝ESO 2019
+December 2, 2019
+A gravitational lensing detection of ﬁlamentary structures
+connecting luminous red galaxies
+Qianli Xia1⋆, Naomi Robertson2⋆⋆, Catherine Heymans1,3, Alexandra Amon1,4, Marika Asgari1, Yan-Chuan Cai1,
+Thomas Erben5, Joachim Harnois-Déraps1, Hendrik Hildebrandt3, Arun Kannawadi6, Konrad Kuijken6, Peter
+Schneider5, Cristóbal Sifón7, Tilman Tröster1, and Angus H. Wright3
+1 Institute for Astronomy, University of Edinburgh, Royal Observatory, Blackford Hill, Edinburgh EH9 3HJ, UK
+2 Department of Astrophysics, University of Oxford, Keble Road, Oxford OX1 3RH, UK
+3 German Centre for Cosmological Lensing, Astronomisches Institut, Ruhr-Universität Bochum, Universitätsstr, Bochum, Germany
+4 Kavli Institute for Particle Astrophysics & Cosmology, P.O.Box 2450, Stanford University, Stanford, CA 94305, USA
+5 Argelander-Institut für Astronomie, Universit¨t Bonn, Auf dem Hügel 71, 53121, Bonn, Germany
+6 Leiden Observatory, Leiden University, P.O.Box 9513, 2300RA Leiden, The Netherlands
+7 Instituto de Física, Pontiﬁcia Universidad Católica de Valparaíso, Casilla 4059, Valparaíso, Chile
+Accepted 201X. Received 201X ; in original form 201X
+ABSTRACT
+We present a weak lensing detection of ﬁlamentary structures in the cosmic web, combining data from the Kilo-Degree Survey, the
+Red Cluster Sequence Lensing Survey and the Canada-France-Hawaii Telescope Lensing Survey. The line connecting luminous red
+galaxies with a separation of 3 −5 h−1Mpc is chosen as a proxy for the location of ﬁlaments. We measure the average weak lensing
+shear around ∼11,000 candidate ﬁlaments selected in this way from the Sloan Digital Sky Survey. After nulling the shear induced by
+the dark matter haloes around each galaxy, we report a 3 .4 σdetection of an anisotropic shear signal from the matter that connects
+them. Adopting a ﬁlament density proﬁle, motivated from N-body simulations, the average density at the centre of these ﬁlamentary
+structures is found to be 15 ±4 times the critical density.
+Key words. dark matter, weak gravitational lensing, large-scale structure of the Universe
+1. Introduction
+Galaxy surveys, including the 2dF Galaxy Redshift Survey (Col-
+less et al. 2001) and the Sloan Digital Sky Survey (SDSS; Zehavi
+et al. 2011), have shown that visible matter in our Universe is not
+uniformly distributed on intermediate scales ∼100 h−1Mpc. In-
+stead, a web–like structure is observed with clusters of galaxies
+identifying the densest regions. N-body simulations predict the
+existence of these large-scale structures (e.g., Bond et al. 1996;
+Springel et al. 2005), suggesting a hierarchical structure forma-
+tion for the cosmic web. We can classify the web (e.g., Eard-
+ley et al. 2015) into regions of clusters, ﬁlaments, sheets and
+voids. In this cosmic web, large under-dense regions (voids) are
+enclosed by anisotropically collapsed surface structures (sheets)
+and line structures (ﬁlaments) which intersect at the most over-
+dense isotropic regions (clusters). The Zel’dovich approximation
+predicts that ∼42% of the mass of the Universe is in a ﬁlament
+environment (Zel’dovich 1970), and this has been conﬁrmed by
+simulations (Aragón-Calvo et al. 2010). However, as ﬁlament
+environments do not display a very high density contrast, this
+makes direct observations challenging.
+One way to observe ﬁlaments is from the X–ray emission
+induced by the warm hot intergalactic medium (WHIM) with
+several inter-cluster ﬁlaments investigated in this way (Briel &
+Henry 1995; Kull & Böhringer 1999; Werner et al. 2008). There
+are also reported detections of ﬁlaments using overdensities of
+⋆ qx211@roe.ac.uk
+⋆⋆ naomi.robertson@physics.ox.ac.uk
+galaxies (Pimbblet & Drinkwater 2004; Ebeling et al. 2004). Re-
+cently, two independent studies (de Graaﬀ et al. 2019; Tanimura
+et al. 2019) detected the Sunyaev-Zel’dovich (SZ) signal from
+the ionised gas in the cosmic web. They estimated the density
+of ionised gas to be ∼(28 ±12)% of the total baryon density
+in the Universe, close to resolving the missing baryon problem
+(Bregman 2007).
+In this paper, we investigate the use of weak gravitational
+lensing to detect ﬁlaments. Based on the distortion of light rays
+around massive objects, gravitational lensing probes the total
+mass traced by the large-scale structures and is therefore highly
+complementary to the SZ detection of the gas. Though Dietrich
+et al. (2012) made a direct weak lensing detection of a ﬁlament
+connecting two massive Abell clusters, the direct detection of
+typical individual ﬁlaments is limited by the low signal-to-noise
+measurement, and studies instead stack large samples of candi-
+date ﬁlaments and analyse the resulting average weak lensing
+signal (Mead et al. 2010; Clampitt et al. 2016; Epps & Hudson
+2017; Kondo et al. 2019).
+Clampitt et al. (2016, hereafter C16) determined the weak
+lensing signal around 135,000 pairs of SDSS Luminous Red
+Galaxies (LRGs) with a projected separation 6h−1Mpc ≤Rsep ≤
+14 h−1Mpc and a redshift separation of ∆z < 0.004. Using a
+‘nulling’ estimator that cancels the spherically symmetric con-
+tribution of the LRG haloes in the shear measurement, they re-
+ported a 4 .5σ detection of the ﬁlament lensing signal. In an-
+other study, Epps & Hudson (2017) used ∼ 23,000 pairs
+of LRGs from the Baryon Oscillation Spectroscopic Survey
+Article number, page 1 of 13
+arXiv:1909.05852v2  [astro-ph.CO]  28 Nov 2019
+===PAGE 2===
+A&A proofs:manuscript no. Filaments_accepted
+(BOSS) ‘LOWZ’ and ‘CMASS’ samples as tracers of ﬁlaments.
+Using data from the Canada–France–Hawaii Telescope Lensing
+Survey (CFHTLenS), they performed a mass reconstruction of
+a set of stacked LRG pairs with a projected angular separation
+between 6 −10h−1Mpc and a redshift separation ∆z < 0.003.
+After subtracting the signal from a mass reconstruction of a set
+of stacked LRG pairs with the same separation on the sky, but a
+greater redshift separation (0.033 <∆z <0.04) such that haloes
+should not be physically connected, they reported a 5σdetection
+of a ﬁlament lensing signal. A more recent study (Kondo et al.
+2019) used 70 ,210 pairs of LRGs from the CMASS sample
+with a projected separation between 6 −14 h−1Mpc and a line-
+of-sight separation of less than 6 h−1Mpc. Using the Subaru Hy-
+per Suprime-Cam (HSC) ﬁrst-year galaxy shape catalogue and
+adopting the C16 nulling approach they reported 3.9 σdetection
+of a ﬁlament signal.
+We note that the methodology taken in these previous studies
+can be understood as a three-point galaxy-galaxy-shear correla-
+tion function conditioned on speciﬁc intervals of separation be-
+tween lens galaxies (Schneider & Watts 2005). The full suite of
+the galaxy-galaxy-galaxy lensing (GGGL) statistics have been
+applied to the Red-Sequence Cluster Survey (Simon et al. 2008)
+and CFHTLenS (Simon et al. 2019) to measure the excess mass
+around galaxy pairs separated by ≲ 300 h−1kpc.
+In this paper we present the weak lensing signal measured
+between 11 ,706 LOWZ LRG pairs that have a separation of
+3 −5 h−1Mpc, combining three public weak lensing surveys; the
+KiDS+VIKING-450 survey (KV450; Hildebrandt et al. 2018;
+Wright et al. 2018), the Red Cluster Sequence Lensing Survey
+(RCSLenS; Hildebrandt et al. 2016) and the CFHTLenS (Hey-
+mans et al. 2012). We improve the nulling methodology de-
+scribed in C16 to deal with contamination from ﬁlament trac-
+ers and use a large suite of N-body simulations to validate our
+pipeline and compare our results. A standardΛCDM cosmology
+has been adopted throughout this study to calculate distances
+with a matter density Ωm = 0.3, energy density ΩΛ = 0.7, ef-
+fective number of neutrino species Neﬀ = 3.04, baryon density
+Ωb = 0.0 and current Hubble constant H0 = 100 h km s−1 Mpc−1
+where h is the Hubble parameter h = 0.7.
+This paper is structured as follows. In Sect. 2, we describe
+the survey data and simulations. Sect. 3 summarises the weak
+lensing formalism, the adopted ﬁlament model, and methodol-
+ogy. We show our results in Sect. 4 and conclude in Sect. 5. In
+Appendix A, we present a validation of our nulling technique. In
+Appendix B, we document the spherical rotation methodology
+that is required for high declination surveys.
+2. Surveys and Simulations
+2.1. The Lensing Surveys
+The properties of the three lensing surveys, KV450, RCSLenS
+and CFHTLenS, are listed in Table 1. They share a similar data
+processing pipeline, where the shape measurement of galax-
+ies was conducted using the lensﬁt model ﬁtting code (Miller
+et al. 2013). This approach convolves the pixelised model Point-
+Spread-Function with an analytical surface brightness model
+consisting of bulge and disk components. It uses model ﬁt-
+ting to estimate galaxy ellipticitices ϵobs
+1 and ϵobs
+2 with an as-
+sociated inverse variance weight, ws. The (reduced) shear (c.f.
+Eq. 4) is then given by the weighted average of ellipticities,
+γobs
+i ≈ ∑
+s wsϵobs
+i /∑
+s ws (i = 1,2). The observed shear is bi-
+ased with respect to the true shear and is typically described by
+the linear bias model (Heymans et al. 2006) as
+γobs = (1 + m)γtrue + c , (1)
+In all of these three surveys, the shear multiplicative bias terms
+were characterised as a function of the signal-to-noise ratio and
+size of the galaxies, thereby allowing us to calculate the bias for
+an arbitrary selection of galaxies. The correction for this multi-
+plicative bias is carried out as it was in Velander et al. (2014).
+Photometric redshifts, zB, were estimated using the Bayesian
+photometric redshift algorithm (bpz; Benítez 2000) as detailed in
+Hildebrandt et al. (2012). Wright et al. (2018) and Hildebrandt
+et al. (2018) show how the photometric redshifts distributions
+for KV450 are then calibrated using the ‘weighted direct calibra-
+tion’ method, with weights estimated using a deep spectroscopic
+training sample in 9-bandugriZYJHKs magnitude space. No such
+calibration was performed for the 4-band (RCSLenS) or 5-band
+(CFHTLenS) surveys, and instead a probability distribution of
+true redshifts was estimated from the sum of the BPZ redshift
+probability distributions. This approach has been demonstrated
+to carry more systematic error (Choi et al. 2016; Hildebrandt
+et al. 2017). We discuss how we take this redshift uncertainty
+into account in our ﬁnal analysis in Sect. 3.4.
+2.2. The BOSS Survey
+We use the Baryon Oscillation Spectroscopic Survey (BOSS)
+galaxies from the 12th SDSS Data Release (Alam et al. 2015)
+to deﬁne candidate ﬁlaments. Among all three lensing surveys
+RCSLenS has the most SDSS overlap with almost double that
+of KV450 or CFHTLenS. Once a robust photometric redshift se-
+lection has been applied, however, RCSLenS has only 20%/30%
+the lensing source density in comparison to CFHTLenS/KV450,
+(see Table 1 for details).
+Given the depth of the lensing surveys and the uncertainty in
+the high redshift tail of the redshift distribution for CFHTLenS
+and RCSLenS, we choose to limit our analysis to the LOWZ
+sample, selected based on colour and magnitude, using a redshift
+cut 0.15 < z < 0.43 (Ross et al. 2012). We do not consider the
+higher redshift CMASS sample. The typical virial halo mass of
+LOWZ galaxies is ∼ 5.2 ×1013 h−1M⊙ (Parejko et al. 2013).
+These haloes have a typical virial radius ∼1 h−1Mpc.
+2.3. Simulations
+We use the Scinet Light Cone Simulations (SLICS 1; Harnois-
+Déraps & van Waerbeke 2015; Harnois-Déraps et al. 2018) to
+test our methodology. This suite provides us with 819 indepen-
+dent light cones on a 10 ×10 deg2 patch of the sky. Each light
+cone is constructed from the full non-linear evolution of 1536 3
+particles with mp = 2.88 ×109 h−1M⊙, within a 5053( h−1Mpc)3
+cube. Particles are then projected onto mass sheets at 18 redshifts
+between 0 < z < 3, and subsequently inspected to identify dark
+matter haloes. For each simulation, 100 deg 2 light cone mass
+sheets and haloes are extracted; the former are then ray-traced
+into lensing shear maps, while the latter are used to generate
+mock LOWZ galaxies with a halo occupation distribution, that
+is optimised such that the clustering of mock galaxies is con-
+sistent with the LOWZ data, (see Harnois-Déraps et al. 2018
+for details). We ﬁnd the mock sample variance to be in good
+agreement with the Jack-knife errors measured directly from the
+data. Source galaxy positions are drawn at random, with the
+1 http://slics.roe.ac.uk
+Article number, page 2 of 13
+===PAGE 3===
+Xia, Robertson et al.: Lensing detection of ﬁlamentary structures
+KV450 RCSLenS CFHTLenS
+Total area (deg2) 454 785 154
+Unmasked area (deg2) 341.3 571.7 146.5
+Total LOWZ overlap area (deg2) 135.91 224.63 113.83
+zB selection 0 .1 <zB <1.2 0 .4 <zB <1.1 0 .2 <zB <1.3
+neﬀ (arcmin−2) 6.93 2.2 11
+photometric bands ( u,g, r,i,Z,Y,J,H,Ks) ( g,r,i,z) ( u∗,g′,r′,i′,z′)
+Table 1.This table summarises the properties of each of the three lensing surveys used in this analysis; the total and eﬀective unmasked survey area,
+the total LOWZ overlap area, photometric redshﬁt, zB, selection and the eﬀective number density of lensing sources neﬀ under the corresponding
+zB selection. For the zB selection, we followed Hildebrandt et al. (2017), Hildebrandt et al. (2016) and Heymans et al. (2012) respectively.
+shear assigned for a range of redshifts and high number density.
+We next randomly draw from the SLICS mock source galaxy
+sample so as to match the corresponding number density and
+redshift distribution of each of the three surveys, KV450, RC-
+SLenS and CFHTLenS. Intrinsic galaxy shapes are chosen to
+match the KiDS ellipticity dispersion (Hildebrandt et al. 2017),
+which is good description of the ellipticity dispersion also found
+in RCSLenS and CFHTLenS.
+3. Summary of Weak Lensing Formalism and
+Methodology
+In this section we summarise weak gravitational lensing theory,
+following the more detailed derivations in Bartelmann & Schnei-
+der (2001). Assuming the thin lens approximation, a foreground
+object at a position θ has a 2D comoving surface mass density
+Σ(θ). The convergence is then deﬁned as
+κ(θ) = Σ(θ)
+Σcrit
+, (2)
+where Σcrit is the comoving critical surface density in a ﬂat Uni-
+verse given by
+Σcrit = c2
+4πG
+χ(zs)
+[χ(zs) −χ(zl)]χ(zl)(1 + zl) . (3)
+Here χis the comoving distance and zl,zs are the redshifts of the
+lens and source respectively. Since we are interested in the large
+scale comoving surface density around ﬁlaments, this is the ap-
+propriate choice of Σcrit (see Dvornik et al. 2018 for a discussion
+on the diﬀerent deﬁnitions of Σcrit).
+The deﬂection potential, ψ(θ), is connected to the conver-
+gence, κ, via Poisson’s equation ∇2ψ = 2κ, and the complex
+shear is related to the second derivatives of the deﬂection poten-
+tial via
+γ= γ1 + iγ2 = 1
+2
+
+∂2ψ
+∂x2
+1
+−∂2ψ
+∂x2
+2
+ + i ∂2ψ
+∂x1∂x2
+, (4)
+where x1,x2 are the horizontal and vertical displacements on the
+projected sky.
+For a ﬁlament aligned with the x1 axis if we assume the de-
+ﬂection potential ψ and convergence κ are both invariant along
+the ﬁlament, then Eq. 4 immediately implies that partial deriva-
+tives with respect to the x1-axis will be equal to zero. This leads
+to the approximation that for ﬁlaments, we should expect to mea-
+sure γ1 ≈−κand γ2 ≈0. Motivated by the simulation results of
+Colberg et al. (2005), Mead et al. (2010) considered the power
+law density proﬁle around ﬁlaments and suggested the model for
+the convergence at a distance r from ﬁlament centre, measured
+perpendicular to the major ﬁlament axis (x1-axis)
+κ(r) ≈ κc
+1 +
+( r
+rc
+)2 . (5)
+Here κc is the amplitude of the convergence at the ﬁlament centre
+(r = 0) and rc is the half-maximum radius of the density proﬁle.
+3.1. Filament candidiate
+Colberg et al. (2005) showed that cluster pairs separated by
+< 5 h−1Mpc are always connected by ﬁlamentary structures.
+We therefore select Luminous Red Galaxy (LRG) pairs in the
+LOWZ catalogue with redshift separation δz < 0.002 and a
+projected separation 3 h−1Mpc ≤Rsep ≤5 h−1Mpc as our can-
+didate ﬁlaments 2 which we will refer to as our physical pairs
+(PP). Non-physical pairs (NP) are deﬁned to have the same pro-
+jected separation range but with large line-of-sight separations
+with 0.033 < δz <0.04 (corresponding to ∼100 h−1Mpc). With
+such a large physical separation we would not expect to detect a
+ﬁlament signal. The NP therefore provide an important null-test
+for our methodology.
+Our candidates diﬀer from the selection made by C16, Epps
+& Hudson (2017); de Graa ﬀ et al. (2019); Tanimura et al.
+(2019) and Kondo et al. (2019), who focused on separations of
+6 −10 h−1Mpc. Our choice maximises signal-to-noise, as shown
+in our analysis of numerical simulations in Sect. 4.1, but for com-
+pleteness we also present an analysis of 6−10 h−1Mpc ﬁlaments
+in Sect. 5
+3.2. Stacking Method
+For each lens ﬁlament candidate at redshift zl = zf = (zlens1 +
+zlens2)/2 we measure the Σcrit-weighted shear, Ef, on a grid (i, j)
+centred and oriented with the pair of LRGs, where
+Ef(i, j) =
+∑
+s
+ws Σ−1
+crit(zl)˜ϵobs
+s Θs(i, j), (6)
+and the sum is taken over all sources3, s, with zB >zl + 0.1 and
+Θs(i, j) =
+{
+1 if source, s, lies in pixel ( i, j),
+0 otherwise . (7)
+2 The average 3D separation between these ﬁlament candidates is
+about 7 h−1Mpc.
+3 We use a redshift cut zB −zl > 0.1 everywhere to ensure that the
+majority of our source galaxies are behind the foreground galaxies, and
+not associated with them. Fig. D3 in Amon et al. (2018) demonstrates
+that with this selection, contamination of the KiDS source sample is
+negligible for the scales we probe at >0.1 h−1Mpc.
+Article number, page 3 of 13
+===PAGE 4===
+A&A proofs:manuscript no. Filaments_accepted
+The complex ellipticity˜ϵobs
+s = ˜ϵobs
+1 +i˜ϵobs
+2 is the observed elliptic-
+ity of the source rotated into the reference frame where the ﬁla-
+ment lies along thex1 axis. The Σcrit weight converts from a shear
+estimate to an estimate of the surface mass density Σ in Eq. 2.
+The grid (i, j) has an extent [−2Rsep,2Rsep] ×[−2Rsep,2Rsep] and
+1292 pixels, and the pair of lens galaxies that deﬁne the ﬁla-
+ment candidate are positioned to lie at the centre of the pixels at
+(−0.5Rsep,0) and (0.5Rsep,0).
+We also construct a corresponding weight map for each ﬁla-
+ment candidate
+Wf(i, j) =
+∑
+s
+ws
+[
+Σ−1
+crit(zl)
+]2
+Θs(i, j), (8)
+where the extra factor of Σ−1
+crit(zl) provides optimal signal-to-
+noise weighting (Velander et al. 2011).
+When rotating each ﬁlament pair into a common reference
+frame, we note that at high declination, the tangent plane method
+used in Epps & Hudson (2017) and the direct cartesian approx-
+imation in C16 results in non-uniform grid cells. As the nulling
+approach requires a ﬂat geometry on the grid, we found that
+these approximations lead to a biased result. To solve this prob-
+lem for high-declination patches, we use the spherical rotation
+method from de Graaﬀ et al. (2019). This process is detailed in
+Appendix B, and illustrated in Fig. B.1, with the rotated shear
+map (˜ϵ1,˜ϵ2) deﬁned in Eq. B.4.
+As we have spectroscopic redshifts for the ﬁlaments but only
+photometric redshifts for the sources, the inverse critical surface
+mass density Σ−1
+crit(zl) is calculated for each survey as
+Σ−1
+crit(zl) ≡
+∫ ∞
+zl
+dzs ps(zs,zl)Σ−1
+crit(zl,zs) (9)
+= 4πG(1 + zl)χ(zl)
+c2
+∫ ∞
+zl
+dzs ps(zs,zl)
+[
+1 −χ(zl)
+χ(zs)
+]
+, (10)
+where ps is the probability distribution of the true redshift of the
+source galaxies that enter the measurement
+ps(zs,zl) =
+∑
+s
+ws ps(zs|zB)
+∑
+s
+ws
+. (11)
+For CFHTLenS and RCSLenS we use the per-source ps(zs|zB)
+provided by each survey, even though this has been shown to
+introduce biases (Choi et al. 2016), which we account for in
+Sect. 3.4. For KV450 we use the weighted direct calibration
+method of Hildebrandt et al. (2017) to determine the source red-
+shift distribution ps(zs) directly for an ensemble of sources. In
+practice we calculate Σ−1
+crit in Eq. 10 at eight zl values and in-
+terpolate to evaluate Σ−1
+crit at each ﬁlament redshift. The e ﬀective
+n(zs) for each survey, given by
+n(zs) =
+∫
+ps(zs,zl)p(zl) dzl, (12)
+is shown in Fig. 1, with CFHTLenS and KV450 providing a
+deeper source redshift than RCSLenS.
+We correct the measured shear signal Ef, with the signal
+measured around ‘random’ ﬁlaments. This is now a standard
+procedure in galaxy-galaxy lensing studies (e.g., Mandelbaum
+et al. 2005) which removes any hidden systematics and reduces
+sampling variance noise. We create random ﬁlament samples for
+each survey patch, listed in Table 2, by randomly shifting ﬁl-
+aments within the same patch while preserving their redshifts,
+0.00 0.25 0.50 0.75 1.00 1.25 1.50
+zs
+1
+2
+3
+4
+5
+6
+n(zs)
+CFHTLenS
+RCSLenS
+KV450
+LOWZ
+Fig. 1. The e ﬀective n(z) of all three lensing surveys, as deﬁned in
+Eq. 12, when using LOWZ galaxies as lenses. Each curve is normalised
+such that
+∫
+n(z) dz = 1.
+Survey Patch Name ALOWZ
+eﬀ Nﬁl,3 ∼5 h−1Mpc
+CFHTLenS W1△ 53.38 1106
+W3△ 40.12 835
+W4△ 20.34 528
+KV450 G9 11.10 305
+G12△ 30.08 586
+G15△ 94.73 2150
+RCSLenS R0047△ 40.27 2111
+R0133 14.25 642
+R1040△ 26.94 580
+R1303 4.00 119
+R1514△ 32.72 1296
+R1613 9.16 331
+R1645△ 22.66 678
+R2143△ 42.16 1063
+R2329△ 32.09 773
+R2338 0.39 25
+Table 2.Table showing the e ﬀective area and number of ﬁlaments in
+each survey patch. The patches that are used in the analysis are identi-
+ﬁed with a △.
+position angles and number density in the patch. As we do not
+expect any physical signal from the random catalogue, we sub-
+tract any measured ‘random’ signal from the data as follows:
+Ecor
+f = Ef −Eran. (13)
+Here, for a patch with Np ﬁlament candidates Eran is given by
+Eran = 1
+NR
+1
+Np
+NR∑
+r=1
+wran
+Np∑
+k=1
+Er, (14)
+and
+wran =
+Np∑
+k=1
+wfWf/
+Np∑
+k=1
+Wr, (15)
+where Er and Wr are the weighted shear (Eq. 6) and weight
+(Eq. 8) but measured around a random pair.wran is the normalisa-
+tion weight whereNR is the number of realisations which ensures
+NR ×Np exceeds 100,000 in each patch 4. This ensures that the
+4 For patches with Aeﬀ <20 deg2 we found that the sampling variance
+between the random catalogues was too large and we therefore do not
+use these patches in the ﬁnal analysis.
+Article number, page 4 of 13
+===PAGE 5===
+Xia, Robertson et al.: Lensing detection of ﬁlamentary structures
+random signal has low scatter so that we can take the mean as
+the random correction.
+The random-corrected shear map Ecor
+f and weight map Wf
+are then optimally combined over all ﬁlament candidates to de-
+termine the total weighted shear signal, T, over the full sample,
+T(i, j) = 1
+K
+∑
+f
+wf Ecor
+f
+∑
+f
+wfWf
+(16)
+where wf = wlens1 ×wlens2 is the product of the recommended
+SDSS completeness weights for the LOWZ galaxies to account
+for any extra galaxy pairs in the case of ﬁbre collision. We have
+also applied the multiplicative calibration correction at this stage
+which is given by Velander et al. (2014) as
+K(i, j) =
+∑
+f
+wf
+∑
+s
+ws
+[
+Σ−1
+crit(zf)
+]2
+(1 + ms) Θs(i, j)
+∑
+f
+wfWf
+. (17)
+The total weighted shear T(i, j) is a combination of both the
+shear contribution from the haloes surrounding the LOWZ LRGs
+and the contribution from any ﬁlament that connects them.
+In order to isolate the ﬁlament we apply the “nulling” proce-
+dure described in Appendix A to get a ﬁnal measurement of the
+shear contribution from the ﬁlament only, F(r), as a function of
+the distance, r, from the central ﬁlament axis,
+F(r) =
+imax∑
+i=imin
+N[T(i,r)]
+imax −imin + 1 . (18)
+Here Nis the nulling operator given in Eq. A.11 and the sum-
+mation over pixels from an imin to imax runs along the ﬁlament
+from −0.438Rsep to 0 .438Rsep . This value was found to min-
+imise any residual contribution from the haloes positioned at
+±0.5Rsep, that remains after a nulling analysis of the SLICS sim-
+ulation (see Sect 4.1). Our nulling operator N combines the
+shear values measured at 8 di ﬀerent positions (including 4 po-
+sitions from a reﬂection about the ﬁlament axis) which alternat-
+ingly rotate around the two haloes. In this way the isotropic con-
+tribution from the parent haloes sum to zero (i.e., “null”) and any
+anisotropic contribution in-between the two haloes can be recov-
+ered. In Appendix A we provide a detailed proof and compare
+our nulling approach to that adopted in C16. Through tests on a
+ﬁducial model we show that the C16 nulling approach produces
+a biased result on large scales.
+In this derivation we have carried both components of the
+shear with F= Fγ1 +iFγ2 . Given the Mead et al. (2010) ﬁlament
+model, where κ= −γ1, we expect Fγ2 = 0. We will ﬁt Fγ1 using
+the two-parameter model in Eq. 5 with the amplitude parameter
+replaced by Fc which is equivalent to Σcritκc for a single lens-
+source pair.
+3.3. Error Estimation from SLICS
+In order to estimate the error on the measured signal from ob-
+servations, we use a large number of independent and repre-
+sentative lensing simulations from SLICS for each of the three
+surveys. SLICS allows us to correctly account for the sam-
+pling variance, which was found to be the dominant source of
+noise in Kondo et al. (2019). The source sample of galaxies dif-
+fers for each ﬁlament pair owing to our source selection that
+zB −zf >0.1. For KV450 we can apply this source selection cri-
+teria accurately as the SLICS simulations include mock KV450
+photometric redshifts that re-produce the scatter, bias and catas-
+trophic outlier populations found in the KV450 data (Harnois-
+Déraps et al. 2018). For CFHTLenS and RCSLenS, this infor-
+mation is not encoded. We therefore create mocks from SLICS,
+modelling source samples for four di ﬀerent ﬁlament bins with
+(zmin,zmax) = [0.1,0.2],[0.2,0.3],[0.3,0.4] and [0.4,0.5] respec-
+tively. For each ﬁlament bin we calculate the source galaxy red-
+shift distribution n(z), using Eq. 12 and the eﬀective galaxy num-
+ber density for sources with zB −zmax > 0.1. We then populate
+500 independent simulations using these distributions, and mea-
+sure and combine the weighted shear and weight maps for each
+of the four ﬁlament bins. For KV450 we are able to verify that
+this binned approach is consistent to the unbinned methodology
+applied to the data using the KV450 SLICS simulations.
+The covariance matrix of the signal is reweighted by the
+number of ﬁlament candidates for each survey, nﬁl,survey, and es-
+timated from the SLICS simulations as
+Cov = ¯nﬁl,sim
+nﬁl,survey
+1
+Nsim −1
+Nsim∑
+k=1
+(Fk
+γ1 −Fγ1 )(Fk
+γ1 −Fγ1 )T , (19)
+where Fγ1 is the ﬁlament signal (Eq. 18) averaged over all
+Nsim = 500 survey-speciﬁc SLICS simulations, and ¯nﬁl,sim is the
+average number of ﬁlament candidates in these simulations. The
+covariance is then used to calculate the χ2 when estimating pa-
+rameters in the ﬁlament model as
+χ2
+model = (Fγ1 −Fﬁt
+γ1 )T Cov−1(Fγ1 −Fﬁt
+γ1 ), (20)
+where Fﬁt
+γ1 = Fﬁt
+γ1 (Fc,rc,r) is our ﬁlament model deﬁned in
+Eq. 5, calculated on a ﬁne grid of parameters (Fc,rc). In analogy
+to Eq. 19, we also deﬁne a covariance for the Fγ2 component
+which serves as a systematic null-test for our analysis.
+We found that a simple bootstrap error analysis of the data,
+where the set of maps are resampled with repetitions before
+stacking, underestimates the true measurement error. This ap-
+proach misses the sampling variance term which, like Kondo
+et al. (2019), we ﬁnd is a signiﬁcant component to the error for
+small-area surveys such as KV450 and CFHTLenS.
+3.4. Accounting for uncertainty in the redshift distributions
+As discussed in Sect. 2.1, the probability distribution ps(zs,zl)
+from Eq. 11 have not been calibrated for RCSLenS and
+CFHTLenS. A systematic uncertainty on the resulting n(zs) is
+thus expected. In order to take this into account, we use a nui-
+sance parameter δzs = 0.1 for RCSLenS and δzs = 0.04 for
+CFHTLenS that captures the p(zs) uncertainty determined by
+Choi et al. (2016). For KV450 we use δzs = 0.025 following
+Wright et al. (2018). We shift the ps(zs,zl) by ±δzs in Eq. 10
+to yield two new functions Σ−1
+crit(zl)±, and repeat the full mea-
+surement and error analysis using both theΣ−1
+crit(zl)+ and Σ−1
+crit(zl)−
+calibration. We then estimate the likelihood of the data D given
+the model (Fc,rc), assuming a prior on the uncertaintyδzs which
+consists of 3 δ-functions and marginalised over as
+L(D|Fc,rc) = L(D|Fc,rc,−δzs) + L(D|Fc,rc,0) + L(D|Fc,rc,δzs)
+∝exp
+(
+−1
+2χ2
+−δzs
+)
++ exp
+(
+−1
+2χ2
+)
++ exp
+(
+−1
+2χ2
+δzs
+)
+.
+(21)
+Article number, page 5 of 13
+===PAGE 6===
+A&A proofs:manuscript no. Filaments_accepted
+A full marginalisation where many samples are taken at diﬀerent
+redshift oﬀsets, spanning the δz range, is unfortunately unfeasi-
+ble given the complexity of the measurement pipeline.
+□10
+□5
+0
+5
+10
+Fγ1 /(hM⊙pc□2)
+SLICS [3, 5]h□1Mpc
+0.0 0.2 0.4
+r/Rsep
+□10
+□5
+0
+5
+10
+Fγ2 /(hM⊙pc□2)
+SLICS [6, 10]h□1Mpc
+0.0 0.2 0.4
+r/Rsep
+with noise
+noise free
+Fig. 2.The weighted shear measured between LRG pairs in the SLICS
+simulation of a random 400 deg 2 degree survey. Left: Results from
+3 −5 h−1Mpc ﬁlament candidates. The upper panel shows the aver-
+age surface mass density Fγ1 , and the lower panel shows the measured
+cross-shear component. On both panels, the blue data shows the re-
+sult for a KiDS-like survey depth and shape noise, and the orange data
+points show the measurement for a noise-free simulation with the error-
+bar given by the error on the mean of all 158 realisations. Right:The set
+of results from 6 −10 h−1Mpc ﬁlament candidates.
+4. Results
+4.1. Filaments in SLICS
+We validate our pipeline using the SLICS simulations of mock
+LOWZ lens galaxies and mock KiDS sources. We analyse both a
+noise-free catalogue and a catalogue with shape noise and mock
+photometric redshifts. The result is shown in Fig. 2 where the up-
+per panels show measurements ofFγ1 and the lower panels show
+measurements of Fγ2 . The left and right columns correspond to
+results from the 3 −5 h−1Mpc and 6 −10 h−1Mpc ﬁlament can-
+didates respectively.
+For the noise-free simulations, we ﬁnd that Fγ2 is consis-
+tent with zero for both the 3 −5 h−1Mpc and 6 −10 h−1Mpc
+length ﬁlaments. This demonstrates that our nulling procedure
+correctly removes the contribution from the LRG haloes in the
+analysis. However, for the simulations with shape noise, both the
+Fγ1 and Fγ2 measurements are consistent with zero, which sug-
+gests that even though KV450 is deeper than the KiDS-450 data
+simulated in SLICS, we should not expect a signiﬁcant detec-
+tion from KiDS alone. As the variance in the noise-free simula-
+tion reﬂects the level of sample variance, we also report that, by
+measuring the noise level from these two sets of simulations, the
+sample variance is comparable with the shape noise.
+Constraining the parameters of the Mead et al. (2010) model
+with the noise-free SLICS results we ﬁnd F3−5
+c = 5.61 ±
+0.55 hM⊙pc−2, r3−5
+c = 0.40 ±0.04 h−1Mpc, F6−10
+c = 2.25 ±
+0.14 hM⊙pc−2, and r6−10
+c = 1.12 ±0.08 h−1Mpc. The χ2
+3−5 =
+16.33 and χ2
+6−10 = 15.42 demonstrate that the model is a good
+ﬁt to the data (ν= 13 degrees of freedom). We ﬁnd that the sur-
+face mass density of the ﬁlament is a factor of 2.5 smaller for the
+6 −10 h−1Mpc ﬁlament and will therefore be more challenging
+to detect using gravitational lensing.
+With the noise-free simulations we are able to analyse
+whether our signal depends on the redshift of the ﬁlament. We
+constrain the amplitude Fc and the scale rc parameters of the
+ﬁlament model for 4 redshift quantiles of the SLICS LOWZ ﬁl-
+ament samples using the same background sources, with the re-
+sult shown in Fig. 3. The choice of parameterisation on the axes
+is motivated by the ﬁlament model equation as well as for vi-
+sual simplicity. Here we see signiﬁcant di ﬀerences between the
+samples which could be caused by an evolution in the bias of
+the LOWZ-like galaxy samples in the SLICS mocks, and /or the
+evolution of the ﬁlament density ﬁeld. Given the diﬀerent source
+redshift distributions of the three lensing surveys (see Fig. 1)
+which makes the eﬀective redshift of the average lens diﬀer, this
+result suggests that we should not necessarily expect the results
+of these surveys to agree perfectly.
+4.2. The detection of ﬁlaments with KV450, RCSLenS and
+CFHTLenS
+Fig. 4 presents our ﬁlament shear measurements and constraints
+on the two parameters of the ﬁlament model (Eq. 5) for physical
+pairs, our ﬁlament candidates (upper panels), and non-physical
+pairs, our control sample (lower panels). The left panel shows
+the nulled F(r) shear signal as a function of the distance from
+the centre of the ﬁlament measured in units of hM⊙pc−2. The
+result is presented for each lensing survey. We also show the
+measurements from the three-surveys combined using inverse
+variance weighting. The blue data points are a measurement of
+Fγ1 , whereas the orange data points show the null-test Fγ2 . The
+shaded region corresponds to the statistical noise from our ﬁdu-
+cial measurements, and the capped errorbars correspond to the
+systematic uncertainty captured by the photometric redshift bias
+nuisance parameter δz (see Sect. 3.4). The right panel shows the
+68% and 95% conﬁdence region of parameters Fc and rc in the
+Mead et al. (2010) ﬁlament model. These estimated parameters
+can be compared to the best-ﬁt parameter from the noise-free
+SLICS analysis in Sect. 4.1 which is also represented by the
+cross in the right panel. We note that the noise-free SLICS best-
+ﬁt is consistent with all three surveys. We also present joint con-
+straints from the combined signal using a block covariance
+Covall =
+
+CovCF 0 0
+0 Cov RC 0
+0 0 Cov KV
+
+(22)
+and extended data vector Fext = (FCF,FRC,FKV)T, providing an
+estimate of the average ﬁlament proﬁle from all the ﬁlament can-
+didates across the three surveys. Eq. 22 assumes that the surveys
+are uncorrelated, which is a good approximation to make given
+the lack of overlap between the diﬀerent surveys.
+To quantify the signiﬁcance of our measurements, we use
+the likelihood ratio test between the null hypothesis H0 and the
+ﬁlament model H1, where the likelihood ratio LR is
+LR(F(r)) =
+sup
+θ∈B1
+L(θ|F(r))
+sup
+θ∈B0
+L(θ|F(r)), (23)
+Article number, page 6 of 13
+===PAGE 7===
+Xia, Robertson et al.: Lensing detection of ﬁlamentary structures
+0.55 0.60 0.65 0.70 0.75√
+arctan(rc/h□1Mpc)
+1.8
+2.0
+2.2
+2.4
+2.6
+2.8
+√
+Fc/(hM⊙pc□2)
+zf ∈ (0.09, 0.27)
+zf ∈ (0.27, 0.35)
+zf ∈ (0.35, 0.41)
+zf ∈ (0.41, 0.47)
+zf ∈ (0.09, 0.47)
+□8
+□6
+□4
+□2
+0
+FSLICS
+γ1 /(hM⊙pc□2)
+0.09 < zf < 0.27
+0.0 0.2 0.4
+r/Rsep
+□8
+□6
+□4
+□2
+0
+FSLICS
+γ1 /(hM⊙pc□2)
+0.35 < zf < 0.41
+0.27 < zf < 0.35
+0.0 0.2 0.4
+r/Rsep
+0.41 < zf < 0.47
+0.1 0.2 0.4 0.8 1.6 3.2
+rc/h□1Mpc
+Fig. 3.The redshift evolution of the ﬁlament signal in the noise-free SLICS simulation. The left panel shows theFγ1 signal measured from ﬁlament
+candidates in SLICS for four redshift quantiles. The right panel shows the 68% and 95% conﬁdence region of the model parameters ( Fc,rc) from
+the corresponding signal in the left panel, with the result from all samples combined shown in grey.
+CFHTLenS RCSLenS KV450 All
+PP
+Fc/(hM⊙pc−2) 13 .3+4.1
+−4.0 14.4+8.5
+−7.6 4.6+5.9
+−4.5 10.5+2.9
+−2.8
+rc/( h−1Mpc) 0 .5+0.4
+−0.2 0.2+0.3
+−0.1 − 0.4+0.2
+−0.1
+χ2
+min,model 12.2 11.6 7.5 40.4
+χ2
+min,null,Fγ1
+24.6 15.6 8.1 55.0
+σFγ1
+3.08 1.49 0.35 3.40
+χ2
+min,null,Fγ2
+6.8 6.78 2.61 22.06
+σFγ2
+0.05 0.05 2e-4 2e-3
+NP
+χ2
+min,null,Fγ1
+9.2 20.0 19.3 53.8
+σFγ1
+0.17 1.38 1.28 1.36
+χ2
+min,null,Fγ2
+12.3 20.7 5.8 43.0
+σFγ2
+0.44 1.45 0.02 0.59
+Table 3.χ2 value and p-value for all computed signals from each individual survey and their combination. For each survey, PP means physical
+pair and NP stands for non-physical pair. Both NP and Fγ2 serve as null tests for our analysis. For the combined signals, the degree of freedom is
+ν= 45 −2. We also note that rc is unconstrained by KV450.
+where B0 and B1 are the parameter space in each hypothesis,
+i.e., B0 has no free parameters and B1 = {Fc,rc}. By Wilks’
+theorem (Wilks 1938; Williams 2001), the deviance deﬁned as
+Dev = 2 ln LR has an asymptotic chi-squared distribution with
+dim(B1)−dim(B0) = 2 degrees of freedom whenH0 is true. Esti-
+mating the maximum likelihoods from χ2
+null and χ2
+model,min using
+Eq. 21 and computing the deviance, we report the signiﬁcance
+level for each individual survey as well as the combined analysis
+in Table 3. The reported χ2
+min,model suggests our model is a rea-
+sonable ﬁt to the data in all cases even for KV450, wherep(χ2 <
+7.40|ν = 13) = 0.12. We ﬁnd the best-ﬁt model parameters for
+Fγ1 from all three surveys combined asFc = 10.5±2.9 hM⊙pc−2
+Article number, page 7 of 13
+===PAGE 8===
+A&A proofs:manuscript no. Filaments_accepted
+0.2 0.4 0.6 0.8 1.0 1.2√
+arctan(rc/h□1Mpc)
+1
+2
+3
+4
+5
+√
+Fc/(hM⊙pc□2)
+KV450
+CFHTLenS
+RCSLenS
+All
+SLICS
+□20
+□10
+0
+10
+F/(hM⊙pc□2)
+CFHTLenS
+0.0 0.2 0.4
+r/Rsep
+□20
+□10
+0
+10
+F/(hM⊙pc□2)
+KV450
+RCSLenS
+0.0 0.2 0.4
+r/Rsep
+All
+Fγ1
+Fγ2
+0.1 0.2 0.4 0.8 1.6 3.2
+rc/h□1Mpc[3, 5]h□1Mpc □ Filaments
+0.2 0.4 0.6 0.8 1.0 1.2√
+arctan(rc/h□1Mpc)
+1
+2
+3
+4
+5
+√
+Fc/(hM⊙pc□2)
+KV450
+CFHTLenS
+RCSLenS
+All
+□20
+□10
+0
+10
+F/(hM⊙pc□2)
+CFHTLenS
+0.0 0.2 0.4
+r/Rsep
+□20
+□10
+0
+10
+F/(hM⊙pc□2)
+KV450
+RCSLenS
+0.0 0.2 0.4
+r/Rsep
+All
+Fγ1
+Fγ2
+0.1 0.2 0.4 0.8 1.6 3.2
+rc/h□1Mpc[3, 5]h□1Mpc □ Non physicals
+Fig. 4.The detection of the cosmic web between neighbouring luminous red galaxies as detected through the weak lensing of background galaxies
+from diﬀerent lensing surveys. Left: The x-axis is the distance measured perpendicular to the ﬁlament axis scaled such that 1 is equivalent to the
+projected separation between the pair of LRGs. The y-axis is the nulled shear signal where Fγ1 (blue data points) measures the average surface
+mass density of the ﬁlament, and Fγ2 is expected to be consistent with zero and hence serves as a null test. The lower right small panel shows
+the measurements from the three-surveys combined using inverse variance weighting. We note that this additional panel is purely for illustration,
+however, as our joint survey-constraints on the ﬁlament model are derived from a combination of the surveys on the likelihood-level. Right: The
+estimated parameters in the ﬁlament density model Eq. 5 from the stacked signal for all surveys individually and their combination. Upper: Results
+from 3 ∼5 h−1Mpc Physical Pairs, our ﬁlament candidates; Lower: Results from 3 ∼5 h−1Mpc Non-physical Pairs, our control sample.
+Article number, page 8 of 13
+===PAGE 9===
+Xia, Robertson et al.: Lensing detection of ﬁlamentary structures
+and rc = 0.4+0.2
+−0.1 h−1Mpc. We note that, the majority of the de-
+tection derives from CFHTLenS alone with a 3 .1 σ detection.
+Combining all three surveys we measure a 3 .4 σ detection of
+the ﬁlament weak lensing signal. CFHTLenS is the most con-
+straining survey as it combines both survey depth with signiﬁ-
+cant SDSS overlap. KV450, with roughly half the source density
+of CFHTLenS, and RCSLenS, with roughly 20% of the source
+density, will only start to add signiﬁcant constraining power with
+the inclusion of additional overlapping SDSS area.
+Our control sample of ‘Non-physical pairs’ (NP) are se-
+lected to be pairs of lens galaxies with projected separations
+3 −5 h−1Mpc, but distant in redshift space (0.033 <∆z <0.04).
+These non-physical pairs will not be connected by a ﬁlament,
+hence providing an important validation of our nulling approach
+to isolate the ﬁlament signal. We ﬁnd that the measured signal
+for Fγ1,2 is consistent with zero for all surveys and the combined
+survey as shown in Table 3 and the lower panel of Fig. 4.
+For consistency with other analyses in the literature we also
+analyse 27,880 ﬁlament pairs in LOWZ that have a physical sep-
+aration of 6 −10 h−1Mpc. In contrast to other studies, we do
+not detect a signiﬁcant signal for these larger-separation ﬁla-
+ments in any of the surveys individually. In combination we ﬁnd
+a weak signal at 1 .6 σ signiﬁcance, with Fc = 1.3 ±0.6. The
+half-maximum radius of the density proﬁle, rc, is however un-
+constrained.
+5. Conclusions and Discussion
+In this paper, we have presented a 3 .4 σ detection of ﬁlamen-
+tary structure connecting luminous red galaxies separated by
+3 −5 h−1Mpc. Through a series of null tests we have veriﬁed the
+robustness of this result. Our work extends the analysis presented
+in C16 by improving the methodology to null the weak lensing
+signal from the LRGs in order to isolate the weak lensing dis-
+tortions induced by the ﬁlamentary structure alone. We note that
+this nulling method cannot distinguish between a pair of spheri-
+cal haloes joined by a cylinder of matter, or two elliptical haloes
+which extend towards each other. Higuchi et al. (2014) shows
+that there is no hard line between a ﬁlament and its correspond-
+ing halo, with haloes typically extending along the ﬁlament. As
+we ﬁnd a strong nulled signal on scales much larger than the typ-
+ical (∼1 h−1Mpc) virial radius of the LRGs (Parejko et al. 2013),
+we would argue that it is unlikely to originate from two perfectly
+aligned haloes (see Xia et al. 2017). But nevertheless we prefer
+to refer to our detection as that of ﬁlamentary structure, rather
+than that of a ﬁlament per se.
+Previous studies have focused on LRGs separated by
+6 −10 h−1Mpc. Using all three lensing surveys (KV450,
+CFHTLenS and RCSLenS), we do not detect a signiﬁcant signal
+for these larger-separation ﬁlaments in either the surveys indi-
+vidually, or in combination. This is in contrast to the signiﬁcant
+5 σweak lensing detection of 6−10 h−1Mpc separation ﬁlaments
+reported by Epps & Hudson (2017) using the same CFHTLenS
+dataset that has been analysed in this study. We report that we are
+unable to reproduce their result, even when adopting the same
+methodology. In comparison to C16, we ﬁnd no comparable de-
+tection to their reported ∼4 σdetection. As we have shown that
+sampling variance makes a signiﬁcant contribution to the over-
+all error budget, the factor of 5 increase in the number of ﬁla-
+ments studied by C16, in contrast to this analysis, is key to their
+detection, even though the C16 lensing source galaxy density
+is signiﬁcantly shallower than the source densities of KV450,
+CFHTLenS and RCSLenS. Neither Epps & Hudson (2017) nor
+C16 constrain the parameters of the Mead et al. (2010) ﬁlament
+model, but in the case of C16 we can compare the amplitudes of
+the measured signals. When adopting the C16 nulling approach,
+we ﬁnd the two shear measurements to be fully consistent. The
+mean amplitude of our measurement is about four times larger
+than the amplitude reported in Kondo et al. (2019) (see discus-
+sion in Appendix A). Given our error budget, however, the re-
+sults are consistent.
+de Graa ﬀ et al. (2019) calculate the average density ¯ κ be-
+tween galaxy pairs separated by 6 −14 h−1Mpc using a CMB
+lensing convergence map, ﬁnding ρ0 ≈5.5 ±2.9 ¯ρ(z). This esti-
+mate assumes that the matter density follows a cylindrical ﬁla-
+ment model, with density
+ρ(ℓ,r⊥) = ρ0 exp
+(
+−r2
+⊥
+2σ2
+)
+exp
+(
+− ℓ2
+2σ2
+)
+, (24)
+where ℓdeﬁnes the size of the ﬁlament in the line-of-sight direc-
+tion, r⊥ deﬁnes the distance perpendicular to the ﬁlament axis
+on the projected sky and σis the intrinsic width. Integrating this
+density model over the line-of-sight, we can relate this to the
+surface mass density at the centre of the ﬁlament Fc as
+Fc =
+∫
+ρ(ℓ,0) dℓ=
+√
+2πσρ0. (25)
+For the value σ = 1.5 h−1Mpc adopted by de Graa ﬀ et al.
+(2019), and our best-ﬁt amplitude parameter Fc, we ﬁnd ρ3−5
+0 =
+(15.1 ±4.1) ¯ρ(z) for the 3 −5 h−1Mpc ﬁlament sample at the av-
+erage ﬁlament redshift z = 0.299. For the 6 −10 h−1Mpc ﬁla-
+ment sample we ﬁnd ρ6−10
+0 = (1.9 ±0.9) ¯ρ(z), which is consistent
+with the de Graaﬀ et al. (2019) result. Adapting the Mead et al.
+(2010) ﬁlament model, we can also integrate the model over the
+perpendicular distance and calculate the total mass enclosed be-
+tween the two LRGs as
+Mﬁl(rc,Fc,Rsep) = Rsep ×2
+∫ ∞
+0
+F(r) dr = πrc Rsep Fc. (26)
+Taking the best-ﬁt parameters Fc and rc for 3 −5 h−1Mpc mea-
+surement, we ﬁnd Mﬁl = 4.9±2.0×1013 h−1M⊙. It is worth noting
+that, this estimate is based on the approximation that the deﬂec-
+tion potential vanishes along the ﬁlament major axis. A more de-
+tailed analysis would attempt to obtain the excess mass map un-
+der the framework of galaxy-galaxy-galaxy lensing (Simon et al.
+2008, 2019) but with a much larger separation of galaxy pairs.
+Looking forward to upcoming deep weak lensing surveys
+such as the European Space Agency’s Euclid mission5 and the
+Large Synoptic Survey Telescope (LSST 6), and deep spectro-
+scopic surveys such as the Dark Energy Spectroscopic Instru-
+ment (DESI7), the methodology that we have presented in this
+paper could be used to probe ﬁlamentary structure as a func-
+tion of LRG mass and redshift. The combination of overlapping
+weak lensing surveys and spectroscopic surveys will provide the
+optimal datasets with which to fully explore the cosmic web.
+Acknowledgements
+We acknowledge support from the European Research Coun-
+cil under grant numbers 647112 (QX, CH, AA, MA, JHD,
+TT) and 770935 (HH, AW). CH also acknowledges the sup-
+port from the Max Planck Society and the Alexander von Hum-
+boldt Foundation in the framework of the Max Planck-Humboldt
+5 http://www.euclid-ec.org
+6 http://www.lsst.org
+7 http://desi.lbl.gov/
+Article number, page 9 of 13
+===PAGE 10===
+A&A proofs:manuscript no. Filaments_accepted
+Research Award endowed by the Federal Ministry of Educa-
+tion and Research. YC acknowledges the support of the Royal
+Society through the award of a University Research Fellow-
+ship and an Enhancement Award. We acknowledge support from
+the European Commission under a Marie-Sklodwoska-Curie Eu-
+ropean Fellowship under project numbers 656869 (JHD) and
+797794 (TT). HH is supported by a Heisenberg grant of the
+Deutsche Forschungsgemeinschaft (Hi 1495/5-1). AK acknowl-
+edges support from Vici grant 639.043.512, ﬁnanced by the
+Netherlands Organisation for Scientiﬁc Research (NWO). PS ac-
+knowledges support from the Deutsche Forschungsgemeinschaft
+in the framework of the TR33 ‘The Dark Universe’.
+Computations for the N-body simulations were performed in
+part on the Orcinus supercomputer at the WestGrid HPC con-
+sortium (www.westgrid.ca), in part on the GPC supercom-
+puter at the SciNet HPC Consortium. SciNet is funded by: the
+Canada Foundation for Innovation under the auspices of Com-
+pute Canada; the Government of Ontario; Ontario Research
+Fund - Research Excellence; and the University of Toronto.
+Funding for SDSS-III has been provided by the Alfred P. Sloan
+Foundation, the Participating Institutions, the National Science
+Foundation, and the U.S. Department of Energy O ﬃce of Sci-
+ence. The SDSS-III web site is http://www.sdss3.org/. We
+thank SDSS-III for making their data products so easily accessi-
+ble.
+SDSS-III is managed by the Astrophysical Research Consor-
+tium for the Participating Institutions of the SDSS-III Collab-
+oration including the University of Arizona, the Brazilian Par-
+ticipation Group, Brookhaven National Laboratory, Carnegie
+Mellon University, University of Florida, the French Partici-
+pation Group, the German Participation Group, Harvard Uni-
+versity, the Instituto de Astroﬁsica de Canarias, the Michi-
+gan State /Notre Dame /JINA Participation Group, Johns Hop-
+kins University, Lawrence Berkeley National Laboratory, Max
+Planck Institute for Astrophysics, Max Planck Institute for Ex-
+traterrestrial Physics, New Mexico State University, New York
+University, Ohio State University, Pennsylvania State University,
+University of Portsmouth, Princeton University, the Spanish Par-
+ticipation Group, University of Tokyo, University of Utah, Van-
+derbilt University, University of Virginia, University of Wash-
+ington, and Yale University.
+Author contributions: All authors contributed to the develop-
+ment and writing of this paper. The authorship list is given in
+two groups: the lead authors (QX, NR, CH), followed by an al-
+phabetical group who contributed to either the scientiﬁc analysis
+or the data products.
+References
+Alam, S., Albareti, F. D., Allende Prieto, C., et al. 2015, ApJS, 219, 12
+Amon, A., Heymans, C., Klaes, D., et al. 2018, MNRAS, 477, 4285
+Aragón-Calvo, M. A., van de Weygaert, R., & Jones, B. J. T. 2010, MNRAS,
+408, 2163
+Bartelmann, M. & Schneider, P. 2001, Physics Reports, 340, 291
+Benítez, N. 2000, ApJ, 536, 571
+Bond, J. R., Kofman, L., & Pogosyan, D. 1996, Nature, 380, 603
+Bregman, J. N. 2007, ARA&A, 45, 221
+Briel, U. G. & Henry, J. P. 1995, Astronomy and Astrophysics, 302, L9
+Cheng, H. & Gupta, K. C. 1989, ASME Transactions Series E Journal of Applied
+Mechanics, 56, 139
+Choi, A., Heymans, C., Blake, C., et al. 2016, MNRAS, 463, 3737
+Clampitt, J., Miyatake, H., Jain, B., & Takada, M. 2016, MNRAS, 457, 2391
+Colberg, J. M., Krughoﬀ, K. S., & Connolly, A. J. 2005, MNRAS, 359, 272
+Colless, M., Dalton, G., Maddox, S., et al. 2001, MNRAS, 328, 1039
+de Graaﬀ, A., Cai, Y .-C., Heymans, C., & Peacock, J. A. 2019, Astronomy &
+Astrophysics, 624, A48
+Dietrich, J. P., Werner, N., Clowe, D., et al. 2012, Nature, 487, 202
+Dolag, K., Meneghetti, M., Moscardini, L., Rasia, E., & Bonaldi, A. 2006, MN-
+RAS, 370, 656
+Dvornik, A., Hoekstra, H., Kuijken, K., et al. 2018, MNRAS, 479, 1240
+Eardley, E., Peacock, J. A., McNaught-Roberts, T., et al. 2015, MNRAS, 448,
+3665
+Ebeling, H., Barrett, E., & Donovan, D. 2004, ApJ, 609, L49
+Epps, S. D. & Hudson, M. J. 2017, MNRAS, 468, 2605
+Harnois-Déraps, J., Amon, A., Choi, A., et al. 2018, MNRAS, 481, 1337
+Harnois-Déraps, J. & van Waerbeke, L. 2015, MNRAS, 450, 2857
+Heymans, C., Van Waerbeke, L., Bacon, D., et al. 2006, MNRAS, 368, 1323
+Heymans, C., Van Waerbeke, L., Miller, L., et al. 2012, MNRAS, 427, 146
+Higuchi, Y ., Oguri, M., & Shirasaki, M. 2014, MNRAS, 441, 745
+Hildebrandt, H., Choi, A., Heymans, C., et al. 2016, MNRAS, 463, 635
+Hildebrandt, H., Erben, T., Kuijken, K., et al. 2012, MNRAS, 421, 2355
+Hildebrandt, H., Köhlinger, F., van den Busch, J. L., et al. 2018, arXiv e-prints
+[arXiv:1812.06076]
+Hildebrandt, H., Viola, M., Heymans, C., et al. 2017, MNRAS, 465, 1454
+Kondo, H., Miyatake, H., Shirasaki, M., Sugiyama, N., & Nishizawa, A. J. 2019,
+arXiv e-prints [arXiv:1905.08991]
+Kull, A. & Böhringer, H. 1999, A&A, 341, 23
+Macciò, A. V ., Dutton, A. A., van den Bosch, F. C., et al. 2007, MNRAS, 378,
+55
+Mandelbaum, R., Hirata, C. M., Seljak, U., et al. 2005, MNRAS, 361, 1287
+Mead, J. M. G., King, L. J., & McCarthy, I. G. 2010, MNRAS, 401, 2257
+Miller, L., Heymans, C., Kitching, T. D., et al. 2013, MNRAS, 429, 2858
+Parejko, J. K., Sunayama, T., Padmanabhan, N., et al. 2013, MNRAS, 429, 98
+Pimbblet, K. A. & Drinkwater, M. J. 2004, MNRAS, 347, 137
+Ross, A. J., Percival, W. J., Sánchez, A. G., et al. 2012, MNRAS, 424, 564
+Schneider, P. & Watts, P. 2005, A&A, 432, 783
+Simon, P., Saghiha, H., Hilbert, S., et al. 2019, A&A, 622, A104
+Simon, P., Watts, P., Schneider, P., et al. 2008, A&A, 479, 655
+Springel, V ., White, S. D. M., Jenkins, A., et al. 2005, Nature, 435, 629
+Tanimura, H., Hinshaw, G., McCarthy, I. G., et al. 2019, MNRAS, 483, 223
+Velander, M., Kuijken, K., & Schrabback, T. 2011, MNRAS, 412, 2665
+Velander, M., van Uitert, E., Hoekstra, H., et al. 2014, MNRAS, 437, 2111
+Werner, N., Finoguenov, A., Kaastra, J. S., et al. 2008, A&A, 482, L29
+Wilks, S. S. 1938, Ann. Math. Statist., 9, 60
+Williams, D. 2001, Weighing the Odds: A Course in Probability and Statistics
+(Cambridge University Press)
+Wright, A. H., Hildebrandt, H., Kuijken, K., et al. 2018, arXiv e-prints
+[arXiv:1812.06077]
+Wright, C. O. & Brainerd, T. G. 2000, ApJ, 534, 34
+Xia, Q., Kang, X., Wang, P., et al. 2017, ApJ, 848, 22
+Zehavi, I., Zheng, Z., Weinberg, D. H., et al. 2011, ApJ, 736, 59
+Zel’dovich, Y . B. 1970, A&A, 5, 84
+Article number, page 10 of 13
+===PAGE 11===
+Xia, Robertson et al.: Lensing detection of ﬁlamentary structures
+Appendix A: Remarks on the nulling technique
+In this Appendix we review the C16 nulling technique and de-
+velop an improved methodology to isolate the weak lensing sig-
+nal from ﬁlaments. To explain the motivation behind nulling, we
+start with a single circularly symmetric halo positioned at the
+origin (0,0), for which the complex shear is given by
+γ(r) = γ(r,θ) = γ1 + iγ2 = −(¯κ−κ)e2iθ, (A.1)
+where ¯κis the mean convergence insider. We deﬁne its counter-
+part γc as the complex shear at the same radial position, with a
+clockwise rotation of 90◦, such that
+γc(r) ≡γ
+(
+r,θ + π
+2
+)
+= −γ(r,θ). (A.2)
+The counterpart is therefore able to “null” the shear, as γc(r) +
+γ(r) = 0.
+/Bullet /Bullet 
+ϕ φθ
+t s r
+h1 h2O
+/Bullet 
+x1
+x2
+Fig. A.1.The bipolar conﬁguration for two haloes centred symmetri-
+cally about origin O at h1 and h2.
+X19
+P0,4P1
+P2
+P3
+C16
+P0,4
+P1
+P2
+P3
+Fig. A.2.Illustration of the nulling technique. Every two line segments
+with the same colour represents an anti-clockwise rotation with re-
+spect to one halo. Right: The conﬁguration described in C16. Left: Our
+adopted “X19” conﬁguration which starts below the horizontal axis.
+For a two-halo system as shown in Fig. A.1, the shear at each
+position (r,θ) is composed with the shear from halo h1 and the
+shear from halo h2. We can write this as
+γ(r,θ) = γh1 (t,ϕ) + γh2 (s,φ) (A.3)
+where the co-ordinates (t,ϕ) are deﬁned with halo h1 at the ori-
+gin, and the co-ordinates ( s,φ) are deﬁned with halo h2 at the
+origin. Starting from position P0 = (r0,θ0), shear is given by
+P0 : γ(r0,θ0) = γh1 (t0,ϕ0) + γh2 (s0,φ0). (A.4)
+A clockwise rotation around halo h1 by 90◦takes us to position
+P1 at (r1,θ1). The shear here is given by
+P1 : γ(r1,θ1) = γh1
+(
+t0,ϕ0 + π
+2
+)
++ γh2 (s1,φ1). (A.5)
+At position P1, we see the shear contribution from halo h1 is the
+counterpart to the shear contribution from haloh1 at position P0.
+We next rotate around halo h2 by 90◦ to position P2 = (r2,θ2),
+where the shear is given by
+P2 : γ(r2,θ2) = γh1 (t2,ϕ2) + γh2
+(
+s1,φ1 + π
+2
+)
+. (A.6)
+Similarly another 90 ◦ rotation about halo h1 (see Fig. A.2) to
+position P3 gives
+P3 : γ(r3,θ3) = γh1
+(
+t2,ϕ2 + π
+2
+)
++ γh2 (s3,φ3). (A.7)
+We note that, after another 90◦rotation about halo h2, we come
+to position P4 which is our starting point P0. The sum of the
+shear from position P0,P1,P2 and P3 is given by
+3∑
+i=0
+γ(ri,θi) = γh2 (s0,φ0) + γh2 (s3,φ3) (A.8)
+= γh2
+(
+s3,φ3 + π
+2
+)
++ γh2 (s3,φ3) = 0. (A.9)
+If we now add in a ﬁlament shear γf such that at each position
+γ= γf + γh1 + γh2 , then
+3∑
+i=0
+γ(ri,θi) = γf(r0,θ0) + γf(r1,θ1) + γf(r2,θ2) + γf(r3,θ3).
+(A.10)
+As we expect the ﬁlament shear proﬁle to be symmetric about
+the horizontal axis, we also sum over the shear from positions
+P′
+0,P′
+1,P′
+2 and P′
+3 that are reﬂections of P0,P1,P2 and P3 about
+the horizontal axis respectively, in order to get the average shear
+value at any distance away from ﬁlament axis. We therefore
+deﬁne the nulling operator Nas
+N[γ(r0,θ0)] = 1
+2
+
+3∑
+i=0
+γ(ri,θi) +
+3∑
+i=0
+γ(r′
+i ,θ′
+i )
+ (A.11)
+It is interesting to note that the above equations also apply when
+two halos are of diﬀerent masses given their circular symmetry.
+In Fig. A.2 we show two conﬁgurations for nulling. C16
+chose to start P0 above the horizontal axis and our work starts
+P0 below the horizontal axis. We investigate the di ﬀerence be-
+tween these two approaches by ﬁrst constructing a noiseless
+shear map from two NFW halo proﬁles using Eq. 14 in Wright &
+Brainerd (2000) with Mvir = 1013 h−1M⊙and assuming a mass-
+concentration relation from Macciò et al. (2007). We assume
+both haloes are located at z = 0.3 with background sources at
+redshift 0.7, close to the mean value of KiDS. The resultant γ1
+map is shown in the top-left panel of Fig. A.3.
+For each pixel ( x1,x2) on the map, we calculate
+N[γi(x1,x2)], and show in the top-right panel in Fig. A.3, the
+average of the sum along the horizontal axis, i.e., γnull
+1 (r) =
+xmax∑
+x=xmin
+N[γ1(x1,x2)]/(xmax −xmin + 1). In the lower-right panel
+in Fig. A.3, we show the resulting N[γ2(x1,x2)]. As expected,
+the sum of nulling pixels are zeros (note the 10 −16/10−18 on the
+Article number, page 11 of 13
+===PAGE 12===
+A&A proofs:manuscript no. Filaments_accepted
+γ1,NFW
+0.0 0.2
+x2/Rsep
+□5.0
+□2.5
+0.0
+2.5
+5.0 ×10□16
+γ1 □ X19
+γ1 □ C16
+□0.10 □0.05 0.00 0.05 0.10
+γ1,NFW + γ1,FIL
+0.0 0.2
+x2/Rsep
+□2.0
+□1.5
+□1.0
+□0.5
+0.0
+×10□2
+γ1 □ X19
+γ1 □ C16
+Input γ1,FIL
+□0.10 □0.05 0.00 0.05 0.10
+γ2,NFW
+0.0 0.2
+x2/Rsep
+0
+2
+4
+×10□18
+γ2 □ X19
+γ2 □ C16
+□0.10 □0.05 0.00 0.05 0.10
+Fig. A.3. Left panel: Shear maps from two NFW halos with or with-
+out ﬁducial ﬁlaments. The top row shows the γ1 map generated by two
+NFW haloes only, while the middle row shows the γ1 map with the ad-
+dition of a ﬁducial ﬁlament proﬁle. The lowest row shows the γ2 map
+generated by two NFW haloes. Right panel: Results of the nulling pro-
+cedure corresponding to the shear map on the left. In the top row, we
+see under both the X19 conﬁguration (solid line) and C16’s (dashed
+line), the resulting signal is consistent with zero. When adding a ﬁdu-
+cial ﬁlament proﬁle, in the middle row, we see our X19 conﬁguration
+correctly recovers the input value whereas the C16 conﬁguration is bi-
+ased on large scales. In the lower row, we verify that both conﬁgurations
+null the γ2 signal from two NFW haloes.
+y-axis). In the middle panel we repeat the analysis with the inclu-
+sion of a ﬁducial ﬁlament modelled using the power-law proﬁle
+model in Eq. 5. The ﬁlament contribution to the shearγﬁl
+1 (r) is in-
+cluded in the 2D shear map as a power-law, symmetric about the
+x1-axis (at x2 = 0) with kc = 0.02 and rc = 0.4 h−1Mpc. These
+parameters were chosen to roughly replicate previous studies
+(Dolag et al. 2006), in order to model the true signal contrast
+in observations. If the nulling method is precise, we would ex-
+pect the nulled ﬁlament signal measured from the map, γnull
+1 (r)
+to recover the input shear from the ﬁlament, γﬁl
+1 (r), irrespective
+of the nulling method used. The middle-right panel shows that
+this is indeed the case, with our nulling method. The nulling
+method in C16, however, recovers a lower expectation value for
+the shear induced by the ﬁlament. This di ﬀerence results from
+the C16 conﬁguration. As shown in Eq. A.10, for the C16 con-
+ﬁguration, since P0 and P1 are both in the ﬁlament region, the
+nulling operator e ﬀectively mixes scales. This has an e ﬀect in
+producing a signiﬁcant signal on large scales which does not re-
+ﬂect the underlying ﬁlament density proﬁle. As P1,P2 and P3
+in our adopted conﬁguration lies outside the bridge between two
+haloes, γf(r1,θ1) + γf(r2,θ2) + γf(r3,θ3) is negligible. This en-
+ables us to recover the density proﬁle accurately. We note that
+Kondo et al. (2019) adopted the C16 estimator but in their Eq. 9
+(the equivalent of our Eq. A.11), they included an additional fac-
+tor of 4 in the denominator, which, in our test-case in Fig. A.3
+would result in the underestimation of the ﬁlament signal by a
+factor of 4.
+Appendix B: Remarks on the spherical rotation
+Here we detail the spherical rotation used in Sect. 3.2 to project
+all ﬁlaments onto the same reference frame. As illustrated in
+Fig. B.1, we rotate all galaxies about a given axis such that the
+ﬁlament (the shorter arc connected by solid pink diamonds) is
+transformed to lie horizontally on the equator (hollow pink di-
+amonds). To do this, we ﬁrst transfer the right ascension and
+declination onto a 3D vector on a unit sphere, such that their po-
+sitions are g1 and g2. The normal vector is deﬁned as ˆn = g1 ×g2.
+Noting the rotation axis lies on the equator and is perpendicular
+to the normal vector, we can write down the rotation axis ˆk and
+angle βusing components of ˆn, so that
+ˆk = (n2,−n1,0)T
+√
+n2
+1 + n2
+2
+, (B.1)
+β= arccos(n3). (B.2)
+We note that, by deﬁning g1 to be always on the left of g2, there
+is no ambiguity in the deﬁnition of the rotation axis, and the
+rotation angle will always lie between [0,π
+2 ]. Rodrigues’ rotation
+formula (Cheng & Gupta 1989) then allows us to rotate every
+point on the sky to the desired frame where the ﬁlament pair now
+lies on the equator, such that for each source galaxy at position
+gs, the new position is at:
+gnew = gs cos β+ sin β(ˆk ×gs) + (ˆk ·gs)(1 −cos β)ˆk (B.3)
+It is worth noting that, because the shear was measured in each
+galaxy’s local (RA, Dec) coordinate frame, the angle of rotation
+is diﬀerent for diﬀerent source galaxies. The transformed shear
+map (˜e1,˜e2) for each galaxy is thus given by
+
+˜e1
+˜e2
+ =
+
+cos 2φs sin 2φs
+−sin 2φs cos 2φs
+
+
+e1
+e2
+ . (B.4)
+where for each source galaxy, the rotation angle φs is deﬁned by
+the angular change of its local coordinate frame, e.g., the decli-
+nation to the y-axis of the ﬁlament.
+Article number, page 12 of 13
+===PAGE 13===
+Xia, Robertson et al.: Lensing detection of ﬁlamentary structures
+/Bullet 
+/SolidDiamond 
+/SolidDiamond 
+/SolidDiamond /Diamond 
+/SolidDiamond /Diamond 
+ˆn
+ˆk
+β
+Fig. B.1.Illustration of the spherical rotation for ﬁlament pairs (solid
+pink diamonds). Open symbols are the rotated positions.
+Article number, page 13 of 13

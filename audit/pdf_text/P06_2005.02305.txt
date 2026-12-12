@@ -1,0 +1,770 @@
+===PAGE 1===
+GENERALIZED PLANNING WITH DEEP REINFORCEMENT
+LEARNING
+Or Rivlin
+Technion Autonomous Systems Program
+Technion - Israel Institute of Technology
+Haifa 3200003
+srivlin@campus.technion.ac.il
+Tamir Hazan
+Faculty of Industrial Engineering and Management
+Technion - Israel Institute of Technology
+Haifa 3200003
+tamir.hazan@technion.ac.il
+Erez Karpas
+Faculty of Industrial Engineering and Management
+Technion - Israel Institute of Technology
+Haifa 3200003
+karpase@technion.ac.il
+May 6, 2020
+ABSTRACT
+A hallmark of intelligence is the ability to deduce general principles from examples, which are
+correct beyond the range of those observed. Generalized Planning deals with ﬁnding such principles
+for a class of planning problems, so that principles discovered using small instances of a domain
+can be used to solve much larger instances of the same domain. In this work we study the use of
+Deep Reinforcement Learning and Graph Neural Networks to learn such generalized policies and
+demonstrate that they can generalize to instances that are orders of magnitude larger than those they
+were trained on.
+1 Introduction
+Classical Planning is concerned with ﬁnding plans, or sequences of actions, that when applied to some initial condition
+speciﬁed by a set of logical predicates, will bring the environment to a state that satisﬁes a set of goal predicates. This is
+usually performed by some heuristic search procedure, and the resulting plan is applicable only to the speciﬁc instance
+that was solved. However, a possibly stronger outcome would be to ﬁnd some sort of higher level plan that can solve
+many instances that belong to the same domain, and thus share an underlying structure. The study of methods that
+can discover such higher level plans is called Generalized Planning. Generalized plans do not necessarily exist for all
+classical planning domains, but ﬁnding such solutions for domains in which it is possible could obviate the need to
+perform compute intensive search in cases where we only wish to ﬁnd a goal satisfying solution. To give an example of
+such a generalized plan, let us consider a simpliﬁed Blocksworld domain. In this domain there are unique blocks that
+can be either stacked on each other or strewn about the ﬂoor, and the goal is to stack and unstack blocks such that we
+arrive at a goal conﬁguration from an initial conﬁguration. Finding a plan that does so in an optimal number of steps is
+generally NP-hard [10], but ﬁnding a plan that satisﬁes the goal regardless of cost can be done in polynomial time in the
+following manner:
+1. Unstack all the blocks so that they are scattered on the ﬂoor
+2. stack the block according to the goal conﬁguration, beginning with the lower blocks
+This strategy is not optimal since we might unstack blocks that are already in their proper place according to the goal
+speciﬁcation, but it will yield a goal satisfying plan for every instance in this simpliﬁed Blocksworld domain. Such a
+generalized strategy can also be thought of as a policy, which raises the possibility of learning it through reinforcement
+arXiv:2005.02305v1  [cs.AI]  5 May 2020
+===PAGE 2===
+A PREPRINT - MAY 6, 2020
+learning. Machine learning theory often assumes that our training data distribution is representative of the test data
+distribution, thus justifying our expectation that our models generalize well to the test data. In generalized planning this
+is not the case, as our test instances could be much larger than the training instances, and thus far out of the training
+distribution. In this work we show that having the right inductive bias in the form of a neural network architecture
+could lead to models that effectively learn policies that are akin to general principles, and can solve problems that are
+orders of magnitude larger than those encountered during training.
+2 Background
+2.1 Classical Planning
+Classical planning uses a formal description language called Planning Domain Deﬁnition Language (PDDL) [ 14],
+derived from the STRIPS modeling language [6] to deﬁne problem domains and their corresponding states and goals.
+we are concerned with satisﬁcing planning tasks, which can be deﬁned by a set (F,O,I,G ) where F is a set of
+propositions (or predicates) that describe the properties of the objects present in task instance and their relations, Ois a
+set of operators (or actions types), I ⊆F is the initial state and G⊆F is a set of goal states. each action type o∈Ois
+deﬁned by a triple (Pre(o),Add(o),Del(o)), where the preconditions Pre(o) is a set of predicates that must have a
+true value for the action to be applicable, Add(o) is a set of predicates which the action turns to true upon application
+and Del(o) is a set of predicates which the action turns false upon application. We seek to ﬁnd a plan, or a sequence of
+actions that when applied will lead to a state sfor which G⊆s, within some time limit or a predeﬁned number of steps.
+Finding plans for planning tasks is often accomplished by heuristic search methods, however in this work we focus on
+learning reactive planning policies that can train on instances of a speciﬁc domain and then generalize to new, unseen
+instances in that same domain.
+2.2 Reinforcement Learning
+Reinforcement learning (RL) is a branch of machine learning that deals with learning policies for sequential decision
+making problems. RL algorithms most often assume the problem can be modelled as a Markov Decision Process
+(MDP), which in the ﬁnite horizon case is deﬁned by a tuple (S, A, R, P, T, ρ), where Sis the set of states, Ais the set
+of actions, Ris a reward function that maps states or state-actions to some scalar reward, P is the transition probability
+function such that p(s′|s,a) =P(s′,s,a ), T is the task horizon and ρis the distribution over initial states. The value of
+a policy πin the ﬁnite horizon RL problem is:
+J(π) =Eτ∼π
+[ T∑
+t=0
+r(st,at)
+]
+(1)
+Where τ are trajectories sampled by the distribution induced by the policy π, initial state distribution ρand transition
+function P, and r(st,at) is the reward received after taking action at at state st. The learning problem can thus be
+formalized as an optimization problem, in which we wish to ﬁnd the best policy:
+π∗= arg max
+π
+J(π) (2)
+In the case of large state and action spaces, we cannot hope to represent our policy as a table, and are thus forced to
+use function approximators to represent the policy, with some parameters θ. We focus on stochastic policies, which
+map states and actions to probabilities, such that p(a|s) =πθ(a|s), and use policy gradient based methods to optimize
+our policies [27]. Policy gradient methods estimate the gradient of the objective function with respect to the policy
+parameters using monte-carlo sampling. The gradient of the RL objective is:
+∇θJ(πθ) =Eτ∼π
+
+
+T∑
+t=0
+∇πlog πθ(at|st)
+T∑
+t′ =t
+r(st′ ,at′ )
+
+= Eτ∼π
+[ T∑
+t=0
+∇πlog πθ(at|st)R(t)
+]
+(3)
+Where R(t) is the "return to-go". When implementing policy gradient methods, we can estimate the policy gradient by
+taking the gradient of a "pseudo-loss", computed using sampled trajectories:
+Lpseudo = 1
+|Dk|
+∑
+τ∈Dk
+T∑
+t=0
+log πθ(at|st)R(t) (4)
+2
+===PAGE 3===
+A PREPRINT - MAY 6, 2020
+Where Dk is a collection of trajectories sampled at iteration kof the algorithm. We can optimize our policy by gradient
+ascent using the following equation:
+πθk+1 = πθk + α∇θLpseudo (5)
+This kind of algorithm is "on-policy", which means that data used to update the policy must be generated by the same
+policy parameters. This requires the algorithm to discard all the data it gathered after each update and collect new data
+for the next update, which makes on-policy algorithms data inefﬁcient.
+2.3 Proximal Policy Optimization
+Proximal Policy Optimization (PPO) [ 19] is a policy gradient based algorithm that seeks to better exploit the data
+gathered during the learning process, by performing several gradient updates on the collected data before discarding it
+to collect more. In order to avoid stability issues that could arise from large policy updates, PPO uses a special clipped
+objective to discourage divergence between the current policy and the data collection policy, to deﬁne the following
+optimization problem:
+θk+1 = arg max
+θ
+1
+|Dk|
+∑
+τ∈Dk
+T∑
+t=0
+max
+(πθ(at|st)
+πθk(at|st)A(at|st)πθk,clip
+(πθ(at|st)
+πθk(at|st),1 −ϵ,1 +ϵ
+)
+A(at|st)πθk
+)
+(6)
+Where clipis a function that clips the values of its input to be between the speciﬁed minimum and maximum values, πθ
+is the policy we are currently optimizing, πθk is the policy used to collect the data (before updating) and A(at|st)πθk is
+the advantage of the action given the current state and parameters:
+A(at|st)πθk = R(st|θk) −Vφk(s) (7)
+Where the dependency on the action acomes from the empirical return to-go R(st), which depends on the speciﬁc
+actions that were taken by the policy. Vφk(s) is a state value predicted by some function approximator with parameters
+φk, obtained at each iteration by solving:
+φk+1 = arg min
+φ
+1
+|Dk|
+∑
+τ∈Dk
+T∑
+t=0
+|Vφ(st) −R(st)|2 (8)
+3 Learning Generalized Policies
+3.1 State Representation
+We chose to represent the states in our framework as graphs, with features encoding the properties and relations between
+the objects in a given state. Our framework operates on problem domains speciﬁed by the PDDL modeling language, in
+which problem instances are deﬁned by a list of objects and a list of predicates that describe the properties of these
+objects and the relations between them at the current state. We limit ourselves to domains for which predicates have
+an arity of no more than two, which is not a signiﬁcant limitation since higher arity predicates can in many cases be
+decomposed to several lower arity predicates. Our graphs are composed of global features, node features and edge
+features, as in [4]. We denote our global features U, our nodes V and our edges E. Global features represent properties
+of the problem instance or entities that are unique for the domain, such as the hand in the Blocksworld domain, and are
+determined by the 0-arity predicates of the domain. Node features represent properties of the objects in the domain,
+such as their type, and are determined by the 1-arity predicates. Lastly, edge features represent relations between the
+objects and are determined by the 2-arity predicates.
+When producing a graph representation of a PDDL instance state, a complete graph is produced with a node for each
+object in the state. For each predicate in the state, the corresponding feature is assigned a binary value of 1, and all other
+features are assumed to be false with a value of 0. In order to include the goal conﬁguration in the input to the neural
+network, the goal predicates are treated almost as if they were another state-graph, and the two graphs are concatenated
+together to form a single representation for the state-goal. The difference between state graphs and goal graphs, is that
+in the goal graphs a 0 valued feature means that it contributes no goal, and in the state graph a 0 valued feature means
+that the predicate is assigned a false value.
+The classical planning domains used throughout this work are deterministic and Markovian, meaning that the current
+state holds all the required information to solve the problem optimally. Despite this property, we found that adding
+3
+===PAGE 4===
+A PREPRINT - MAY 6, 2020
+past states in addition to the current one helps the learning process and improves the generalization capability to
+larger instances. While this is not strictly essential, our experiments suggest that this step helps the policy mitigate
+"back-and-forth" behavior to some extent, and this is especially helpful on the larger instances where the policy is
+more prone to make mistakes and then attempt to correct them. Adding this history is straight-forward; we simply
+concatenate the graphs for the K previous states and current state, and then concatenate the goal graph as mentioned
+previously. We tested several such history horizons, and found that adding only the last state results in overall best
+performance and generalization. An example of a state-goal graph from the Blocksworld domain can be seen in ﬁgures
+1 and 2, showing an instance with 3 blocks.
+State:
+arm-empty
+clear b1
+on-table b3
+on b1 b2
+on b2 b3
+Goals:
+on b1 b3
+1
+0001
+1
+0000
+1000
+0
+0
+1
+0
+0
+𝑈
+𝑏1
+𝑏2
+𝑏3
+𝑒𝑏1→𝑏2
+𝑒𝑏1→𝑏3
+𝑒𝑏2→𝑏1
+𝑒𝑏2→𝑏3
+𝑒𝑏3→𝑏1
+𝑒𝑏3→𝑏2
+0
+1
+0
+0
+0
+0
+0000
+0000
+0000
+0
+arm-empty
+clear
+holding
+object
+on-table
+on
+arm-empty
+on
+clear
+holding
+object
+on-table
+Figure 1: Example state-goal graph from the Blocksworld domain. The left side shows the PDDL description of the
+state-goal, and the right side shows the graph representation of the same state-goal. Blue represents state information
+and orange represents goal information
+b3
+b2
+b1
+b2 b3
+b1
+b2
+b3
+b1
+Figure 2: Visualization of the state from the previous ﬁgure (blue) and possible goal-satisfying conﬁgurations (orange)
+3.2 Graph Embedding
+In order to learn good policies using the graph representations of state-goals we ﬁrst use a Graph Neural Network (GNN)
+to embed the node, edge and global features of the graph in respective latent spaces. The GNN performs message
+passing between the different components of the graph, allowing useful information to ﬂow. We use two different types
+of GNN blocks, each enforces a different style of information ﬂow within the graph and thus more suited to certain
+problem domains than others. In both of these types the update order is similar and takes the following common form:
+1. Edges are updated using the previous edges and the "origin" nodes of those edges.
+2. Nodes are updated using the previous nodes, the incoming updated edges and the global features.
+3. Globals are updated using the previous globals and the aggregation of the updated nodes.
+4
+===PAGE 5===
+A PREPRINT - MAY 6, 2020
+𝒗𝒊
+𝑢
+𝒗𝒊
+෥𝒗𝒋
+𝒗𝒌
+𝑢
+෥𝒗𝒊
+෥𝒗𝒋
+෥𝒗𝒌
+෥𝒗𝒑
+෤𝑢
+෤𝒆𝒊𝒋 𝒆𝒊𝒋
+෤𝒆𝒌𝒋
+Figure 3: Flow of information within the graph network block. The black piece is the component being updated at each
+step, the additional information used to update that component is in blue color, and the gray information is not used. On
+the left: updating the edges. In the middle: updating the nodes. On the right: updating the global features
+The ﬁrst block type we used is similar to the one described in [4] which we name accordingly Graph Network block
+(GN block). Mathematically, this block performs the following operations:
+˜eij = φ(We[eij,vi] +be) (9)
+hij = φ(Wv
+1 [Vi,˜eij] +bv
+1) (10)
+mi = ψ(hij) (11)
+˜vi = φ(Wv
+2 [hi,u] +bv
+2) (12)
+˜u= φ(Wu 1
+|v|
+∑
+i∈v
+˜vi + bu) (13)
+In the above notation, φis a nonlinearity such as Rectiﬁed Linear Unit, ψis a node-wise max-pooling operation and W,
+bare respective weight matrices and biases. In the GN block, nodes receive messages from their neighbouring nodes
+indiscriminately, which works well to propagate general information across the graph but makes it harder to transfer
+speciﬁc bits of information when needed.
+The second type of block was designed to address that shortcoming of the GN block, and for that purpose was endowed
+with an attention mechanism. We named the second blockGraph Network Attention block(GNAT block), and unlike
+the Graph Attention Network of [26], it uses an attention mechanism similar to the Transformer model of [25]. This
+block performs the following operations:
+˜eij = φ(We[eij,vi] +be) (14)
+hi = φ(Wv
+1 vi + bv
+1) (15)
+ki = φ(Wkvi + bk) (16)
+qij = φ(Wq˜eij + bq) (17)
+αij = exp (kT
+i qij)∑
+pexp (kT
+i qip) (18)
+5
+===PAGE 6===
+A PREPRINT - MAY 6, 2020
+mi = ϕ(αij ·˜eij) (19)
+˜vi = φ(Wv[vi,mi,u] +bv) (20)
+˜u= φ(Wu 1
+|v|
+∑
+i∈v
+˜vi + bu) (21)
+In the above notation, ϕis a node-wise summation operation, ⊙is the Hadamard product and W, bare respective
+weight matrices and biases. As mentioned above, this type of block allows certain bits of information to travel in
+the graph in a more deliberate manner, by endowing the nodes with the ability to focus on speciﬁc messages. When
+constructing our GNN model, we can stack several blocks of these types (and combinations of them) to attain a deeper
+graph embedding capacity. In most of our experiments we used two blocks, either two successive GN blocks, or a
+GNAT block followed by a GN block. Each conﬁguration excelled at a different group of problems as we will show in
+the experiments section.
+3.3 Policy Representation
+Unlike common reinforcement learning benchmarks where the set of actions is ﬁxed and can be conveniently handled
+by standard neural network architectures, in classical planning problems the set of actions is state dependent and varies
+in size between states. In PDDL, each domain description deﬁnes a set of action types that can be instantiated by
+grounding those action types to the state. Each action type receives a set of arguments, and in order to be applicable the
+arguments of the action must conform to a set of pre-conditions. For example, the Blocksworld domain has an action
+type called "pick-up" which gets a single block object as an argument. This block must be "clear", "on-table" and the
+"arm-empty" property must be true for the action to be applicable. All blocks that comply with these pre-conditions can
+be picked up, and represent a unique action. In addition to pre-conditions, each action type also has effects which are
+caused to the states upon application of the action. Some of these effects could be positive (certain predicates of the
+state will take a true value) and some negative (predicates will assume a false value).
+At each step of planning, the successor-state generator gives the current state and a list of applicable actions. In order to
+represent the actions in a meaningful way that enables learning a policy over them, we chose to describe the actions in
+terms of their effects, since these are the essential components needed to make decisions. Since the successor-state
+generator provides the agent with all the legal actions at each step, we ignored the preconditions (all legal actions
+satisfy the pre-conditions). Each action is composed of several effects, each concerning a different aspect of the state,
+and are either positive or negative. The effects are clustered together based on their type (global effect, node effect
+or edge effect), and are represented as a concatenation of the embedding of the respective component and a one-hot
+vector describing which predicate is changed and if it is positive or negative. This one-hot vector is in the dimension of
+corresponding input component (dv for node effects for example) and contains either 1 for positive effects or -1 for
+negative effects at the appropriate predicate location. Each effect is transformed by a multi layered perceptron (MLP)
+according the its type and then the transformed effects are scattered back to their origin actions. The effects of each
+action are aggregated together to form a single vector representation of that action, which is fed eventually to the policy
+neural network. Figure 4 illustrates the process of action representation.
+The ﬁnal policy is a MLP that outputs a single scalar for each action, and these scalars are then normalized by a
+softmax operation to get a discrete distribution over the actions. In addition, another MLP takes the ﬁnal global feature
+embeddings of the graph and outputs the predicted value of the state, to be used for advantage estimation in the RL
+algorithm.
+3.4 Training Procedure
+Since the focus of this work was ﬁnding feasible plans, we chose to model our problem as a sparse reward problem
+with a binary reward. If the agent satisﬁes all the goals within a predeﬁned horizon length, it gets a reward of 1, and if
+not it gets no reward. To determine an appropriate time limit we used the commonly used hff heuristic [12], which
+solves a relaxed version of the problem in linear time (the relaxed problem has no negative effects). We take the length
+of the relaxed plan and multiply it by a constant factor of 5 to get the horizon length.
+To train our policy we chose to use Proximal Policy Optimization (PPO) [19] for its simplicity and good performance.
+To handle the problem of sparse rewards we initially experimented with using Hindsight Experience Replay DQN [2]
+due to its demonstrated ability to tackle sparse goal reaching problems, but found that it introduced a lot of bias and
+resulted in unsatisfactory performance. To allow our policy to learn from a sparse binary reward, we resorted to a
+6
+===PAGE 7===
+A PREPRINT - MAY 6, 2020
+෤𝑢 1
+෤𝑢 -1
+෤𝑣𝑖 0 0 1
+෤𝑣𝑗 0 -1 0
+ǁ𝑒𝑖𝑗 0 1
+ǁ𝑒𝑖𝑘 0 1
+ǁ𝑒𝑗𝑘 -1 0
+ǁ𝑒𝑘𝑖 0 -1
+෤𝑣𝑘 1 0 0
+𝜙𝑢
+𝜙𝑣
+𝜙𝑒
+ሚ𝐴1
+ሚ𝐴2
+ሚ𝐴3
+𝐴1
+𝐴2
+𝐴3
+Figure 4: Illustration of the action embedding process. From left to right: gray blocks represent original action effects,
+blue blocks represent embedding of appropriate graph elements clustered (according to globals, nodes and edges),
+red blocks represent the one-hot effect type vectors, black ellipses represent MLPs, purple blocks represent effect
+embeddings clustered and then scattered back to their origin actions, and green blocks represent ﬁnal action embeddings
+simpler method; we generated each training episode from a distribution over instance sizes, which includes sizes small
+enough to be occasionally solved by a randomly initialized policy. Doing this allows the policy to progress to eventually
+solve all the instance sizes in the distribution, without the need for a manual tuning of a curriculum. Although setting
+this distribution needs to be done manually, we found it very easy and quick to do by simple trial and error with a
+random untrained neural network.
+We made several small adjustments to the standard PPO algorithm which improved performance in our case. Many RL
+algorithms implementations roll out the policy for a ﬁxed number of steps before updating the model parameters, often
+terminating episodes before completion in the process and using methods such as Generalized Advantage Estimation
+[18] and bootstrapping value estimations to estimate the returns as in [16]. We found these elements to add unwanted
+bias to our learning process, and instead rolled out each episode until termination, using empirical returns instead of
+bootstrapped value estimates to compute advantages. We also found that using many roll-outs and large batch sizes
+helped stabilize the learning process and resulted in better ﬁnal performance, and so we performed 100 episode roll-outs
+and used the resulting data to update the model parameters at each iteration of the learning algorithm.
+3.5 Planning During Inference
+To improve the ability of our generalized policies to use additional time during test, we use them within a search
+algorithm, as was done in many other works such as [21], [3]. This type of synthesis gained great success in zero sum
+games such as Go and Chess [22], where a deep neural network policy was used in conjunction with a Monte Carlo Tree
+Search algorithm, which prompted other authors to do the same even for non-game problems [1]. We take a different
+approach and design our search algorithm speciﬁcally for the case of deterministic planning problems with a strong
+reactive policy. Our algorithm is based on the classic Greedy Best First Search (GBFS) algorithm, but augments it in
+several key ways. In standard GBFS, a search tree is constructed from the root node, and at each iteration, the node
+with the best heuristic estimate is extracted from the open list, expanded and its child nodes added to the open list, and
+this procedure is repeated until a goal node is found or until time is out. Our algorithm, which we name GBFS-GNN,
+performs a similar procedure, but uses the policy and value functions to compute a heuristic value for each node, and
+performs a full roll-out for each expanded node. The offspring of the expanded node are added to the open list, but the
+rest of the nodes encountered during the roll-out are not, to avoid rapid memory consumption growth in large problems.
+Each node in our search tree represents a state-action pair, and we use the following heuristic estimate for each node:
+g(s,a) = π(a|s) ·V(s)
+1 +H(π(·|s)) (22)
+7
+===PAGE 8===
+A PREPRINT - MAY 6, 2020
+In this equation, g(s,a) is the heuristic estimate of the state-action, π(a|s) is the probability of action aunder our
+policy π, V(s) is the estimated state value according the the critic part of our neural network policy, and H(π(·|s)) is
+the entropy of the policy’s distribution over actions at states. Figure 5 illustrates our search algorithm.
+Figure 5: Illustration of the search procedure. From left to right: a state-action edge with the highest heuristic estimate
+is chosen (black), the action is applied to generate the successor state with its child edges (green) and ﬁnally a full
+roll-out is performed from the successor state using the policy (purple spiral)
+4 Related Work
+Learning to plan has been an active topic of research for many years, with different methods attempting to learn different
+aspects of a complete solver. Some works attempted to learn heuristic values of states for speciﬁc domains using
+features generated by other domain independent heuristics, such as [28], which learns heuristic values by regression.
+more recent works such as [7] learn to rank successor states by using RankSVM [13]. These types of methods do not
+explicitly use the state or goal information from the problem description, but rather learn using hand crafted features,
+and in addition do not learn an explicit planning policy over the available actions. Contrary to this, our methods learns
+planning policies over explicit states and goals, that directly choose actions to take.
+Other works such as [23], [8] and [9] learn an explicit planning policy over actions, using the actual state of the problem
+as input and a deep convolutional neural network, but rely on having a visual representation of the problem. This
+limits their usage to domains where a visual representation is available. Another limitation is that [ 23] and [8] rely
+in addition on successful plans generated by a planning algorithm and learn policies using imitation learning, while
+[9] use reinforcement learning for this purpose. Our work does not rely on visual representations or successful plans
+generated by planning algorithms, but learns directly from a PDDL representation of the problem by trial and error via
+deep reinforcement learning.
+Some works have begun to study the use of graph representations of states and the use of different kinds of graph
+neural networks for the task of learning policies or heuristics. In [ 24] the authors proposed a unique kind of neural
+network called Action Schema Network (ASNet) which consists of alternating action layers and proposition layers to
+learn planning policies. They represent their state as a graph in which objects and actions are connected and propagate
+information back and forth to ﬁnally output a probability over actions. They train their ASNets by imitating plans
+generated by other planners, and augment the input with domain independent heuristic values to improve performance.
+In their experiments, they focus mainly on stochastic planning problems and demonstrate that their trained policies can
+generalize to larger instances than trained on. A limitation of ASNet is their ﬁxed receptive ﬁeld, that limits their ability
+to reason over long chains, which our work does not share.
+In a recent paper, [ 20] propose an extension of [ 4] to hypergraphs, and use it to learn heuristics over hypergraphs
+that represent the delete relaxation states of planning problems. They use supervised learning of optimal heuristic
+values generated by a planning algorithm, and then use the resulting neural network as a heuristic function within a
+search algorithm. In contrast to this, our method focuses on learning policies, which can be more time-efﬁcient during
+evaluation since a single forward pass over the neural network is needed to make a decision at each state. Using heuristic
+estimates requires estimating all the successor states of a state in order to choose the best action, which could potentially
+increase run-time. Another difference is that our work operates directly on states instead of delete relaxations, which
+8
+===PAGE 9===
+A PREPRINT - MAY 6, 2020
+might limit the power of heuristics since some information is omitted. Overviews of older methods of learning to plan
+can be found in [15], [29] and [5].
+5 Experiments
+5.1 Domains
+We evaluate our approach on ﬁve common classical planning domains, Chosen from the IPC planning competition
+collection of domain generators that have predicates of arity no larger than 2:
+• Blocksworld (4 op): A robotic arm must move blocks from an initial conﬁguration in order to arrange them
+according to a goal conﬁguration.
+• Satellite: A ﬂeet of satellites must take images of locations, each with a speciﬁed type of sensor.
+• Logistics: Packages must be delivered to target locations, using airplanes and trucks to move them between
+cities and locations.
+• Gripper: A twin-armed robot must deliver balls from room A to room B.
+• Ferry: A ferry must transport cars from initial locations to designated target locations.
+What these ﬁve domains have in common is that simple generalized plans can be formulated for them, which are capable
+of solving arbitrarily large instances. We wish to demonstrate that our method is capable of producing policies that solve
+much larger instances than those they were trained on, thus automatically discovering such generalized plans. Some
+domains are easier than others, and in cases where the generalized plan is very easy to describe we often witnessed that
+the policy generalizes very successfully. For example, the Gripper domain has a very simple strategy (Grab 2 balls with
+each trip to room B) and indeed our neural network learns the optimal strategy and usually still performs optimally even
+for instances with hundreds of balls. To demonstrate that our policies indeed generalize well, we trained them on small
+instances and used both small and large instances for evaluation.
+• For the Blocksworld domain we trained our policy on instances with 4 blocks, and evaluated on instances with
+5-100 blocks.
+• For the Satellite domain we trained our policy on instances with 1-3 satellites, 1-3 instruments per satellite, 1-3
+types of instruments, 2-3 targets, and evaluated on instances with 1-14 satellites, 2-11 instruments per satellite,
+1-6 types of instruments and 2-42 targets.
+• For the Logistics domain we trained our policy on instances with 2-3 airplanes, 2-3 cities, 2-3 locations per
+city, 1-2 packages, and evaluated on instances with 4-12 airplanes, 4-15 cities, 1-6 locations per city and 8-40
+packages.
+• For the Gripper domain we trained our policy on instances with 3 balls, and evaluated on instances with 5-200
+balls.
+• For the Ferry domain we trained our policy on instances with 3-4 locations, 2-3 cars and evaluated on instances
+with 4-40 locations and 2-120 cars.
+5.2 Experimental setting
+For training our policies, we rely on having instance generators to produce random training instances, since our method
+requires large amounts of training data. All policies are trained for 1000 iterations, each with 100 training episodes
+and up to 20 gradient update steps. Experiments are performed on a single machine with a i7-8700K processor and a
+single NVIDIA GTX 1070 GPU. We used the same training hyperparameters for all ﬁve domains, but slightly varying
+neural network models. We used a hidden representation size of 256 and ReLU activations, a learning rate of 0.0001, a
+discount factor of 0.99, an entropy bonus of 0.01, a clipping ratio of 0.2 and a KL divergence cutoff parameter of 0.01.
+For the Blocksworld and Gripper domains we used a two layer GNN with both layers of the GN block type, and for the
+Satellite, Ferry and Logistics domains we used a two layer GNN with a GNAT block followed by a GN block. Our code
+was implemented in Python and our neural networks and learning algorithm were implemented using PyTorch [17].
+5.3 Baselines
+We focus in our evaluation on solving large instances of generalized planning domains and compare our method with a
+classical planner. Other learning based methods either had no available code by the time this work was written (such as
+9
+===PAGE 10===
+A PREPRINT - MAY 6, 2020
+[20]) or were inherently limited in scaling to the large problems (for example [24]), so we opted for a more general
+baseline in the form of a classical planner, which can scale to large problems given enough time and memory. We
+compare against fast-downward [11], which is a state of the art framework. Our approach uses Pyperplan as the model
+and successor state generator, which is a Python based framework. We use the LAMA-ﬁrst conﬁguration as the setup
+for fast-downward, as it is a top performing competitive satisﬁcing planning algorithm.
+5.4 Evaluation Metrics
+Since our work is focused on satisﬁcing planning, we use success rate as our main metric. We run both our GBFS-GNN
+and fast-downward on a set of 50 held out evaluation instances per domain, and run each method for a ﬁxed time limit
+of 600 seconds per instance, we then plot the success rate of each method against the time limit and against the number
+of expanded states to see how each method scales with given computation. The evaluation instances are generated
+according to a wide distribution such that both small and large instances are sampled.
+5.5 Results
+We now present our results. Figure 6 shows a comparison between our method and fast-downward for the ﬁve domains
+we used in our experiments. The plots show success rate as a function of number of expanded states, and demonstrate
+that our method indeed scales favourably compared to the classical planner on 4 of the 5 domains. In fact, on the 4
+domains where our policies generalized well, GBFS-GNN required very little to no search. In these domains, a solution
+can be found by just greedily following the policy in all but the hardest instances. Our search algorithm builds on this
+generalization capability and uses a small number of full policy roll-outs while searching.
+0 25000 50000 75000 100000125000150000175000
+expanded states
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0success rate
+Blocksworld
+GBFS-GNN
+FD-lama-first
+0 200 400 600 800 1000
+expanded states
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0success rate
+Satellite
+GBFS-GNN
+FD-lama-first
+0 2000 4000 6000 8000 10000 12000 14000
+expanded states
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0success rate
+Ferry
+GBFS-GNN
+FD-lama-first
+0 200 400 600 800
+expanded states
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0success rate
+Gripper
+GBFS-GNN
+FD-lama-first
+0 20000 40000 60000 80000 100000
+expanded states
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0success rate
+Logistics
+GBFS-GNN
+FD-lama-first
+Figure 6: These plots compare success rate against number of expanded states for the various domains used in the
+evaluation
+In ﬁgure 7 we present a comparison between our method and fast-downward, plotting success rate against given run-
+time. We can see that even though fast-downward has a highly optimized C++ implementation and uses sophisticated
+modeling tools to efﬁciently solve planning problems, our method overcomes it in one domain (Blocksworld) and
+closely matches it on three others. Despite GBFS-GNN using a successor state and legal action generator that is orders
+of magnitude slower than that of fast-downward, our method’s generalization capability makes it competitive with state
+of the art implementations of classical planners.
+An obvious exception concerning the generalization performance of our method is the Logistics domain. Our policy
+successfully achieved good performance on the training instances but failed to generalize to much larger instance sizes,
+and consequently was vastly outperformed by fast-downward on that domain. We hypothesize that unlike the other
+10
+===PAGE 11===
+A PREPRINT - MAY 6, 2020
+0 100 200 300 400 500 600
+time [sec]
+0.3
+0.4
+0.5
+0.6
+0.7
+0.8
+0.9
+1.0success rate
+Blocksworld
+GBFS-GNN
+FD-lama-first
+0 100 200 300 400 500 600
+time [sec]
+0.60
+0.65
+0.70
+0.75
+0.80
+0.85
+0.90
+0.95
+1.00success rate
+Satellite
+GBFS-GNN
+FD-lama-first
+0 100 200 300 400 500 600
+time [sec]
+0.60
+0.65
+0.70
+0.75
+0.80
+0.85
+0.90
+0.95
+1.00success rate
+Ferry
+GBFS-GNN
+FD-lama-first
+0 100 200 300 400 500 600
+time [sec]
+0.4
+0.5
+0.6
+0.7
+0.8
+0.9
+1.0success rate
+Gripper
+GBFS-GNN
+FD-lama-first
+0 100 200 300 400 500 600
+time [sec]
+0.2
+0.3
+0.4
+0.5
+0.6
+0.7
+0.8
+0.9
+1.0success rate
+Logistics
+GBFS-GNN
+FD-lama-first
+Figure 7: These plots compare success rate against run time for the various domains used in the evaluation
+domains, the Logistics domain contains a tighter coupling between the different objects in each instance. In the Satellite
+domain for example, calibrating an instrument or imaging a target does not interfere with other satellites, in the sense
+that the policy can have multiple "half-baked" goals and switch between them without interference. This is not possible
+in the Logistics domain, as all the packages share the trucks and airplanes, and moving a speciﬁc truck to pick up a
+package might interfere with another package that was meant to be picked up in another location. Different graph neural
+network architectures could perhaps encourage the policy to remain "ﬁxed" on a single goal until its satisfaction before
+moving to another, thus possibly overcoming the issue with the Logistics domain and other similar types of problems.
+6 Conclusion and Future Work
+In this work we studied the ability of graph neural networks and deep reinforcement learning algorithms to learn
+generalized planning policies that can solve instances much larger than those encountered during training, in effect
+learning principles that generalize well. Unlike some other approaches, our method does not rely on optimal solutions
+provided by existing planners, nor on heuristics to boost performance. We further introduce GBFS-GNN, a search
+algorithm that exploits the availability of high performing reactive policies to quickly ﬁnd solutions to very large
+instances. Our policies are learned from scratch via reinforcement learning, and combined with GBFS-GNN achieve
+performance that surpasses highly optimized implementations of state of the art planners in terms of expanded states,
+and is on par in terms of run-time. Directions for future work include studying how speciﬁc mechanisms in graph
+neural networks architectures relate to the emergent generalization behaviour on different domains, studying the effect
+of different reinforcement learning algorithms on generalization and perhaps exploring regularization schemes on the
+policy training procedure that might encourage better generalization.
+References
+[1] Kenshin Abe, Zijian Xu, Issei Sato, and Masashi Sugiyama. Solving np-hard problems on graphs by reinforcement
+learning without domain knowledge. arXiv preprint arXiv:1905.11623, 2019.
+[2] Marcin Andrychowicz, Filip Wolski, Alex Ray, Jonas Schneider, Rachel Fong, Peter Welinder, Bob McGrew,
+Josh Tobin, OpenAI Pieter Abbeel, and Wojciech Zaremba. Hindsight experience replay. In Advances in neural
+information processing systems, pages 5048–5058, 2017.
+[3] Thomas Anthony, Zheng Tian, and David Barber. Thinking fast and slow with deep learning and tree search. In
+Advances in Neural Information Processing Systems, pages 5360–5370, 2017.
+11
+===PAGE 12===
+A PREPRINT - MAY 6, 2020
+[4] Peter W Battaglia, Jessica B Hamrick, Victor Bapst, Alvaro Sanchez-Gonzalez, Vinicius Zambaldi, Mateusz
+Malinowski, Andrea Tacchetti, David Raposo, Adam Santoro, Ryan Faulkner, et al. Relational inductive biases,
+deep learning, and graph networks. arXiv preprint arXiv:1806.01261, 2018.
+[5] Alan Fern, Roni Khardon, and Prasad Tadepalli. The ﬁrst learning track of the international planning competition.
+Machine Learning, 84(1-2):81–107, 2011.
+[6] Richard E Fikes and Nils J Nilsson. Strips: A new approach to the application of theorem proving to problem
+solving. Artiﬁcial intelligence, 2(3-4):189–208, 1971.
+[7] Caelan Reed Garrett, Leslie Pack Kaelbling, and Tomás Lozano-Pérez. Learning to rank for synthesizing planning
+heuristics. arXiv preprint arXiv:1608.01302, 2016.
+[8] Edward Groshev, Aviv Tamar, Maxwell Goldstein, Siddharth Srivastava, and Pieter Abbeel. Learning generalized
+reactive policies using deep neural networks. In 2018 AAAI Spring Symposium Series, 2018.
+[9] Arthur Guez, Mehdi Mirza, Karol Gregor, Rishabh Kabra, Sébastien Racanière, Théophane Weber, David Raposo,
+Adam Santoro, Laurent Orseau, Tom Eccles, et al. An investigation of model-free planning. arXiv preprint
+arXiv:1901.03559, 2019.
+[10] Naresh Gupta and Dana S Nau. On the complexity of blocks-world planning. Artiﬁcial Intelligence, 56(2-3):223–
+254, 1992.
+[11] Malte Helmert. The fast downward planning system. Journal of Artiﬁcial Intelligence Research, 26:191–246,
+2006.
+[12] Jörg Hoffmann and Bernhard Nebel. The ff planning system: Fast plan generation through heuristic search.
+Journal of Artiﬁcial Intelligence Research, 14:253–302, 2001.
+[13] Thorsten Joachims. Optimizing search engines using clickthrough data. In Proceedings of the eighth ACM
+SIGKDD international conference on Knowledge discovery and data mining, pages 133–142, 2002.
+[14] Drew McDermott, Malik Ghallab, Adele Howe, Craig Knoblock, Ashwin Ram, Manuela Veloso, Daniel Weld,
+and David Wilkins. Pddl-the planning domain deﬁnition language, 1998.
+[15] Steven Minton. Machine learning methods for planning. Morgan Kaufmann, 2014.
+[16] V olodymyr Mnih, Adria Puigdomenech Badia, Mehdi Mirza, Alex Graves, Timothy Lillicrap, Tim Harley, David
+Silver, and Koray Kavukcuoglu. Asynchronous methods for deep reinforcement learning. In International
+conference on machine learning, pages 1928–1937, 2016.
+[17] Adam Paszke, Sam Gross, Francisco Massa, Adam Lerer, James Bradbury, Gregory Chanan, Trevor Killeen,
+Zeming Lin, Natalia Gimelshein, Luca Antiga, et al. Pytorch: An imperative style, high-performance deep
+learning library. In Advances in Neural Information Processing Systems, pages 8024–8035, 2019.
+[18] John Schulman, Philipp Moritz, Sergey Levine, Michael Jordan, and Pieter Abbeel. High-dimensional continuous
+control using generalized advantage estimation. arXiv preprint arXiv:1506.02438, 2015.
+[19] John Schulman, Filip Wolski, Prafulla Dhariwal, Alec Radford, and Oleg Klimov. Proximal policy optimization
+algorithms. arXiv preprint arXiv:1707.06347, 2017.
+[20] William Shen, Felipe Trevizan, and Sylvie Thiébaux. Learning domain-independent planning heuristics with
+hypergraph networks. arXiv preprint arXiv:1911.13101, 2019.
+[21] David Silver, Aja Huang, Chris J Maddison, Arthur Guez, Laurent Sifre, George Van Den Driessche, Julian
+Schrittwieser, Ioannis Antonoglou, Veda Panneershelvam, Marc Lanctot, et al. Mastering the game of go with
+deep neural networks and tree search. nature, 529(7587):484, 2016.
+[22] David Silver, Julian Schrittwieser, Karen Simonyan, Ioannis Antonoglou, Aja Huang, Arthur Guez, Thomas
+Hubert, Lucas Baker, Matthew Lai, Adrian Bolton, et al. Mastering the game of go without human knowledge.
+Nature, 550(7676):354–359, 2017.
+[23] Aviv Tamar, Yi Wu, Garrett Thomas, Sergey Levine, and Pieter Abbeel. Value iteration networks. InAdvances in
+Neural Information Processing Systems, pages 2154–2162, 2016.
+[24] Sam Toyer, Felipe Trevizan, Sylvie Thiébaux, and Lexing Xie. Action schema networks: Generalised policies
+with deep learning. In Thirty-Second AAAI Conference on Artiﬁcial Intelligence, 2018.
+[25] Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N Gomez, Łukasz Kaiser,
+and Illia Polosukhin. Attention is all you need. In Advances in neural information processing systems, pages
+5998–6008, 2017.
+[26] Petar Veliˇckovi´c, Guillem Cucurull, Arantxa Casanova, Adriana Romero, Pietro Lio, and Yoshua Bengio. Graph
+attention networks. arXiv preprint arXiv:1710.10903, 2017.
+12
+===PAGE 13===
+A PREPRINT - MAY 6, 2020
+[27] Ronald J Williams. Simple statistical gradient-following algorithms for connectionist reinforcement learning.
+Machine learning, 8(3-4):229–256, 1992.
+[28] Sung Wook Yoon, Alan Fern, and Robert Givan. Learning heuristic functions from relaxed plans. In ICAPS,
+volume 2, page 3, 2006.
+[29] Terry Zimmerman and Subbarao Kambhampati. Learning-assisted automated planning: looking back, taking
+stock, going forward. AI Magazine, 24(2):73–73, 2003.
+13

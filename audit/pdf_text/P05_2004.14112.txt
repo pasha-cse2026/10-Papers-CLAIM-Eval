@@ -1,0 +1,526 @@
+===PAGE 1===
+Fast nuclear spin relaxation rates in tilted cone Weyl semimetals:
+Redshift factors from Korringa relation
+A. Mohajerani, 1, ∗ Z. Faraei, 2, † and S. A. Jafari 2, ‡
+1Department of Basic Sciences,Tarbiat Modares University (TMU),Tehran14115-175,Iran
+2Department of Physics, Sharif University of Technology, Tehran 11155-9161, Iran
+(Dated: March 24, 2022)
+Spin lattice relaxation rate is investigated for 3D tilted cone Weyl semimetals (TCWSMs). The nuclear spin
+relaxation rate is presented as a function of temperature and tilt parameter. We ﬁnd that the relaxation rate
+behaves as (1 − ζ2)−α with α ≈ 9 where 0 ≤ ζ <1 is the tilt parameter. We demonstrate that such a strong
+enhancement for ζ ≲ 1 that gives rise to very fast relaxation rates, is contributed by the combined effect of a new
+hyperﬁne interactions arising from the tilt itself, and the anisotropy of the ellipsoidal Fermi surface. Extracting
+an effective density of states (DOS) ˜ρfrom the Korringa relation, we show that it is related to the DOS ρof the
+tilted cone dispersion by the ”redshift factor”˜ρ= ρ/
+√
+1 − ζ2. We interpret this relation as NMR manifestation
+of an emergent underlying spacetime structure in TCWSMs.
+I. INTRODUCTION
+Weyl semimetals (WSMs) such as TaAs [1–3], NbAs [4, 5],
+TaP [6, 7], NbP [8–10] and YbMnBi2 [11] are materials real-
+izations of the Weyl fermions in condensed matter physics in
+the sense that their low energy excitations are Weyl fermions
+and identiﬁed by Weyl equation [12]. Whereas Weyl fermions
+have yet to be found as free particles in particle physics, con-
+densed matter is the only platform where they exist. In con-
+densed matter realization of Weyl fermions, the right-handed
+and left-handed fermions (corresponding to those with their
+momentum parallel or anti-parallel to their spins) are orga-
+nized around two different points in the Brillouin zone, and
+as such their Loretnz symmetry is broken [13]. Indeed, Weyl
+semimetals are non-degenerate analogs of Dirac semimetals
+which can be emerged by breaking either time-reversal or in-
+version symmetry in Dirac semimetals [14, 15]. WSMs fea-
+ture pairs of Dirac cone type electronic band structure in their
+bulk and Fermi arcs on the surface which lead to exotic phe-
+nomena including negative magnetoresistance [16], nonlocal
+transport [17], quantum anomalous Hall effect [18, 19], and
+unconventional superconductivity [20–22].
+The Lorentz symmetry can be broken in more interesting
+ways in WSMs that can be interpreted as a new spacetime
+structure [23–30]. This deviation from Lorentz symmetry at
+the basic solid-state physics level, manifests as the deforma-
+tion of cone shaped band structure resulting in tilted cone
+Weyl semimetals (TCWSMs) with point/hyperbolic Fermi
+surfaces (zero/nonzero density of states at the node) dubbed
+type-I and type-II WSMs respectively [31]. The tilt deforma-
+tion of Weyl equation can be formalized by an additional term
+in the Weyl Hamiltonian via an dimensionless tilt parameter
+ζ = (ζx,ζy,ζz) of magnitude ζ where 0 <ζ <1 and ζ >1
+correspond to type-I and type-II respectively [25, 28, 31]. The
+tilt term of the Hamiltonian being proportional to the unit ma-
+trix in k-space, reshapes spherical Fermi surface to ellipsoidal
+∗a.mohajerani@modares.ac.ir
+†zahra.faraei@gmail.com
+‡jafari@physics.sharif.edu
+one which results in increasing of the DOS at energies away
+from the Weyl node. This is how the tilt deformation can al-
+ter the solid state properties of TCWSMs by modifying their
+energy levels.
+The nuclear magnetic resonance (NMR) as a powerful
+bulk spectroscopy exploits the week interaction between nu-
+clear spins and surrounded electrons (Hyperﬁne interaction)
+to probe electronic properties of the materials [32]. Evidently,
+interaction between nuclear spins and spin angular momen-
+tum of quasiparticles have dominant contributions to the hy-
+perﬁne interaction [33]. Nevertheless, recent theoretical and
+experimental studies ﬁnd that in Dirac and Weyl semimetals
+hyperﬁne interaction is different from the case of parabolic
+band structure which arises from the coupling of the spin
+and orbital degrees of freedom in linear band structure of
+Weyl/Dirac materials. In these systems the interaction be-
+tween nuclear spins and electron orbital angular momentum
+comes into play and overwhelms the spin hyperﬁne interac-
+tion which leads to anomalous temperature dependence of
+spin lattice relaxation rate [34–37]. Indeed, recent 13C NMR
+experiment on the quasi-two-dimensional organic conductor
+α−(BEDT −TTF )2I3 has revealed that the local spin sus-
+ceptibility and electron correlations are strongly angular de-
+pendent on the cone [38].
+What else can we learn from NMR reveal when the tilt is
+introduced to WSMs to make them TCWSMs? The purpose
+of this work is to focus in the kBT ≪µlimit of a TCWSm
+and to show that in the NMR spectroscopy of these materi-
+als, in addition to the effects arising from deformation of the
+spherical Fermi surface to ellipsoidal Fermi surface (with ec-
+centricity ζ), there is a unique term arising from the tilt of
+TCWSMs that generates its own coupling to nuclear spin de-
+grees of freedom. Such a term has no analogue in the rest
+of solid state systems. In this study we theoretically illustrate
+how tilt parameter along with orbital magnetism, signiﬁcantly
+contributes to the spin lattice relaxation rate in TCWSMs and
+leads to a (1 −ζ2)−α dependence on the tilt parameter ζwith
+α≈9, which strongly diverges for ζ ≲ 1. This suggests that
+the tilt can be considered as an additional relaxation channel in
+the electronic degree of freedom, through which nuclear spins
+relax back to the equilibrium. Indeed the DOS, ρis enhanced
+arXiv:2004.14112v1  [cond-mat.mes-hall]  29 Apr 2020
+===PAGE 2===
+2
+by a factor of (1 −ζ2)−2 whose square – having Korringa re-
+lation in mind – contributes an exponent 4 to the total α≈9.
+The tilt parameter further shows up explicitly in NMR rate via
+electron-spin hyperﬁne interaction. The orbital and tilt parts
+of the hyperﬁne interaction couple to the nuclear spins in a
+same way and the tilt term as well as orbital term jointly con-
+tribute to the NMR rate. As such, it is not possible to separate
+the individual contributions of electron spin, orbital and tilt
+degrees of freedom. We show that the resulting complicated
+matrix elements will contribute another 4 to the total expo-
+nent of 9. Where does a missing exponent of 1 come from?
+Another purpose of this paper is to show that this discrepancy
+contains the physics of gravitational redshift.
+This paper is structured as follows: In section II we for-
+mulate the hyperﬁne interaction in TCWSMs and show how
+the presence of the tilt itself generates an additional terms in
+the hyperﬁne interaction giving rise to new relaxation mech-
+anism. In section III we apply our formulation to a TCWSM
+and ﬁnd that the tilt enhances the relaxation rate via both a
+density of states (DOS) and an additional effect arising from
+the hyperﬁne interaction. We end the paper by a discussion of
+the redshift factors appearing in NMR measurements.
+II. TILTED WEYL FERMIONS IN THE LOCAL FIELD OF
+NUCLEAR SPIN
+The isotropic low energy effective Hamiltonian for a tilted
+Weyl semimetal is described by three dimensional Weyl equa-
+tion of e.g. +1 chirality [39, 40],
+H(k) = ℏvF[σ·k+ ζ·kσ0], (1)
+where k is the momentum measured from the Weyl node,σ=
+(σ1, σ2, σ3) are Pauli matrices which present physical spin
+of quasiparticles and σ0 denotes 2 ×2 identity matrix. vF
+and ζ are Fermi velocity and tilt parameter respectively. The
+eigenvalues of Eq.(1) read
+ε±(k) = ℏvF(ζ·k±|k|). (2)
+where ±denote the upper/lower bands touching at the Weyl
+nodes and correspond to the spinors eigenstates |k,±⟩ =(kx + iky ±k−kz
+)†
+. The dimensionless tilt parameter
+|ζ|<1 and ζ >1 of magnitude ζrepresent type-I and type II
+Weyl materials respectively. The tilt transforms the spherical
+Fermi surface of WSMs into ellipsoidal surfaces with eccen-
+tricity ζand therefore changes the the density of states per unit
+volume (DOS). The DOS in tilted Weyl materials at energy
+ε above or below the Weyl node is given by ε2
+π2ℏ3v3
+F (1−ζ2)2
+which is trivially enhanced by a factor (1 −ζ2)−2 compared
+to non-tilted ones.
+To derive an expression for the relaxation rate in TCWSMs,
+we ﬁrst investigate hyperﬁne interaction which has notable al-
+teration due to the tilt parameter. The nuclear magnetic mo-
+ment µn = ℏγnI with γn nuclear gyromagnetic ratio and
+I nuclear spin, induces a local magnetic ﬁeld acting on each
+Weyl fermion. The tilted Weyl Hamiltonian for an electron
+(charge -e) in the presence of nuclear ﬁeld will be
+H(k) = vFℏ [σ·(k+ eA) + ζ·(k+ eA)] + gµB S ·B,
+(3)
+where
+A = −iµ0
+µn ×q
+q2 , (4)
+is the vector potential that leads to the local nucleus magnetic
+ﬁeld B, g is the electron g-factor, µB is the Bohr magneton,
+and q = k′−k. Hence, the hyperﬁne interaction consists in
+three terms given by
+Hspin
+hf = gℏµBµ0
+2 µn ·(q ×q ×σ
+q2 ), (5)
+Horbital
+hf = −ievFµ0 µn ·q ×σ
+q2 , (6)
+Htilt
+hf = −ievFµ0 µn ·q ×ζ
+q2 . (7)
+Although the Eq. (5) and Eq. (6), the interaction between nu-
+clear spin, and spin and angular momentum of Weyl fermions,
+are well investigated in the NMR parameters of the Weyl and
+Dirac materials [36, 37], but the Htilt
+hf is the new player in the
+nuclear relaxation rate of TCWSMs that is directly caused by
+the tilt parameter ζ. Since the tilt parameter in the Eq. (7)
+follows the same coupling pattern as orbital angular momen-
+tum in Eq. (6), Htilt
+hf is expected to have equally important
+contribution to the NMR rate. This is the essential concep-
+tual point of this paper. Since we will be interested in highly
+doped TCWSMs where kBT ≪µ, the vector q connecting
+two states on the Fermi surface will not be small, and there-
+fore the Hspin
+hf will have comparable contribution to the other
+two terms. So we keep all the temrs. Furthermore, ellipsoidal
+Fermi surface of tilted Weyl fermions will modify the natural
+coordinate system describing the Fermi surface (see the ap-
+pendix) whose Jacobian generates further implicit dependence
+on ζ that affects the matrix elements of Hspin
+hf and Horbital
+hf
+terms.
+III. SPIN LATTICE RELAXATION RATE FOR TILTED
+WEYL SEMIMETALS
+The nuclear spin lattice relaxation timeT1 is determined by
+the part of the hyperﬁne interaction which nuclear spins ﬂip to
+relax back to the equilibrium denoted by H±
+hf. The NMR rate
+is given by the following fromula [32],
+1
+T1T = πkB
+ℏ
+∫ dk′
+(2π)3
+∫ dk
+(2π)3 |⟨k′,n′|H−
+hf|k,n⟩|2
+[
+−∂f(ε)
+∂ε
+]
+δ(ε−ε′+ ℏω0), (8)
+===PAGE 3===
+3
+where |k⟩s and |n⟩s denote quantum states of the electrons
+and nuclear spin, f(ε) is Fermi Dirac distribution function,
+and ω0 is Larmor frequency. For a TCWSM the scattering
+matrix elements obtain by the following expression
+⟨n′k′|H−
+hf|kn⟩= ℏeµ0γnFN
+q2
+[
+ivF⟨k′|(q ×σ)−|k⟩+ ivF⟨k′|(q ×ζ)−|k⟩− ℏ
+2me
+⟨k′|(q ×q ×σ)−|k⟩
+]
+, (9)
+where FN = ⟨n′|I−|n⟩is a constant coefﬁcient for local isotropic interactions. In this paper, we consider the Fermi level in the
+upper branch of the Weyl node band far enough from Weyl node. For µmore than a fraction of an electron volt, even the room
+temperature satisﬁes kBT ≪µwhich allows for further simpliﬁcations of the Fermi-Dirac functions. Then only excitations in
+upper band are relevant. We further choose the momenta axis such that ζ= (0,0,ζ) and the unit which in ℏ = vF = kB = 1.
+The spin lattice relaxation rate in terms of the new coordinates can be rewritten as
+1
+T1T = µ2
+0 γ2
+n e2 F2
+N
+65 π5
+∫ dεdΩk dΩ′
+k
+(1 + ζcos θ)3(1 + ζcos θ′)3 h(ε,Ωk,Ωk′ )
+[
+−df(ε)
+dε
+]
+. (10)
+In kBT ≪µ regime, the Sommerfeld expansion reduces
+the integral in Eq. (10) to integration over solid anglesΩk and
+Ωk′ . For kBT ≪µand ζ = 0 (non-tilted case) NMR rate has
+a weak dependence on temperature indicated in Fig.1 which
+is the conventional behavior (black solid line). Indeed within
+the Korringa relation the 1/(T1T) is independent of T. This
+corresponds to T ∼0 in Fig. 1. The additional parabolic de-
+pendence on T comes from our Sommerfeld expansion upto
+this order. Upon introducing the tilt ( ζ ̸= 0 ) spin lattice re-
+laxation rate acquires notably sensitive to temperature. This
+sensitivity is further enhanced upon further increasing the tilt
+parameter. One might argue that the enhancement of the NMR
+relaxation rate in TCWSMs is a DOS effect. This seems fea-
+sible, bacause according to Korringa relation, the relaxation
+rate is proportional to the square of the density of states. To
+investigate this, in the inset of Fig.1 we have excluded the ρ2
+in order to separate the sole effect of the tilt parameter. As can
+be seen even after excluding the effect of DOS, while preserv-
+ing the parabolic temperature dependence, still the relaxation
+ζ=0
+ζ=0.1
+ζ=0.2
+ζ=0.3
+ζ=0.3
+ζ=0
+ζ=0.1
+ζ=0.2
+0 50 100 150 200 250 300
+0.0
+0.2
+0.4
+0.6
+T(K)
+1/T1 Tρ2 (ϵF ) [⨯ℏπ 4 vF
+2 a2 /kF
+4 ] (K-1 s-1 )
+0 50 100 150 200 250 300
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+T(K)
+1/T1T[⨯a 2/ℏ](K-1s-1)
+FIG. 1. The temperature dependence of nuclear spin relaxation rate
+1/T1T for ﬁxed values of tilt parametersζ. The quantity ais deﬁned
+by a= ℏvFµ0γ0ewhere vF ∼ 106m/sis typical Fermi velocity of
+quasiparticles and kF ∼ 1.5 × 108m−1 is Fermi wavevector. The
+inset excludes the contribution of DOS at Fermi level.
+rate shows enhancement caused by tilt parameter ζ. Even the
+low-T part of this ﬁgure that corresponds to Korringa limit,
+shows tilt induced enhancement.
+To further investigate the role of the tilt parameter in relax-
+ation time, we split it into two types of enhancements. First
+type is the enhancement of the DOS by the tilt paramter which
+as discussed below Eq. (2) is proportional to (1 −ζ2)−2.
+Within a Korringa formula, this will give rise to a ρ2 ∼
+(1 −ζ2)−4 factor. There is still a signiﬁcant dependence on ζ
+that comes through the matrix elements of the hyperﬁne inter-
+action. Fig. 2 illustrates that (T1T)−1 depends on ζ. The inset
+is the same, excluding a ρ2 factor. As can be seen, even after
+excluding the ρ2 factor, still a divergence at ζ →1 persists.
+It appears that the tilt parameter is acting as a new relaxation
+channel that paves the way for nuclear spins to relax back. Fit-
+ting a (1−ζ2)−αbehavior gives a value ofα0 = 8.927±0.024
+for T = 0 when the 90 data points in the range0.9 ≤ζ ≤0.99
+are used for the ﬁt. For T = 300Kthe exponent α= 9.07.
+What is the source of such a strong divergence with α= 9
+T=30 k
+T=100 k
+T=200 k
+T=300 k
+T=30 k
+T=100 k
+T=200 k
+T=300 k
+0.1 0.2 0.3 0.4
+0.0
+0.5
+1.0
+1.5
+2.0
+2.5
+ζ
+1/T1 Tρ2 (ϵF ) [⨯ℏπ 4 vF
+2 a2 /kF
+4 ] (K-1 s-1 )
+0.1 0.2 0.3 0.4
+0
+1
+2
+3
+4
+5
+6
+ζ
+1/T1T[⨯a 2/ℏ] (K -1s-1)
+FIG. 2. The nuclear spin relaxation rate 1/T1T as a function of
+tilt parameter ζ at ﬁxed temperatures. The quantity ais deﬁned by
+a = ℏvFµ0γ0ewhere vF ∼ 106m/sis typical Fermi velocity of
+quasiparticles and kF ∼ 1.5 × 108m−1 is Fermi wavevector. The
+inset is the same, but excluding the DOS effect.
+===PAGE 4===
+4
+in the limit ζ →1? To investigate this, note that in Eq. (10),
+there are two Jacobians containing(1+ ζcos θ)3 factors in the
+denominator. If one deliberately drops these factors from the
+integral, the remaning integral, instead of diverging with α=
+9, the result will diverge withαhf = 3.927±0.025 ≈4 at zero
+temperature, where the subscript ”hf” is used to emphasize the
+part of divergence arising from the hyperﬁne matrix elements
+without including the Jacobian. Therefore the product of two
+Jacobian contributes an exponent αJ = 5 leaving an exponent
+of 2.5 for each Jacobian factors. Therefore a strong divergence
+with an exponent ofα= 9 is composed of Jacobian partαJ =
+5 as well as hyperﬁne contributions αhf = 4.
+IV . DISCUSSIOINS AND SUMMARY
+In this paper we studied the NMR relaxation rate for a tilted
+cone Weyl semimetal. We found that the contribution of tilt
+parameter is more than an additional coupling term in hyper-
+ﬁne interaction. Since in TCWSMs we have ellipsoidal Fermi
+surface whose eccentricity turns out to be given by the mag-
+nitude ζof the tilt parameter, the spin and orbital parts imme-
+diately imprint their ζ dependence into the NMR relaxation
+rate as a very fast relaxation rate that diverges like(1 −ζ2)−α
+with α ≈9 for ζ ≲ 1. The interpretation of the fast relax-
+ation is that the tilt provides an additional relaxation channel
+for the nuclear spins via additional coupling of the spin and
+orbital hyperﬁne interaction on tilt parameter that accelerates
+the relaxation process.
+In order to understand the exponent α ≈ 9 in the NMR
+relaxation rate, let us start by assuming that the tilt in the dis-
+persion of TCWSMs that mixes energy-momentum is rooted
+in the metric ds2 = −v2
+Fdt2 + (dr−ζvFdt)2 [25, 28]. Let
+us further assume that in some part of this spacetime we have
+a given non-zero ζ and in some other corner we have ζ = 0.
+The time intervals in these two parts of the spacetime are dt
+and dt0, respectively which are related by dt= dt0/
+√
+1 −ζ2
+where
+√
+1 −ζ2 is the ”gravitational” redshift factor. Now
+let us turn our attention to the NMR rates in TCWSMs. The
+power 4 out of 9 was shown to arise from non-separable hy-
+perﬁne matrix elements when they are all integrated together.
+Within the Korringa framework, insisting that the remaining
+power of 5 arises from a DOS squared, ˜ρ2, one concludes that
+˜ρ ∼(1 −ζ2)−2.5. But on the other hand, the DOS calcu-
+lated from the tilted conic dispersion is ρ ∼(1 −ζ2)−2. We
+therefore ﬁnd that ˜ρ= ρ/
+√
+1 −ζ2.
+In the present NMR relaxation theory, the quantity1/(T1T)
+contains the product of ”time” and ”energy” scales, and there-
+fore one does not expect to directly observe the redshift factor
+in such quantity. However in one hand the density of states
+has the dimension of inverse energy (i.e. the dimension of
+”time” in units withℏ = 1) which makes it a suitable quantity
+to look for redshift factor in TCWSMs. On the other hand, the
+local nature of NMR experiments allows to compare the den-
+sity ˜ρof states inferred from Korringa relation as a function
+of tilt parameter ζ with the bare DOS ρobtained from band
+structure at every point with a given ζ. Then these two ”time
+scales” are related by ”gravitational” redshift factor.
+V . ACKNOWLEDGEMENTS
+S.A.J. was supported by research deputy of Sharif Univer-
+sity of Technology, grant no. G960214 and the Iran Science
+Elites Federation (ISEF). Z.F. was supported by ISEF post
+doctoral fellowship.
+Appendix A
+To obtain a proper coordinates for our system, we start with
+upper band dispersion forζ= ζˆz, that readsϵ= ζkz+|k|, or
+alternatively, |k|= ε/(1 + ζcos θ) which gives the Cartesian
+components of the momentum as
+(kx,ky,kz) = ε(sin θcos φ,sin θsin φ,cos θ)
+1 + ζcos θ (A.1)
+that provides a natural generalization of the spherical cor-
+dinate with θ and φ being polar and azimuthal angles.
+The Jacobian of the new coordinates transformation will be
+J(ε,θ,φ ) = ε2 sin θ/(1 + ζcos θ)3, Integrating over the
+Fermi surface with a constant ε = εF gives rise to the den-
+sity of states and the (1 −ζ2)−2 enhancement. On the other
+hand by standard contour integration one can show that the
+strongest divergence in ζ →1 that can be contributed by a
+factor like (1 + ζcos θ)−n is given by (1 −ζ2)0.5−n.
+[1] S.-Y . Xu, I. Belopolski, N. Alidoust, M. Neupane, G. Bian,
+C. Zhang, R. Sankar, G. Chang, Z. Yuan, C.-C. Lee, et al., Sci-
+ence 349, 613 (2015).
+[2] B. Lv, H. Weng, B. Fu, X. Wang, H. Miao, J. Ma, P. Richard,
+X. Huang, L. Zhao, G. Chen, et al., Physical Review X 5,
+031013 (2015).
+[3] L. Yang, Z. Liu, Y . Sun, H. Peng, H. Yang, T. Zhang, B. Zhou,
+Y . Zhang, Y . Guo, M. Rahn, et al., Nature physics 11, 728
+(2015).
+[4] H. Zheng, S.-Y . Xu, G. Bian, C. Guo, G. Chang, D. S. Sanchez,
+I. Belopolski, C.-C. Lee, S.-M. Huang, X. Zhang, et al., ACS
+nano 10, 1378 (2016).
+[5] Z. Liu, L. Yang, Y . Sun, T. Zhang, H. Peng, H. Yang, C. Chen,
+Y . Zhang, Y . Guo, D. Prabhakaran,et al., Nature materials 15,
+27 (2016).
+[6] S.-Y . Xu, I. Belopolski, D. S. Sanchez, C. Zhang, G. Chang,
+C. Guo, G. Bian, Z. Yuan, H. Lu, T.-R. Chang, et al., Science
+advances 1, e1501092 (2015).
+[7] N. Xu, H. Weng, B. Lv, C. E. Matt, J. Park, F. Bisti, V . N. Stro-
+cov, D. Gawryluk, E. Pomjakushina, K. Conder, et al., Nature
+communications 7, 1 (2016).
+[8] I. Belopolski, S.-Y . Xu, D. S. Sanchez, G. Chang, C. Guo,
+M. Neupane, H. Zheng, C.-C. Lee, S.-M. Huang, G. Bian,et al.,
+Physical review letters 116, 066802 (2016).
+===PAGE 5===
+5
+[9] S. Souma, Z. Wang, H. Kotaka, T. Sato, K. Nakayama,
+Y . Tanaka, H. Kimizuka, T. Takahashi, K. Yamauchi, T. Oguchi,
+et al., Physical Review B 93, 161112 (2016).
+[10] N. Xu, G. Autes, C. E. Matt, B. Lv, M. Yao, F. Bisti, V . N. Stro-
+cov, D. Gawryluk, E. Pomjakushina, K. Conder,et al., Physical
+review letters 118, 106406 (2017).
+[11] S. Borisenko, D. Evtushinsky, Q. Gibson, A. Yaresko,
+K. Koepernik, T. Kim, M. Ali, J. van den Brink, M. Hoesch,
+A. Fedorov, et al., Nature communications 10, 1 (2019).
+[12] H. Weyl, Zeitschrift f ¨ur Physik 56, 330 (1929).
+[13] H. Zheng and M. Zahid Hasan, Advances in Physics: X 3,
+1466661 (2018).
+[14] T. Wehling, A. M. Black-Schaffer, and A. V . Balatsky, Ad-
+vances in Physics 63, 1 (2014).
+[15] Z. Faraei and S. Jafari, Physical Review B 96, 134516 (2017).
+[16] D. Son and B. Spivak, Physical Review B 88, 104412 (2013).
+[17] S. Parameswaran, T. Grover, D. Abanin, D. Pesin, and A. Vish-
+wanath, Physical Review X 4, 031035 (2014).
+[18] K.-Y . Yang, Y .-M. Lu, and Y . Ran, Physical Review B 84,
+075129 (2011).
+[19] S. A. Yang, H. Pan, and F. Zhang, Physical review letters 115,
+156603 (2015).
+[20] G. Y . Cho, J. H. Bardarson, Y .-M. Lu, and J. E. Moore, Physical
+Review B 86, 214514 (2012).
+[21] H. Wei, S.-P. Chao, and V . Aji, Physical Review B 89, 014506
+(2014).
+[22] Y . Kim, M. J. Park, and M. J. Gilbert, Physical Review B 93,
+214511 (2016).
+[23] G. E. V olovik, JETP Letters104, 645 (2016).
+[24] J. Nissinen and G. E. V olovik, JETP Letters105, 447 (2017).
+[25] T. Farajollahpour, Z. Faraei, and S. A. Jafari, Phys. Rev. B 99,
+235150 (2019).
+[26] A. Weststr ¨om and T. Ojanen, Phys. Rev. X7, 041026 (2017).
+[27] L. Liang and T. Ojanen, Phys. Rev. Res. 1, 032006 (2019).
+[28] Z. Jalali-Mola and S. A. Jafari, Phys. Rev. B 100, 075113
+(2019).
+[29] S. A. Jafari, Physical Review B 100 (2019), 10.1103/phys-
+revb.100.045144.
+[30] Y . Kedem, E. J. Bergholtz, and F. Wilczek, arXiv preprint
+arXiv:2001.02625 (2020).
+[31] A. A. Soluyanov, D. Gresch, Z. Wang, Q. Wu, M. Troyer,
+X. Dai, and B. A. Bernevig, Nature 527, 495 (2015).
+[32] C. P. Slichter, Principles of magnetic resonance , V ol. 1
+(Springer Science & Business Media, 2013).
+[33] H. Alloul, arXiv preprint arXiv:1504.06992 (2015).
+[34] Z. Okv ´atovity, F. Simon, and B. D ´ora, Physical Review B 94,
+245141 (2016).
+[35] H. Yasuoka, T. Kubo, Y . Kishimoto, D. Kasinathan,
+M. Schmidt, B. Yan, Y . Zhang, H. Tou, C. Felser, A. Macken-
+zie, et al., Physical review letters 118, 236403 (2017).
+[36] Z. Okv ´atovity, H. Yasuoka, M. Baenitz, F. Simon, and B. D´ora,
+Physical Review B 99, 115107 (2019).
+[37] H. Maebashi, T. Hirosawa, M. Ogata, and H. Fukuyama, Jour-
+nal of Physics and Chemistry of Solids 128, 138 (2019).
+[38] M. Hirata, K. Ishikawa, K. Miyagawa, K. Kanoda, and
+M. Tamura, Physical Review B84, 125133 (2011).
+[39] M. Goerbig, J.-N. Fuchs, G. Montambaux, and F. Pi ´echon,
+Physical Review B 78, 045415 (2008).
+[40] M. Trescher, B. Sbierski, P. W. Brouwer, and E. J. Bergholtz,
+Physical Review B 91, 115135 (2015).
