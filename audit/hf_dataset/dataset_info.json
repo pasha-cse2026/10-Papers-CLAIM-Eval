@@ -1,0 +1,76 @@
+{
+  "dataset_name": "CLAIM-survival-audit",
+  "features": {
+    "paper_id": {
+      "dtype": "string"
+    },
+    "arxiv_id": {
+      "dtype": "string"
+    },
+    "title": {
+      "dtype": "string"
+    },
+    "year": {
+      "dtype": "int32"
+    },
+    "venue": {
+      "dtype": "string"
+    },
+    "dataset_name": {
+      "dtype": "string"
+    },
+    "reported_accuracy": {
+      "dtype": "float32"
+    },
+    "reported_n": {
+      "dtype": "int32"
+    },
+    "reported_m": {
+      "dtype": "int32",
+      "_type": "Value",
+      "nullable": true
+    },
+    "threshold_accuracy": {
+      "dtype": "float32",
+      "_type": "Value",
+      "nullable": true
+    },
+    "margin": {
+      "dtype": "float32",
+      "_type": "Value",
+      "nullable": true
+    },
+    "claim_verdict": {
+      "dtype": "string"
+    },
+    "fail_reason": {
+      "dtype": "string"
+    },
+    "controls_for_length": {
+      "dtype": "string"
+    },
+    "controls_for_prompt_tics": {
+      "dtype": "string"
+    },
+    "tests_ood": {
+      "dtype": "string"
+    },
+    "audit_type": {
+      "dtype": "string"
+    },
+    "confidence": {
+      "dtype": "string"
+    },
+    "notes": {
+      "dtype": "string"
+    }
+  },
+  "splits": {
+    "train": {
+      "name": "train",
+      "file": "data/audit.jsonl"
+    }
+  },
+  "download_size": null,
+  "dataset_size": null
+}

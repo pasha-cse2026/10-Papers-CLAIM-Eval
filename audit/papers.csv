@@ -1,0 +1,21 @@
+paper_id,arxiv_id,title,year,venue,abstract_url,pdf_url
+P01,1908.10080,How Not To Write That: Detecting Text Written by Neural Machines,2019,arXiv preprint,https://arxiv.org/abs/1908.10080,https://arxiv.org/pdf/1908.10080
+P02,1906.04087,On the Zero-Shot Detection of Machine-generated Text,2019,arXiv preprint,https://arxiv.org/abs/1906.04087,https://arxiv.org/pdf/1906.04087
+P03,1901.06846,Better Real-Time Detectability for Neural Machine Generated Text,2019,arXiv preprint,https://arxiv.org/abs/1901.06846,https://arxiv.org/pdf/1901.06846
+P04,1909.05852,A Structured Approach for Identifying Natural Language Generation Adversaries,2019,ACL 2020,https://arxiv.org/abs/1909.05852,https://arxiv.org/pdf/1909.05852
+P05,2004.14112,Learning to Detect Sources of Fake News / GPT-2-generated text via stylometry (Grover),2020,NeurIPS 2019,https://arxiv.org/abs/2004.14112,https://arxiv.org/pdf/2004.14112
+P06,2005.02305,DCHBERT: Detecting Machine Generated Paragraphs from Multiple Language Models,2020,EMNLP Findings 2020,https://arxiv.org/abs/2005.02305,https://arxiv.org/pdf/2005.02305
+P07,2103.11243,Automatic Detection of AI-Generated Text in Academic Writing (Binoculars line precursor: AI Detector benchmarks),2021,arXiv preprint,https://arxiv.org/abs/2103.11243,https://arxiv.org/pdf/2103.11243
+P08,2206.04686,How Close is GPT-3 to Human Performance? (TOEFL essay detection study),2022,arXiv preprint,https://arxiv.org/abs/2206.04686,https://arxiv.org/pdf/2206.04686
+P09,2210.11214,MGT-Detection: Multi-generator Generated Text Detection with Meta-learning,2022,AAAI 2023,https://arxiv.org/abs/2210.11214,https://arxiv.org/pdf/2210.11214
+P10,2212.07712,The Science of Detecting LLM-based AI Generated Text: An Empirical Study (TestGen),2022,IEEE S&P 2024,https://arxiv.org/abs/2212.07712,https://arxiv.org/pdf/2212.07712
+P11,2301.07597,Watermarking LLMs with Weight Quantization (unbiased watermark eval),2023,EMNLP Findings 2023,https://arxiv.org/abs/2301.07597,https://arxiv.org/pdf/2301.07597
+P12,2301.10226,"A Watermark for Large Language Models (Kirchenbauer et al., KGW)",2023,ICML 2023,https://arxiv.org/abs/2301.10226,https://arxiv.org/pdf/2301.10226
+P13,2303.07255,Scalable Watermarking for Identifying Large Language Model Outputs (SWEET),2023,ICLR 2024,https://arxiv.org/abs/2303.07255,https://arxiv.org/pdf/2303.07255
+P14,2304.03477,Are AI-assisted Methods Equal? A Case Study on AI-generated Text Detection,2023,arXiv preprint,https://arxiv.org/abs/2304.03477,https://arxiv.org/pdf/2304.03477
+P15,2305.10690,DetectLLM: Leveraging Log Rank Information for Zero-Shot Detection of LLM-Generated Text,2023,NAACL 2024,https://arxiv.org/abs/2305.10690,https://arxiv.org/pdf/2305.10690
+P16,2310.06356,SemStamp: A Semantic Watermark with Paraphrastic Robustness for Text Generation,2023,NAACL 2024,https://arxiv.org/abs/2310.06356,https://arxiv.org/pdf/2310.06356
+P17,2310.07710,DNA-GPT: Divergent N-Gram Analysis for Training-Free Detection of GPT-Generated Text,2023,ICLR 2024,https://arxiv.org/abs/2310.07710,https://arxiv.org/pdf/2310.07710
+P18,2311.09665,RAID: A Shared Benchmark for Robust Evaluation of Machine-Generated Text Detectors,2023,ICML 2024,https://arxiv.org/abs/2311.09665,https://arxiv.org/pdf/2311.09665
+P19,2401.11678,PLD: Private Language Model Inference using Prompt Length Detection,2024,NDSS 2024,https://arxiv.org/abs/2401.11678,https://arxiv.org/pdf/2401.11678
+P20,2404.13628,Performance Trade-offs of Watermarking Large Language Models,2024,ICLR 2024 Workshop / arXiv,https://arxiv.org/abs/2404.13628,https://arxiv.org/pdf/2404.13628
